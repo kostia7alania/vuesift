@@ -15,6 +15,7 @@ export type PageControlDefinition = {
   scope: StateScope;
   key: string;
   binding: PageControlBinding;
+  route?: string;
 };
 
 export type PageControlSnapshot = {
