@@ -125,7 +125,7 @@ export const getFilteredStateItems = (
         )
       )
         return [];
-      return [{ ...item, children }];
+      return [{ ...item, children: children.length ? children : undefined }];
     });
   return { items: getMatches(items), expanded };
 };

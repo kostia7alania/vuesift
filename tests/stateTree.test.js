@@ -43,11 +43,23 @@ test('state filtering can match the full path, field label or displayed scalar',
   const items = getItems();
   for (const query of ['data.profile.addresses[0].zip', 'zip', '75001']) {
     const result = getFilteredStateItems(items, query);
-    assert.equal(
-      result.items[0].children[0].children[0].children[0].path,
-      'data.profile.addresses[0].zip',
-    );
+    const [zip] = result.items[0].children[0].children[0].children;
+    assert.equal(zip.path, 'data.profile.addresses[0].zip');
+    assert.equal(zip.children, undefined);
+    assert.equal(result.expanded.includes(zip.path), false);
   }
+  const empty = getFieldItem('data', {
+    key: 'empty',
+    kind: 'json',
+    text: '{}',
+    preview: '{}',
+    editable: true,
+  });
+  assert.equal(empty.children, undefined);
+  assert.equal(
+    getFilteredStateItems([empty], 'empty').items[0].children,
+    undefined,
+  );
   assert.deepEqual(getFilteredStateItems(items, 'unrelated'), {
     items: [],
     expanded: [],
