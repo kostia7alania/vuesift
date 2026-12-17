@@ -439,6 +439,9 @@
       }
     }
   },
+  "inspectorOptions": {
+    "message": "Additional actions"
+  },
   "autoScanLabel": {
     "message": "Auto scan"
   },

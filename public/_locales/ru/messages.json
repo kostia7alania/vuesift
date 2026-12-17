@@ -439,6 +439,9 @@
       }
     }
   },
+  "inspectorOptions": {
+    "message": "Дополнительные действия"
+  },
   "autoScanLabel": {
     "message": "Автопоиск"
   },
