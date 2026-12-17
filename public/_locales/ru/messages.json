@@ -53,6 +53,12 @@
   "pinnedStateUnavailable": {
     "message": "Поля нет в текущем снимке"
   },
+  "statePinsReadFailed": {
+    "message": "Не удалось восстановить закреплённые поля."
+  },
+  "statePinWriteFailed": {
+    "message": "Не удалось сохранить закреплённые поля."
+  },
   "refresh": {
     "message": "Обновить"
   },

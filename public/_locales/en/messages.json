@@ -53,6 +53,12 @@
   "pinnedStateUnavailable": {
     "message": "Unavailable in this snapshot"
   },
+  "statePinsReadFailed": {
+    "message": "Could not restore pinned fields."
+  },
+  "statePinWriteFailed": {
+    "message": "Could not save pinned fields."
+  },
   "refresh": {
     "message": "Refresh"
   },

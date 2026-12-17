@@ -13,6 +13,13 @@
       </h1>
       <slot name="actions" />
     </header>
+    <p
+      v-if="pinError"
+      role="status"
+      class="tw:mt-1 tw:px-1 tw:text-xs tw:text-error"
+    >
+      {{ t(pinError) }}
+    </p>
     <template v-if="component && frame">
       <small class="tw:text-muted"
         >Vue · #{{ component.id }} · iframe {{ frame.frameId }}</small
@@ -324,9 +331,14 @@
                             ? undefined
                             : pinnedPaths.has(item.path)
                         "
-                        :disabled="getIsEditingRow('pinned', item)"
+                        :disabled="
+                          isLoadingPins ||
+                          pendingPinPaths.has(item.path) ||
+                          getIsEditingRow('pinned', item)
+                        "
+                        :loading="pendingPinPaths.has(item.path)"
                         @keydown.enter.space.stop
-                        @click.stop="togglePin(item.path)"
+                        @click.stop="emit('toggle-pin', item.path)"
                       />
                     </UTooltip>
                   </span>
@@ -391,11 +403,16 @@ const props = defineProps<{
   emptyMessage: string;
   edit: EditTarget | null;
   editError: string;
+  pinnedPaths: ReadonlySet<string>;
+  pendingPinPaths: ReadonlySet<string>;
+  isLoadingPins: boolean;
+  pinError: 'statePinsReadFailed' | 'statePinWriteFailed' | null;
 }>();
 const emit = defineEmits<{
   undo: [];
   edit: [scope: StateScope, field: StateField];
   'close-edit': [];
+  'toggle-pin': [path: string];
   save: [kind: ValueKind, text: string];
   boolean: [scope: StateScope, field: StateField, value: boolean];
 }>();
@@ -457,15 +474,9 @@ const viewIdentity = computed<string | null>(
     (props.isReadingState ? (previous ?? null) : null),
 );
 
-const pinnedPaths = reactive(new Set<string>());
 const isPinSupported = computed(() =>
   Boolean(props.frame?.documentId && props.frame.token),
 );
-const togglePin = (path: string) => {
-  if (!isPinSupported.value) return;
-  if (!pinnedPaths.delete(path)) pinnedPaths.add(path);
-};
-
 type ClipboardStatus =
   | 'stateValueCopied'
   | 'statePreviewCopied'
@@ -520,7 +531,6 @@ const updateSectionView = (scope: SectionId, view: SectionView) => {
 
 watch(query, () => filteredSectionView.clear());
 watch(viewIdentity, () => {
-  pinnedPaths.clear();
   search.value = '';
   normalSectionView.clear();
   filteredSectionView.clear();
@@ -537,10 +547,10 @@ const sections = computed(
     })) ?? [],
 );
 const pinnedItems = computed(() =>
-  isPinSupported.value && pinnedPaths.size
+  isPinSupported.value && props.pinnedPaths.size
     ? getPinnedStateItems(
         sections.value.flatMap(({ items }) => items),
-        pinnedPaths,
+        props.pinnedPaths,
       ).map(
         ({ path, item }): PanelItem => ({
           ...item,
