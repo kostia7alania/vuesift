@@ -220,6 +220,45 @@
                       item.text
                     }}</span
                   >
+                  <UTooltip
+                    v-if="item.field"
+                    :text="
+                      isBusy
+                        ? t('helpBusy')
+                        : t(item.field.editable ? 'helpEdit' : 'helpView', [
+                            item.label,
+                          ])
+                    "
+                  >
+                    <span
+                      class="tw:inline-flex tw:shrink-0"
+                      :class="{ 'tw:cursor-not-allowed': isBusy }"
+                      data-state-action
+                    >
+                      <UButton
+                        type="button"
+                        color="neutral"
+                        variant="soft"
+                        size="xs"
+                        :icon="
+                          item.field.editable
+                            ? 'i-lucide-pencil'
+                            : 'i-lucide-eye'
+                        "
+                        class="tw:size-6 tw:shrink-0 tw:justify-center tw:p-0 tw:disabled:pointer-events-none"
+                        :ui="{ leadingIcon: 'tw:size-3.5' }"
+                        :aria-label="`${t(item.field.editable ? 'edit' : 'view')} ${item.label}`"
+                        :disabled="isBusy"
+                        :loading="
+                          isBusy &&
+                          edit?.presentation === 'quick' &&
+                          getIsEditingRow(section.id, item)
+                        "
+                        @keydown.enter.space.stop
+                        @click.stop="openEditor(section.id, item)"
+                      />
+                    </span>
+                  </UTooltip>
                   <span
                     class="tw:ms-auto tw:inline-flex tw:shrink-0"
                     data-state-action
@@ -291,45 +330,6 @@
                       />
                     </UTooltip>
                   </span>
-                  <UTooltip
-                    v-if="item.field"
-                    :text="
-                      isBusy
-                        ? t('helpBusy')
-                        : t(item.field.editable ? 'helpEdit' : 'helpView', [
-                            item.label,
-                          ])
-                    "
-                  >
-                    <span
-                      class="tw:inline-flex tw:shrink-0"
-                      :class="{ 'tw:cursor-not-allowed': isBusy }"
-                      data-state-action
-                    >
-                      <UButton
-                        type="button"
-                        color="neutral"
-                        variant="soft"
-                        size="xs"
-                        :icon="
-                          item.field.editable
-                            ? 'i-lucide-pencil'
-                            : 'i-lucide-eye'
-                        "
-                        class="tw:size-6 tw:shrink-0 tw:justify-center tw:p-0 tw:disabled:pointer-events-none"
-                        :ui="{ leadingIcon: 'tw:size-3.5' }"
-                        :aria-label="`${t(item.field.editable ? 'edit' : 'view')} ${item.label}`"
-                        :disabled="isBusy"
-                        :loading="
-                          isBusy &&
-                          edit?.presentation === 'quick' &&
-                          getIsEditingRow(section.id, item)
-                        "
-                        @keydown.enter.space.stop
-                        @click.stop="openEditor(section.id, item)"
-                      />
-                    </span>
-                  </UTooltip>
                 </template>
               </div>
             </template>
