@@ -9,7 +9,7 @@ Find Vue 2 and Vue 3 components in nested iframes, edit live state and undo the 
 [![Check and package](https://github.com/kostia7alania/vuetweak/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/kostia7alania/vuetweak/actions/workflows/check.yml)
 [![Latest release](https://img.shields.io/github/v/release/kostia7alania/vuetweak)](https://github.com/kostia7alania/vuetweak/releases/latest)
 
-I built VueTweak to debug an app embedded in a legacy portal. My usual tools missed the iframe I needed. VueTweak looks for live components in each permitted frame, even when the Vue DevTools panel is unavailable.
+I built VueTweak when my usual tools couldn’t see a production Vue app inside an iframe on a legacy portal. VueTweak looks for live components in each permitted frame, even when the Vue DevTools panel is unavailable.
 
 ## Inspect. Tweak. See it live.
 
@@ -18,6 +18,8 @@ Unzip the download. In Chrome 116+, open `chrome://extensions`, enable **Develop
 1. **Find the frame.** Open VueTweak on your app tab. Search by component name or frame URL. For a missing iframe, enable **Show all frames**, expand its row and click **Allow** next to the host if needed.
 2. **Pick it on the page.** Click **Inspector** to open the side panel, then **Pick frame** and click inside the iframe. Select a component to inspect props, data, Vue 3 setup state and read-only computed values.
 3. **Try a change.** Toggle a boolean or use the pencil to edit a supported value as JSON. Check what the app accepted. **Undo** restores the previous value if it still matches your edit. Stay in the same popup or panel to keep the undo history.
+
+Hover over a component to highlight it on the page. Filter state by key, path or value. Copy a value or its path, or pin a field to keep it in view. For a closer look, use **Expose in Console** and inspect `window.$vs0` in the matching frame. Choose **Release Console reference** when finished.
 
 **Auto scan** looks for new components every two seconds while idle. Use **Refresh** to read the selected component’s state again.
 
@@ -53,6 +55,7 @@ After `pnpm dev`, load `.output/chrome-mv3-dev` once through **Load unpacked** a
 | --- | --- |
 | [Installation](docs/INSTALL.md) | [Store copy, EN/RU](docs/chrome-web-store/LISTING.md) |
 | [AI agent guide](AGENTS.md) | [Competitor research](docs/research/competitors.md) |
+| [State and runtime tools](docs/BACKLOG.md) | [GitHub Pages](https://kostia7alania.github.io/vuetweak/) |
 | [Architecture](docs/architecture.md) | [Search evidence](docs/research/search-intent.md) |
 | [Actual checks and limits](VALIDATION.md) | [Publishing](docs/chrome-web-store/PUBLISHING.md) |
 | [Devtools attach limits](docs/DEVTOOLS-ATTACH.md) | [Privacy draft](docs/chrome-web-store/PRIVACY.md) |

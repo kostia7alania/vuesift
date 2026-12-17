@@ -146,6 +146,8 @@
       @select-frame="selectFrame"
       @highlight="highlightHoveredFrame"
       @clear-highlight="clearHoveredFrame"
+      @highlight-component="highlightHoveredComponent"
+      @clear-component-highlight="clearHoveredComponent"
       @allow="allowFrame"
     />
     <StatePanel
@@ -153,6 +155,7 @@
       :frame="detailFrame"
       :undo="lastUndo"
       :is-busy="isBusy"
+      :is-reading-state="isReadingState"
       :empty-message="emptyMessage"
       :edit="edit"
       :edit-error="editError"
@@ -161,7 +164,80 @@
       @close-edit="closeEditor"
       @save="saveValue"
       @boolean="setBooleanValue"
-    />
+    >
+      <template #actions>
+        <div
+          v-if="selectedFrameId !== null"
+          class="tw:flex tw:shrink-0 tw:items-center tw:gap-1"
+        >
+          <UTooltip
+            :text="
+              isBusy
+                ? t('helpBusy')
+                : t(detail ? 'helpHighlightComponent' : 'selectComponent')
+            "
+          >
+            <span class="tw:inline-flex">
+              <UButton
+                type="button"
+                icon="i-lucide-scan-eye"
+                color="neutral"
+                variant="soft"
+                size="xs"
+                class="tw:size-6 tw:justify-center tw:p-0 tw:disabled:pointer-events-none"
+                :ui="{ leadingIcon: 'tw:size-3.5' }"
+                :aria-label="t('highlightComponent')"
+                :disabled="!detail || isBusy"
+                loading-auto
+                @click="highlightSelectedComponent"
+              />
+            </span>
+          </UTooltip>
+          <UTooltip
+            :text="
+              isBusy
+                ? t('helpBusy')
+                : t(detail ? 'helpExposeComponent' : 'selectComponent')
+            "
+          >
+            <span class="tw:inline-flex">
+              <UButton
+                type="button"
+                icon="i-lucide-terminal"
+                color="neutral"
+                variant="soft"
+                size="xs"
+                class="tw:size-6 tw:justify-center tw:p-0 tw:disabled:pointer-events-none"
+                :ui="{ leadingIcon: 'tw:size-3.5' }"
+                :aria-label="t('exposeComponent')"
+                :disabled="!detail || isBusy"
+                loading-auto
+                @click="exposeSelectedComponent"
+              />
+            </span>
+          </UTooltip>
+          <UTooltip
+            :text="isBusy ? t('helpBusy') : t('helpReleaseConsoleComponent')"
+          >
+            <span class="tw:inline-flex">
+              <UButton
+                type="button"
+                icon="i-lucide-eraser"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                class="tw:size-6 tw:justify-center tw:p-0 tw:disabled:pointer-events-none"
+                :ui="{ leadingIcon: 'tw:size-3.5' }"
+                :aria-label="t('releaseConsoleComponent')"
+                :disabled="!canReleaseConsoleComponent || isBusy"
+                loading-auto
+                @click="releaseConsoleComponent"
+              />
+            </span>
+          </UTooltip>
+        </div>
+      </template>
+    </StatePanel>
   </main>
   <footer
     class="tw:flex tw:shrink-0 tw:items-center tw:gap-1.5 tw:border-t tw:border-default tw:px-3 tw:py-2 tw:text-xs tw:text-muted tw:sm:px-4"
@@ -198,6 +274,7 @@ const {
   detailFrame,
   edit,
   isBusy,
+  isReadingState,
   isPickingFrame,
   isAutoScanEnabled,
   isSidePanel,
@@ -221,6 +298,12 @@ const {
   selectFrame,
   highlightHoveredFrame,
   clearHoveredFrame,
+  highlightHoveredComponent,
+  clearHoveredComponent,
+  highlightSelectedComponent,
+  canReleaseConsoleComponent,
+  exposeSelectedComponent,
+  releaseConsoleComponent,
   startFramePicker,
   cancelFramePicker,
   reloadExtension,

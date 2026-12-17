@@ -1,5 +1,18 @@
 # Validation status
 
+## v0.5.0
+
+| Area | Actual evidence |
+| --- | --- |
+| Automated checks | 44 tests pass, including state filtering, unambiguous copy paths, exact/preview snapshots, pin identity, document navigation, bounds and Console ownership |
+| Search and copy | Production Vue 2/3 browser fixture: nested key/path/value filter revealed matches. Clipboard comparisons matched numeric value, read-only computed JSON and `data.settings["a.b"]["0"]`. Incomplete/cyclic data is labelled preview |
+| Session pins | A pinned nested path and active filter survived a deliberately delayed Refresh. Editing a pinned Vue 3 setup value through the normal guarded editor changed rendered count 2 → 7; Undo restored 2. Selected iframe navigation removed old state/filter/pins before another Refresh |
+| Component outline | Explicit highlight and component hover drew the selected DemoCard bounds rather than the frame; DOM showed pointer-events:none and the component label. Lease, stale cleanup, fragments and boxless roots have focused automated tests |
+| Frame Console | Explicit expose/check/release passed for public Vue 2 and Vue 3 child instances. Replacing `$vs0` with a page-owned value and then releasing preserved the page value. No official `$vm0` slot was changed |
+| Independent review | Separate reviewer checked all five features. Three findings were fixed: selected iframe navigation, scalar leaf expansion and display:contents bounds. Final static review found no remaining blockers in scope |
+
+The browser used real production Vue 2.7.16 and Vue 3.5.47 with a mock Chrome transport. Clipboard reads above belonged to the test harness and compared synthetic values only; the extension implements clipboard writes, not reads. Native installed-Chrome permission behavior remains separate. The component outline is bounded to 80 rectangles in the frame viewport; it does not infer CSS occlusion or separately outline a Teleport nested under a boxed root. `$vs0` deliberately stays available after the inspector closes and can be released explicitly. No dependency or permission was added for these features.
+
 ## v0.4.1
 
 | Area | Actual evidence |

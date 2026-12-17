@@ -11,6 +11,48 @@
   "scanning": {
     "message": "Поиск компонентов…"
   },
+  "filterState": {
+    "message": "Фильтр по ключу, пути или значению…"
+  },
+  "clearStateFilter": {
+    "message": "Очистить фильтр состояния"
+  },
+  "noMatchingState": {
+    "message": "Подходящих полей нет."
+  },
+  "copyStateValue": {
+    "message": "Копировать значение"
+  },
+  "copyStatePreview": {
+    "message": "Копировать предпросмотр"
+  },
+  "copyStatePath": {
+    "message": "Копировать путь поля"
+  },
+  "stateValueCopied": {
+    "message": "Значение скопировано."
+  },
+  "statePreviewCopied": {
+    "message": "Предпросмотр скопирован."
+  },
+  "statePathCopied": {
+    "message": "Путь поля скопирован."
+  },
+  "stateCopyFailed": {
+    "message": "Не удалось записать в буфер обмена."
+  },
+  "pinnedState": {
+    "message": "Закреплённые поля"
+  },
+  "pinStateField": {
+    "message": "Закрепить поле"
+  },
+  "unpinStateField": {
+    "message": "Открепить поле"
+  },
+  "pinnedStateUnavailable": {
+    "message": "Поля нет в текущем снимке"
+  },
   "refresh": {
     "message": "Обновить"
   },
@@ -236,6 +278,53 @@
   },
   "autoScanHint": {
     "message": "Искать новые компоненты в доступных фреймах каждые 2 секунды, пока инспектор свободен. Для обновления данных нажми Обновить."
+  },
+  "highlightComponent": {
+    "message": "Подсветить компонент"
+  },
+  "helpHighlightComponent": {
+    "message": "Ненадолго показать границы выбранного компонента на странице."
+  },
+  "componentHighlighted": {
+    "message": "Компонент подсвечен."
+  },
+  "componentBoundsUnavailable": {
+    "message": "У компонента нет видимых DOM-элементов в этом фрейме."
+  },
+  "exposeComponent": {
+    "message": "Открыть доступ из Console"
+  },
+  "helpExposeComponent": {
+    "message": "Предоставить доступ к экземпляру Vue в Console выбранного фрейма."
+  },
+  "releaseConsoleComponent": {
+    "message": "Освободить ссылку Console"
+  },
+  "helpReleaseConsoleComponent": {
+    "message": "Удалить ссылку VueTweak для Console в выбранном фрейме."
+  },
+  "consoleComponentReleased": {
+    "message": "Ссылка для Console удалена в этом фрейме."
+  },
+  "consoleComponentAbsent": {
+    "message": "В этом фрейме нет ссылки VueTweak для Console."
+  },
+  "componentExposed": {
+    "message": "$ITEM$ доступен как $REFERENCE$ в Console DevTools для $FRAME$.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      },
+      "frame": {
+        "content": "$2"
+      },
+      "reference": {
+        "content": "$3"
+      }
+    }
+  },
+  "frameNavigatedRefresh": {
+    "message": "Выбранный фрейм изменился. Обновите список, чтобы снова его проверить."
   },
   "reloadExtension": {
     "message": "Перезапустить VueTweak"

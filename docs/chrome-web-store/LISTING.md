@@ -14,6 +14,7 @@ I built VueTweak to debug an embedded app in a legacy portal when my usual tools
 
 - Open Inspector, choose Pick frame and click inside the iframe. Or search by frame URL or component name. Use Show all frames to check access and grant permission for another site if needed.
 - Inspect props, data, Vue 3 setup state and read-only computed values. Toggle a boolean or edit a supported value as JSON. Check the result on the page.
+- Hover over a component to see where it renders. Search state by key, path or value. Copy a path or value, pin a field, or send the selected instance to the frame’s Console.
 - Use Undo in the same popup or side panel to restore the previous value while the current value still matches your edit.
 
 Inspection and editing run locally without telemetry. The app can overwrite props or send requests in response to an edit. Undo restores only the field value.
@@ -32,6 +33,7 @@ Inspection and editing run locally without telemetry. The app can overwrite prop
 
 - Нажми Инспектор → Выбрать фрейм и кликни внутри iframe. Можно искать по адресу фрейма или имени компонента. Включи Показать все фреймы, чтобы проверить доступ и при необходимости разрешить его для другого сайта.
 - Посмотри props, data, setup в Vue 3 и вычисляемые свойства. Измени значение флажком или через JSON и проверь результат на странице. Вычисляемые свойства доступны только для чтения.
+- Наведи курсор на компонент, чтобы подсветить его на странице. Ищи поля по ключу, пути и значению. Копируй значения и пути, закрепляй поля или передавай выбранный экземпляр в Console нужного фрейма.
 - Нажми Отменить изменение в том же окне или боковой панели. Предыдущее значение можно вернуть, пока текущее совпадает с твоей правкой.
 
 VueTweak работает локально, без телеметрии. Приложение может перезаписать props или отправить запрос в ответ на правку. Отмена вернёт только значение поля.

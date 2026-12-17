@@ -356,3 +356,178 @@ test('Existing Vue 3 app record prevents duplicate registration', async () => {
   assert.equal(result.attachment.alreadyRegistered, true);
   assert.equal(result.attachment.requested, false);
 });
+
+test('component bounds require the document token and a connected local Vue 2 root', async () => {
+  const f = fixture(vue2);
+  f.evaluate(`
+    document.documentElement = { clientWidth: 100, clientHeight: 100 };
+    child.$el = {
+      nodeType: 1, ownerDocument: document, isConnected: true,
+      getClientRects: () => [{left: -5, top: 10, right: 30, bottom: 20}],
+    };
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const request = { op: 'bounds', id: components[1].id };
+  assert.equal((await f.run(request)).ok, false);
+  assert.equal((await f.run({ ...request, token: 'stale' })).ok, false);
+  assert.deepEqual(structuredClone(await f.run({ ...request, token })), {
+    ok: true,
+    rects: [{ x: 0, y: 10, width: 30, height: 10 }],
+  });
+  f.evaluate('child.$el.isConnected = false');
+  assert.equal((await f.run({ ...request, token })).rects.length, 0);
+  f.evaluate('child.$el.isConnected = true; child.$el.ownerDocument = {}');
+  assert.equal((await f.run({ ...request, token })).rects.length, 0);
+});
+
+test('retained Vue 3 production fragments outline live branches without crossing documents', async () => {
+  const f = fixture(`
+    const container = {};
+    globalThis.document = {
+      documentElement: {clientWidth: 100, clientHeight: 100},
+      querySelectorAll: () => [container],
+      createRange: () => ({
+        selectNodeContents() {},
+        getClientRects: () => [{left: 0, top: 0, right: 4, bottom: 5}],
+      }),
+    };
+    const el = (left, ownerDocument = document) => ({
+      nodeType: 1, ownerDocument, isConnected: true,
+      getClientRects: () => [{left, top: 10, right: left + 5, bottom: 20}],
+    });
+    const live = {el: el(40)};
+    const inactive = {el: el(55)};
+    const text = {el: {nodeType: 3, isConnected: true, ownerDocument: document, textContent: 'root text'}};
+    const app = {version: '3.5.0', _container: container};
+    const root = {uid: 0, type: {name: 'Fragment'}, appContext: {app}, subTree: {
+      el: {nodeType: 8, isConnected: true, ownerDocument: document},
+      children: [
+        text,
+        {suspense: {activeBranch: live, pendingBranch: inactive}},
+        {el: el(65, {})},
+        {el: el(150)},
+      ],
+    }};
+    container.__vue_app__ = app;
+    container._vnode = {component: root};
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const result = await f.run({ op: 'bounds', id: components[0].id, token });
+  assert.deepEqual(structuredClone(result.rects), [
+    { x: 0, y: 0, width: 4, height: 5 },
+    { x: 40, y: 10, width: 5, height: 10 },
+  ]);
+});
+
+test('only explicit token-guarded expose places a Vue 2 public instance in Console and release works after removal', async () => {
+  const f = fixture(vue2);
+  const { token, components } = await f.run({ op: 'scan' });
+  const request = { op: 'exposeConsole', id: components[1].id };
+  assert.equal(f.evaluate("Object.hasOwn(globalThis, '$vs0')"), false);
+  assert.equal((await f.run(request)).ok, false);
+  assert.equal((await f.run({ ...request, token: 'stale' })).ok, false);
+  assert.deepEqual(structuredClone(await f.run({ ...request, token })), {
+    ok: true,
+    name: 'Editor',
+  });
+  assert.equal(f.evaluate('$vs0 === child'), true);
+  assert.equal(f.evaluate("Object.hasOwn(globalThis, '$vm0')"), false);
+  assert.equal(
+    (await f.run({ ...request, id: components[0].id, token })).ok,
+    true,
+  );
+  assert.equal(f.evaluate('$vs0 === root'), true);
+  f.evaluate('root._isDestroyed = true; child._isDestroyed = true');
+  await f.run({ op: 'scan' });
+  assert.equal(
+    (await f.run({ op: 'releaseConsole', token: 'stale' })).ok,
+    false,
+  );
+  assert.equal(f.evaluate('$vs0 === root'), true);
+  assert.equal((await f.run({ op: 'releaseConsole', token })).released, true);
+  assert.equal(f.evaluate("Object.hasOwn(globalThis, '$vs0')"), false);
+  assert.equal((await f.run({ op: 'releaseConsole', token })).released, false);
+});
+
+test('Vue 3 Console exposure uses the public proxy and preserves a foreign or replaced descriptor', async () => {
+  const f = fixture(`
+    const proxy = {public: true};
+    const root = {uid: 0, type: {name: 'App3'}, proxy, appContext: {app: {version: '3'}}};
+    globalThis.document = {querySelectorAll: () => [{__vue_app__: {_instance: root}}]};
+    Object.defineProperty(globalThis, '$vs0', {value: 42, configurable: true});
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const expose = { op: 'exposeConsole', id: components[0].id, token };
+  assert.match((await f.run(expose)).error, /already has/);
+  assert.equal(f.evaluate('$vs0'), 42);
+  f.evaluate('delete globalThis.$vs0; root.proxy = null');
+  assert.match((await f.run(expose)).error, /no public/);
+  f.evaluate('root.proxy = proxy');
+  assert.equal((await f.run(expose)).name, 'App3');
+  assert.equal(f.evaluate('$vs0 === proxy'), true);
+  f.evaluate(`
+    Object.defineProperty(globalThis, '$vs0', {
+      get() { throw new Error('do not invoke a page getter'); },
+      configurable: true,
+    });
+  `);
+  assert.match(
+    (await f.run({ op: 'releaseConsole', token })).error,
+    /already has/,
+  );
+  assert.match((await f.run(expose)).error, /already has/);
+  assert.equal(
+    f.evaluate(
+      "typeof Object.getOwnPropertyDescriptor(globalThis, '$vs0').get",
+    ),
+    'function',
+  );
+});
+
+test('only complete JSON and undefined snapshots are lossless, including read-only computed values', async () => {
+  const f = fixture(vue2);
+  f.evaluate(`
+    child.$data.long = 'x'.repeat(100100);
+    child.$data.sparse = [1, , 3];
+    child.$data.negativeZero = { count: -0 };
+    child.$data.failure = { get value() { throw new Error('unavailable'); } };
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const { component } = await f.run({
+    op: 'detail',
+    id: components[1].id,
+    token,
+  });
+  const data = component.sections.find(({ name }) => name === 'data').fields;
+  const computed = component.sections.find(
+    ({ name }) => name === 'computed',
+  ).fields;
+  const exact = (key) => data.find((field) => field.key === key).isLossless;
+  assert.equal(exact('draft'), true);
+  assert.equal(exact('absent'), true);
+  for (const key of ['long', 'cycle', 'sparse', 'negativeZero', 'failure'])
+    assert.equal(exact(key), false);
+  assert.equal(computed[0].editable, false);
+  assert.equal(computed[0].isLossless, true);
+});
+
+test('a display:contents Vue root uses the bounds of its visible rendered children', async () => {
+  const f = fixture(vue2);
+  f.evaluate(`
+    document.documentElement = { clientWidth: 100, clientHeight: 100 };
+    globalThis.getComputedStyle = () => ({ display: 'contents' });
+    const element = {
+      nodeType: 1, ownerDocument: document, isConnected: true,
+      getClientRects: () => [{ left: 10, top: 15, right: 30, bottom: 40 }],
+    };
+    child.$el = {
+      nodeType: 1, ownerDocument: document, isConnected: true,
+      getClientRects: () => [], childNodes: [element],
+    };
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const result = await f.run({ op: 'bounds', id: components[1].id, token });
+  assert.deepEqual(structuredClone(result.rects), [
+    { x: 10, y: 15, width: 20, height: 25 },
+  ]);
+});

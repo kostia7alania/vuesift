@@ -23,7 +23,10 @@ const frameFixture = () => {
     createElement: () => ({
       style: {},
       setAttribute() {},
-      append() {},
+      children: [],
+      append(element) {
+        this.children.push(element);
+      },
       remove() {
         overlays.delete(this);
       },
@@ -94,6 +97,41 @@ test('highlight renewal replaces its timer and stale leave cannot clear a newer 
   [...frame.timers.values()][0]();
   assert.equal(frame.overlays.size, 0);
   assert.equal(frame.timers.size, 0);
+});
+
+test('component outlines draw their bounds without capturing input and respect stale cleanup and picker ownership', async () => {
+  const frame = frameFixture();
+  const request = {
+    op: 'highlight',
+    id: 'component',
+    rects: [{ x: 10, y: 12, width: 30, height: 40 }],
+  };
+  assert.equal(await frame.run(request), 'done');
+  const [overlay] = frame.overlays;
+  assert.match(overlay.style.cssText, /pointer-events:none/);
+  assert.match(
+    overlay.children[0].style.cssText,
+    /left:10px;top:12px;width:30px;height:40px/,
+  );
+  assert.equal(frame.listenerCount(), 0);
+  await frame.run({ op: 'clear', id: 'component' });
+  assert.equal(await frame.run(request), 'cancelled');
+  assert.equal(frame.overlays.size, 0);
+
+  const picker = frame.run({
+    op: 'pick',
+    id: 'pick',
+    deadline: Date.now() + 1000,
+  });
+  frame.dispatch('pointermove');
+  assert.equal(
+    await frame.run({ ...request, id: 'new-component' }),
+    'cancelled',
+  );
+  assert.equal(frame.overlays.size, 1);
+  frame.dispatch('click');
+  assert.equal(await picker, 'picked');
+  assert.equal(frame.overlays.size, 0);
 });
 
 test('picker intercepts selection and removes overlay, listeners and timer', async () => {

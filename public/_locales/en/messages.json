@@ -11,6 +11,48 @@
   "scanning": {
     "message": "Finding components…"
   },
+  "filterState": {
+    "message": "Filter state by key, path or value…"
+  },
+  "clearStateFilter": {
+    "message": "Clear state filter"
+  },
+  "noMatchingState": {
+    "message": "No matching state fields."
+  },
+  "copyStateValue": {
+    "message": "Copy value"
+  },
+  "copyStatePreview": {
+    "message": "Copy preview"
+  },
+  "copyStatePath": {
+    "message": "Copy state path"
+  },
+  "stateValueCopied": {
+    "message": "Value copied."
+  },
+  "statePreviewCopied": {
+    "message": "Preview copied."
+  },
+  "statePathCopied": {
+    "message": "State path copied."
+  },
+  "stateCopyFailed": {
+    "message": "Could not write to the clipboard."
+  },
+  "pinnedState": {
+    "message": "Pinned fields"
+  },
+  "pinStateField": {
+    "message": "Pin field"
+  },
+  "unpinStateField": {
+    "message": "Unpin field"
+  },
+  "pinnedStateUnavailable": {
+    "message": "Unavailable in this snapshot"
+  },
   "refresh": {
     "message": "Refresh"
   },
@@ -236,6 +278,53 @@
   },
   "autoScanHint": {
     "message": "Check accessible frames for new components every 2 seconds while idle. Click Refresh to update the selected state."
+  },
+  "highlightComponent": {
+    "message": "Highlight component"
+  },
+  "helpHighlightComponent": {
+    "message": "Briefly outline the selected component on the page."
+  },
+  "componentHighlighted": {
+    "message": "Component highlighted."
+  },
+  "componentBoundsUnavailable": {
+    "message": "This component has no visible DOM in its frame."
+  },
+  "exposeComponent": {
+    "message": "Expose in Console"
+  },
+  "helpExposeComponent": {
+    "message": "Make the selected Vue instance available in the Console context for its frame."
+  },
+  "releaseConsoleComponent": {
+    "message": "Release Console reference"
+  },
+  "helpReleaseConsoleComponent": {
+    "message": "Remove the VueTweak Console reference from the selected frame."
+  },
+  "consoleComponentReleased": {
+    "message": "Released the Console reference in this frame."
+  },
+  "consoleComponentAbsent": {
+    "message": "This frame has no VueTweak Console reference."
+  },
+  "componentExposed": {
+    "message": "$ITEM$ is available as $REFERENCE$ in the DevTools Console context for $FRAME$.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      },
+      "frame": {
+        "content": "$2"
+      },
+      "reference": {
+        "content": "$3"
+      }
+    }
+  },
+  "frameNavigatedRefresh": {
+    "message": "The selected frame changed. Refresh to inspect it again."
   },
   "reloadExtension": {
     "message": "Restart VueTweak"

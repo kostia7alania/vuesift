@@ -12,6 +12,7 @@ export type StateField = {
   text: string;
   preview: string;
   editable: boolean;
+  isLossless?: boolean;
 };
 
 export type StateSection = {
@@ -88,10 +89,20 @@ export type DevtoolsAttachment = {
   events: string[];
 };
 
+export type ComponentRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
 export type InspectionRequests = {
   scan: { op: 'scan' };
   detail: { op: 'detail'; id: string };
   attach: { op: 'attach'; id: string };
+  bounds: { op: 'bounds'; id: string };
+  exposeConsole: { op: 'exposeConsole'; id: string };
+  releaseConsole: { op: 'releaseConsole' };
   set: {
     op: 'set';
     id: string;
@@ -113,6 +124,9 @@ export type InspectionResults = {
   };
   detail: { ok: true; component: ComponentDetail };
   attach: { ok: true; attachment: DevtoolsAttachment };
+  bounds: { ok: true; rects: ComponentRect[] };
+  exposeConsole: { ok: true; name: string };
+  releaseConsole: { ok: true; released: boolean };
   set: {
     ok: true;
     applied: boolean;

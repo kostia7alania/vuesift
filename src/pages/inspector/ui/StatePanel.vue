@@ -4,10 +4,16 @@
     class="tw:min-h-0 tw:min-w-0 tw:flex-1 tw:overflow-auto tw:px-2.5 tw:py-2"
     :aria-label="t('componentState')"
   >
-    <template v-if="component && frame">
-      <h1 class="tw:wrap-anywhere tw:text-sm tw:font-semibold">
+    <header class="tw:flex tw:items-start tw:justify-between tw:gap-1">
+      <h1
+        v-if="component && frame"
+        class="tw:min-w-0 tw:wrap-anywhere tw:text-sm tw:font-semibold"
+      >
         {{ component.name }}
       </h1>
+      <slot name="actions" />
+    </header>
+    <template v-if="component && frame">
       <small class="tw:text-muted"
         >Vue · #{{ component.id }} · iframe {{ frame.frameId }}</small
       >
@@ -29,11 +35,56 @@
           </UButton>
         </span>
       </UTooltip>
+      <div class="tw:mt-2 tw:flex tw:items-center tw:gap-1">
+        <UInput
+          v-model="search"
+          size="sm"
+          icon="i-lucide-search"
+          class="tw:min-w-0 tw:flex-1"
+          :aria-label="t('filterState')"
+          :placeholder="t('filterState')"
+          :disabled="Boolean(edit)"
+        />
+        <UTooltip v-if="search" :text="t('clearStateFilter')">
+          <UButton
+            type="button"
+            color="neutral"
+            variant="soft"
+            size="xs"
+            icon="i-lucide-x"
+            class="tw:size-6 tw:shrink-0 tw:justify-center tw:p-0"
+            :ui="{ leadingIcon: 'tw:size-3.5' }"
+            :aria-label="t('clearStateFilter')"
+            :disabled="Boolean(edit)"
+            @click="search = ''"
+          />
+        </UTooltip>
+      </div>
+      <p
+        v-if="clipboardStatus"
+        role="status"
+        class="tw:mt-1 tw:px-1 tw:text-xs"
+        :class="
+          clipboardStatus === 'stateCopyFailed'
+            ? 'tw:text-error'
+            : 'tw:text-muted'
+        "
+      >
+        {{ t(clipboardStatus) }}
+      </p>
+      <p
+        v-if="query && !visibleSections.length"
+        role="status"
+        class="tw:mt-2 tw:px-1 tw:text-xs tw:text-muted"
+      >
+        {{ t('noMatchingState') }}
+      </p>
       <UCollapsible
-        v-for="section in sections"
+        v-for="section in displayedSections"
         :key="section.id"
         class="tw:mt-2"
-        default-open
+        :open="sectionView.get(section.id)?.isOpen ?? true"
+        @update:open="updateSectionView(section.id, { isOpen: $event })"
         :unmount-on-hide="false"
       >
         <template #default="{ open }">
@@ -60,7 +111,12 @@
             :items="section.items"
             :aria-label="section.name"
             :get-key="getItemId"
-            :default-expanded="[]"
+            :expanded="
+              sectionView.get(section.id)?.expanded ?? section.expanded
+            "
+            @update:expanded="
+              updateSectionView(section.id, { expanded: $event })
+            "
             :ui="{ listWithChildren: 'tw:ms-2', itemWithChildren: 'tw:ps-2' }"
             @select="preventSelection"
             @toggle="preventActionToggle"
@@ -109,7 +165,7 @@
                 <ValueEditor
                   v-if="
                     item.field &&
-                    getIsEditingField(section.name, item.field) &&
+                    getIsEditingRow(section.id, item) &&
                     edit?.presentation === 'inline'
                   "
                   inline
@@ -150,8 +206,7 @@
                         @click.stop
                         @keydown.stop
                         @update:model-value="
-                          (value) =>
-                            updateBoolean(section.name, item.field, value)
+                          (value) => updateBoolean(section.id, item, value)
                         "
                       />
                     </div>
@@ -197,12 +252,84 @@
                         :loading="
                           isBusy &&
                           edit?.presentation === 'quick' &&
-                          getIsEditingField(section.name, item.field)
+                          getIsEditingRow(section.id, item)
                         "
-                        @click.stop="emit('edit', section.name, item.field)"
+                        @keydown.enter.space.stop
+                        @click.stop="openEditor(section.id, item)"
                       />
                     </span>
                   </UTooltip>
+                  <span
+                    class="tw:ms-auto tw:inline-flex tw:shrink-0"
+                    data-state-action
+                  >
+                    <UTooltip
+                      v-if="!item.isUnavailable"
+                      :text="t(getCopyValueLabel(item))"
+                    >
+                      <UButton
+                        type="button"
+                        color="neutral"
+                        variant="ghost"
+                        size="xs"
+                        icon="i-lucide-copy"
+                        class="tw:size-6 tw:justify-center tw:p-0"
+                        :ui="{ leadingIcon: 'tw:size-3.5' }"
+                        :aria-label="`${t(getCopyValueLabel(item))} ${item.path}`"
+                        @keydown.enter.space.stop
+                        @click.stop="copyItem(item, false)"
+                      />
+                    </UTooltip>
+                    <UTooltip :text="t('copyStatePath')">
+                      <UButton
+                        type="button"
+                        color="neutral"
+                        variant="ghost"
+                        size="xs"
+                        icon="i-lucide-link"
+                        class="tw:size-6 tw:justify-center tw:p-0"
+                        :ui="{ leadingIcon: 'tw:size-3.5' }"
+                        :aria-label="`${t('copyStatePath')} ${item.path}`"
+                        @keydown.enter.space.stop
+                        @click.stop="copyItem(item, true)"
+                      />
+                    </UTooltip>
+                    <UTooltip
+                      v-if="isPinSupported"
+                      :text="
+                        t(
+                          pinnedPaths.has(item.path)
+                            ? 'unpinStateField'
+                            : 'pinStateField',
+                        )
+                      "
+                    >
+                      <UButton
+                        type="button"
+                        :color="
+                          pinnedPaths.has(item.path) ? 'primary' : 'neutral'
+                        "
+                        variant="ghost"
+                        size="xs"
+                        :icon="
+                          section.id === 'pinned'
+                            ? 'i-lucide-pin-off'
+                            : 'i-lucide-pin'
+                        "
+                        class="tw:size-6 tw:justify-center tw:p-0"
+                        :ui="{ leadingIcon: 'tw:size-3.5' }"
+                        :aria-label="`${t(section.id === 'pinned' ? 'unpinStateField' : 'pinStateField')} ${item.path}`"
+                        :aria-pressed="
+                          section.id === 'pinned'
+                            ? undefined
+                            : pinnedPaths.has(item.path)
+                        "
+                        :disabled="getIsEditingRow('pinned', item)"
+                        @keydown.enter.space.stop
+                        @click.stop="togglePin(item.path)"
+                      />
+                    </UTooltip>
+                  </span>
                 </template>
               </div>
             </template>
@@ -230,11 +357,20 @@ import {
   UCheckbox,
   UCollapsible,
   UIcon,
+  UInput,
   UTooltip,
   UTree,
 } from '@/shared/ui';
-import { computed } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { t } from '@/shared/lib';
+import {
+  getClipboardValueText,
+  getFieldItem,
+  getFilteredStateItems,
+  getPinnedStateItems,
+  getStateComponentIdentity,
+  type StateTreeItem,
+} from '../lib';
 import type {
   ComponentDetail,
   EditTarget,
@@ -246,21 +382,12 @@ import type {
 } from '../types';
 import ValueEditor from './ValueEditor.vue';
 
-type StateTreeItem = {
-  id: string;
-  label: string;
-  text: string;
-  valueClass?: string;
-  children?: StateTreeItem[];
-  field?: StateField;
-  booleanValue?: boolean;
-};
-
 const props = defineProps<{
   component: ComponentDetail | null;
   frame: InspectionFrame | null;
   undo: UndoChange | null;
   isBusy: boolean;
+  isReadingState?: boolean;
   emptyMessage: string;
   edit: EditTarget | null;
   editError: string;
@@ -273,103 +400,188 @@ const emit = defineEmits<{
   boolean: [scope: StateScope, field: StateField, value: boolean];
 }>();
 
-const getIsEditingField = (scope: StateScope, field: StateField) =>
-  props.edit?.scope === scope &&
-  props.edit.field.key === field.key &&
+type SectionId = StateScope | 'pinned';
+type PanelItem = StateTreeItem & { isUnavailable?: boolean };
+
+const editingSection = ref<SectionId | null>(null);
+
+const getItemScope = (section: SectionId, item: StateTreeItem) =>
+  section === 'pinned'
+    ? sections.value.find(
+        ({ name }) =>
+          item.path.startsWith(`${name}.`) || item.path.startsWith(`${name}[`),
+      )?.id
+    : section;
+
+const getIsEditingRow = (section: SectionId, item: StateTreeItem) =>
+  editingSection.value === section &&
+  props.edit !== null &&
+  item.field?.key === props.edit.field.key &&
+  props.edit.scope === getItemScope(section, item) &&
   props.edit.id === props.component?.id &&
   props.edit.frame.documentId === props.frame?.documentId &&
   props.edit.frame.token === props.frame?.token;
 
-const updateBoolean = (
-  scope: StateScope,
-  field: StateField | undefined,
-  value: boolean | 'indeterminate',
-) => {
-  if (field && typeof value === 'boolean') emit('boolean', scope, field, value);
+const openEditor = (section: SectionId, item: StateTreeItem) => {
+  const scope = getItemScope(section, item);
+  if (!scope || !item.field) return;
+  editingSection.value = section;
+  emit('edit', scope, item.field);
 };
 
-const getItemId = (item: StateTreeItem) => item.id;
+const updateBoolean = (
+  section: SectionId,
+  item: StateTreeItem,
+  value: boolean | 'indeterminate',
+) => {
+  const scope = getItemScope(section, item);
+  if (!scope || !item.field || typeof value !== 'boolean') return;
+  editingSection.value = section;
+  emit('boolean', scope, item.field, value);
+};
+
+const getItemId = (item: StateTreeItem) => item.path;
 const preventSelection = (event: Event) => event.preventDefault();
 const preventActionToggle = (event: CustomEvent<{ originalEvent: Event }>) => {
   const target = event.detail.originalEvent.target;
   if (target instanceof Element && target.closest('[data-state-action]'))
     event.preventDefault();
 };
-const valueClasses: Partial<Record<string, string>> = {
-  string: 'tw:text-success',
-  number: 'tw:text-info',
-  boolean: 'tw:text-warning',
-  literal: 'tw:text-warning',
+const componentIdentity = computed(() =>
+  getStateComponentIdentity(props.frame, props.component?.id),
+);
+const viewIdentity = computed<string | null>(
+  (previous) =>
+    // A manual rescan temporarily removes detail while the same selection is read.
+    componentIdentity.value ??
+    (props.isReadingState ? (previous ?? null) : null),
+);
+
+const pinnedPaths = reactive(new Set<string>());
+const isPinSupported = computed(() =>
+  Boolean(props.frame?.documentId && props.frame.token),
+);
+const togglePin = (path: string) => {
+  if (!isPinSupported.value) return;
+  if (!pinnedPaths.delete(path)) pinnedPaths.add(path);
 };
 
-const getValueItem = (
-  label: string,
-  path: string[],
-  value: unknown,
-): StateTreeItem => {
-  const id = JSON.stringify(path);
-  if (value === null || typeof value !== 'object') {
-    return {
-      id,
-      label,
-      text: JSON.stringify(value),
-      valueClass: valueClasses[value === null ? 'literal' : typeof value],
-      booleanValue: typeof value === 'boolean' ? value : undefined,
-    };
+type ClipboardStatus =
+  | 'stateValueCopied'
+  | 'statePreviewCopied'
+  | 'statePathCopied'
+  | 'stateCopyFailed';
+
+const clipboardStatus = ref<ClipboardStatus | null>(null);
+let clipboardRevision = 0;
+
+const getCopyValueLabel = (item: StateTreeItem) =>
+  item.clipboardValue.isPreview ? 'copyStatePreview' : 'copyStateValue';
+
+const copyItem = async (item: StateTreeItem, isPath: boolean) => {
+  const revision = ++clipboardRevision;
+  clipboardStatus.value = null;
+  try {
+    await navigator.clipboard.writeText(
+      isPath ? item.path : getClipboardValueText(item),
+    );
+    if (clipboardRevision !== revision) return;
+    clipboardStatus.value = isPath
+      ? 'statePathCopied'
+      : item.clipboardValue.isPreview
+        ? 'statePreviewCopied'
+        : 'stateValueCopied';
+  } catch {
+    if (clipboardRevision === revision)
+      clipboardStatus.value = 'stateCopyFailed';
   }
-
-  const entries = Object.entries(value);
-  const text = Array.isArray(value)
-    ? entries.length
-      ? `[${entries.length}]`
-      : '[]'
-    : entries.length
-      ? `{…} (${entries.length})`
-      : '{}';
-  if (!entries.length) return { id, label, text };
-  return {
-    id,
-    label,
-    text,
-    children: entries.map(([key, child]) =>
-      getValueItem(key, [...path, key], child),
-    ),
-  };
 };
 
-const getFieldItem = (field: StateField): StateTreeItem => {
-  const path = [field.key];
-  if (field.kind === 'json') {
-    try {
-      const value: unknown = JSON.parse(field.text);
-      return { ...getValueItem(field.key, path, value), field };
-    } catch {
-      // Oversize snapshots can end mid-value. Keep their preview and read-only viewer.
-    }
-  }
+watch(
+  componentIdentity,
+  () => {
+    clipboardRevision += 1;
+    clipboardStatus.value = null;
+  },
+  { flush: 'sync' },
+);
 
-  return {
-    id: JSON.stringify(path),
-    label: field.key,
-    text: field.preview,
-    valueClass: field.kind === 'undefined' ? valueClasses.literal : undefined,
-    field,
-  };
+type SectionView = { isOpen?: boolean; expanded?: string[] };
+const search = ref('');
+const query = computed(() => search.value.trim().toLowerCase());
+const normalSectionView = reactive(new Map<SectionId, SectionView>());
+const filteredSectionView = reactive(new Map<SectionId, SectionView>());
+const sectionView = computed(() =>
+  query.value ? filteredSectionView : normalSectionView,
+);
+const updateSectionView = (scope: SectionId, view: SectionView) => {
+  sectionView.value.set(scope, { ...sectionView.value.get(scope), ...view });
 };
+
+watch(query, () => filteredSectionView.clear());
+watch(viewIdentity, () => {
+  pinnedPaths.clear();
+  search.value = '';
+  normalSectionView.clear();
+  filteredSectionView.clear();
+});
 
 const sections = computed(
   () =>
     props.component?.sections.map(({ name, fields, truncated }) => ({
-      id: JSON.stringify([
-        props.frame?.documentId,
-        props.frame?.frameId,
-        props.frame?.token,
-        props.component?.id,
-        name,
-      ]),
+      id: name,
       name,
       truncated,
-      items: fields.map(getFieldItem),
+      items: fields.map((field) => getFieldItem(name, field)),
+      expanded: [] as string[],
     })) ?? [],
 );
+const pinnedItems = computed(() =>
+  isPinSupported.value && pinnedPaths.size
+    ? getPinnedStateItems(
+        sections.value.flatMap(({ items }) => items),
+        pinnedPaths,
+      ).map(
+        ({ path, item }): PanelItem => ({
+          ...item,
+          path,
+          label: path,
+          children: undefined,
+          text: item?.text ?? t('pinnedStateUnavailable'),
+          isUnavailable: !item,
+          clipboardValue: item?.clipboardValue ?? { text: '', isPreview: true },
+        }),
+      )
+    : [],
+);
+const visibleSections = computed(() =>
+  query.value
+    ? sections.value
+        .map((section) => ({
+          ...section,
+          ...getFilteredStateItems(section.items, query.value),
+        }))
+        .filter((section) => section.items.length)
+    : sections.value,
+);
+type PanelSection = {
+  id: SectionId;
+  name: string;
+  items: PanelItem[];
+  expanded: string[];
+  truncated?: boolean;
+};
+
+const displayedSections = computed<PanelSection[]>(() => {
+  if (!pinnedItems.value.length) return visibleSections.value;
+  return [
+    {
+      id: 'pinned',
+      name: t('pinnedState'),
+      items: pinnedItems.value,
+      expanded: [],
+    },
+    ...visibleSections.value,
+  ];
+});
 </script>
