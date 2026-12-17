@@ -74,6 +74,18 @@
   "pageControlsCollapse": {
     "message": "Свернуть панель"
   },
+  "pageControlsMove": {
+    "message": "Переместить панель"
+  },
+  "pageControlsMoveHint": {
+    "message": "Перетащите панель или перемещайте её клавишами со стрелками."
+  },
+  "pageControlsResize": {
+    "message": "Изменить ширину панели"
+  },
+  "pageControlsResizeHint": {
+    "message": "Потяните за край или нажимайте стрелки влево и вправо."
+  },
   "pageControlsExpand": {
     "message": "Развернуть панель"
   },

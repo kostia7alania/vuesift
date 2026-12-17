@@ -74,6 +74,18 @@
   "pageControlsCollapse": {
     "message": "Collapse page controls"
   },
+  "pageControlsMove": {
+    "message": "Move panel"
+  },
+  "pageControlsMoveHint": {
+    "message": "Drag or use the arrow keys to move the panel."
+  },
+  "pageControlsResize": {
+    "message": "Resize panel width"
+  },
+  "pageControlsResizeHint": {
+    "message": "Drag or use Left and Right to resize the panel."
+  },
   "pageControlsExpand": {
     "message": "Expand page controls"
   },
