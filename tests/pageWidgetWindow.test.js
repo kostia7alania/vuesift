@@ -5,8 +5,7 @@ import {
   getPageWidgetPosition,
   getPageWidgetWidth,
   getResizedPageWidget,
-  usePageWidgetWindow,
-} from '../src/pages/inspector/pageWidgetWindow.ts';
+} from '../src/pages/inspector/pageWidgetGeometry.ts';
 
 const viewport = { width: 1024, height: 768 };
 const docked = { left: 724, top: 570, width: 288, height: 186 };
@@ -63,9 +62,8 @@ test('resize accepts native bounding boxes with inherited coordinates', () => {
   });
 });
 
-test('a removed panel or resize handle cannot block the next drag', async (t) => {
-  class Handle {
-    isConnected = true;
+test('removing a drag handle releases capture and a moving iframe uses screen deltas', async (t) => {
+  class Handle extends EventTarget {
     captured = null;
 
     setPointerCapture(pointerId) {
@@ -81,19 +79,11 @@ test('a removed panel or resize handle cannot block the next drag', async (t) =>
     }
   }
 
-  const globals = {
-    HTMLElement: Handle,
-    ResizeObserver: class {
-      observe() {}
-      disconnect() {}
-    },
-    window: {
-      innerWidth: viewport.width,
-      innerHeight: viewport.height,
-      addEventListener() {},
-      removeEventListener() {},
-    },
-  };
+  const window = Object.assign(new EventTarget(), {
+    innerWidth: viewport.width,
+    innerHeight: viewport.height,
+  });
+  const globals = { HTMLElement: Handle, window, document: new EventTarget() };
   for (const [name, value] of Object.entries(globals)) {
     const previous = Object.getOwnPropertyDescriptor(globalThis, name);
     Object.defineProperty(globalThis, name, { configurable: true, value });
@@ -103,76 +93,70 @@ test('a removed panel or resize handle cannot block the next drag', async (t) =>
     });
   }
 
-  const panel = shallowRef(null);
-  const scope = effectScope();
-  const { moveEvents, resizeEvents } = scope.run(() =>
-    usePageWidgetWindow(panel),
+  const { usePageWidgetWindow } = await import(
+    '../src/pages/inspector/pageWidgetWindow.ts'
   );
-  const pointerDown = (handle, pointerId) => ({
-    currentTarget: handle,
-    pointerId,
-    isPrimary: true,
-    button: 0,
-    clientX: docked.left,
-    clientY: docked.top,
-    preventDefault() {},
-  });
+  const panel = shallowRef(null);
+  const moveHandle = shallowRef(null);
+  const resizeHandle = shallowRef(null);
+  const scope = effectScope();
+  const offsets = [];
+  scope.run(() =>
+    usePageWidgetWindow(panel, moveHandle, resizeHandle, {
+      width: 288,
+      offset: (mode, point) => offsets.push({ mode, ...point }),
+    }),
+  );
+  const pointer = (handle, type, pointerId, screenX, screenY) =>
+    handle.dispatchEvent(
+      Object.assign(new Event(type, { cancelable: true }), {
+        pointerId,
+        isPrimary: true,
+        button: 0,
+        clientX: 20,
+        clientY: 30,
+        screenX,
+        screenY,
+      }),
+    );
 
   try {
     panel.value = { getBoundingClientRect: () => docked };
-    await nextTick();
-
-    const initial = new Handle();
-    moveEvents.pointerdown(pointerDown(initial, 1));
-    assert.equal(initial.captured, 1);
-    initial.isConnected = false;
-    panel.value = null;
-    await nextTick();
-    assert.equal(initial.captured, null);
-
-    panel.value = { getBoundingClientRect: () => docked };
-    await nextTick();
     const resize = new Handle();
-    resizeEvents.pointerdown(pointerDown(resize, 2));
-    assert.equal(resize.captured, 2);
+    resizeHandle.value = resize;
+    await nextTick();
+    pointer(resize, 'pointerdown', 1, 900, 680);
+    assert.equal(resize.captured, 1);
+    pointer(resize, 'pointermove', 1, 886, 685);
+    assert.deepEqual(offsets.splice(0), [
+      { mode: 'resize', left: -14, top: 0 },
+    ]);
 
-    resize.isConnected = false;
-    const collapsed = new Handle();
-    moveEvents.pointerdown(pointerDown(collapsed, 3));
+    resizeHandle.value = null;
+    await nextTick();
     assert.equal(resize.captured, null);
-    assert.equal(collapsed.captured, 3);
+    pointer(resize, 'pointermove', 1, 930, 690);
+    assert.deepEqual(offsets, []);
 
-    const offsets = [];
-    const remote = scope.run(() =>
-      usePageWidgetWindow(panel, {
-        width: 288,
-        offset: (mode, point) => offsets.push({ mode, ...point }),
-      }),
-    );
-    const remoteHandle = new Handle();
-    remote.moveEvents.pointerdown({
-      ...pointerDown(remoteHandle, 4),
-      screenX: 900,
-      screenY: 680,
-    });
-    remote.moveEvents.pointermove({
-      pointerId: 4,
-      clientX: 20,
-      clientY: 30,
-      screenX: 910,
-      screenY: 685,
-    });
-    remote.moveEvents.pointermove({
-      pointerId: 4,
-      clientX: 20,
-      clientY: 30,
-      screenX: 925,
-      screenY: 677,
-    });
+    const move = new Handle();
+    moveHandle.value = move;
+    await nextTick();
+    pointer(move, 'pointerdown', 2, 900, 680);
+    assert.equal(move.captured, 2);
+    pointer(move, 'pointermove', 2, 910, 685);
+    pointer(move, 'pointermove', 2, 925, 677);
     assert.deepEqual(offsets, [
       { mode: 'move', left: 10, top: 5 },
       { mode: 'move', left: 15, top: -8 },
     ]);
+    pointer(move, 'pointercancel', 2, 925, 677);
+    assert.equal(move.captured, null);
+    pointer(move, 'pointermove', 2, 940, 690);
+    assert.equal(offsets.length, 2);
+
+    pointer(move, 'pointerdown', 3, 940, 690);
+    panel.value = null;
+    assert.equal(move.captured, null);
   } finally {
     scope.stop();
   }

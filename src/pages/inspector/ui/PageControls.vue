@@ -20,7 +20,8 @@
           class="tw:min-h-[24px] tw:min-w-[24px] tw:shrink-0 tw:cursor-grab tw:touch-none tw:select-none tw:gap-1 tw:px-0.5 tw:py-0 tw:active:cursor-grabbing"
           :class="{ 'tw:min-w-0 tw:flex-1 tw:justify-start': !isCollapsed }"
           :aria-label="t('pageControlsMove')"
-          v-on="moveEvents"
+          ref="moveButton"
+          @keydown="moveWithKeyboard"
         >
           <svg
             viewBox="0 0 100 100"
@@ -138,7 +139,8 @@
             size="xs"
             class="tw:size-[24px] tw:cursor-ew-resize tw:touch-none tw:select-none tw:justify-center tw:p-0 tw:text-muted tw:hover:text-default"
             :aria-label="t('pageControlsResize')"
-            v-on="resizeEvents"
+            ref="resizeButton"
+            @keydown="resizeWithKeyboard"
           >
             <svg
               viewBox="0 0 16 16"
@@ -159,7 +161,7 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { t } from '@/shared/lib';
 import { UButton, UIcon, UTooltip } from '@/shared/ui';
 import type {
@@ -180,8 +182,12 @@ const emit = defineEmits<{
 }>();
 const isCollapsed = ref(false);
 const panel = useTemplateRef<HTMLElement>('panel');
-const { width, moveEvents, resizeEvents } = usePageWidgetWindow(
+const moveButton = useTemplateRef('moveButton');
+const resizeButton = useTemplateRef('resizeButton');
+const { width, moveWithKeyboard, resizeWithKeyboard } = usePageWidgetWindow(
   panel,
+  computed(() => moveButton.value?.$el ?? null),
+  computed(() => resizeButton.value?.$el ?? null),
   props.layout,
 );
 const collapseButton = useTemplateRef('collapseButton');

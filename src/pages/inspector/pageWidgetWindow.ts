@@ -1,3 +1,8 @@
+import {
+  useDraggable,
+  useEventListener,
+  useResizeObserver,
+} from '@vueuse/core';
 import { computed, onScopeDispose, ref, type Ref, watch } from 'vue';
 
 import type { PageWidgetGesture, PageWidgetLayout } from './pageControlTypes';
@@ -9,20 +14,6 @@ import {
   type Point,
   type Size,
 } from './pageWidgetGeometry.ts';
-
-export {
-  getPageWidgetPosition,
-  getPageWidgetWidth,
-  getResizedPageWidget,
-} from './pageWidgetGeometry.ts';
-
-type Gesture = {
-  mode: PageWidgetGesture;
-  pointerId: number;
-  handle: HTMLElement;
-  start: Point;
-  layout: Layout;
-};
 
 const keyboardStep = 12;
 
@@ -46,6 +37,8 @@ const getArrowOffset = (key: string): Point | undefined => {
 
 export const usePageWidgetWindow = (
   panel: Ref<HTMLElement | null>,
+  moveHandle: Readonly<Ref<HTMLElement | null>>,
+  resizeHandle: Readonly<Ref<HTMLElement | null>>,
   layoutDriver?: PageWidgetLayout,
 ) => {
   const viewport = ref(getViewport());
@@ -56,7 +49,6 @@ export const usePageWidgetWindow = (
       getPageWidgetWidth(preferredWidth.value, viewport.value.width),
   );
   let position: Point | undefined;
-  let gesture: Gesture | undefined;
 
   const place = (point: Point) => {
     const root = panel.value?.getRootNode();
@@ -82,43 +74,8 @@ export const usePageWidgetWindow = (
     keepInViewport();
   };
 
-  const releaseGesture = () => {
-    if (!gesture) return;
-    const { handle, pointerId } = gesture;
-    gesture = undefined;
-    if (handle.hasPointerCapture(pointerId))
-      handle.releasePointerCapture(pointerId);
-  };
-
-  const getPointer = (event: PointerEvent): Point =>
-    layoutDriver
-      ? { left: event.screenX, top: event.screenY }
-      : { left: event.clientX, top: event.clientY };
-
-  const startGesture = (mode: Gesture['mode'], event: PointerEvent) => {
-    if (gesture && !gesture.handle.isConnected) releaseGesture();
-    if (
-      gesture ||
-      !panel.value ||
-      !event.isPrimary ||
-      event.button !== 0 ||
-      !(event.currentTarget instanceof HTMLElement)
-    )
-      return;
-    event.preventDefault();
-    const handle = event.currentTarget;
-    handle.setPointerCapture(event.pointerId);
-    gesture = {
-      mode,
-      pointerId: event.pointerId,
-      handle,
-      start: getPointer(event),
-      layout: panel.value.getBoundingClientRect(),
-    };
-  };
-
   const applyOffset = (
-    mode: Gesture['mode'],
+    mode: PageWidgetGesture,
     layout: Layout,
     offset: Point,
   ) => {
@@ -145,58 +102,77 @@ export const usePageWidgetWindow = (
     );
   };
 
-  const moveGesture = (event: PointerEvent) => {
-    if (gesture?.pointerId !== event.pointerId) return;
-    const { mode, layout, start } = gesture;
-    const pointer = getPointer(event);
-    applyOffset(mode, layout, {
-      left: pointer.left - start.left,
-      top: pointer.top - start.top,
+  const useHandle = (
+    mode: PageWidgetGesture,
+    handle: Readonly<Ref<HTMLElement | null>>,
+  ) => {
+    let captured: { element: HTMLElement; pointerId: number } | undefined;
+    let startLayout: Layout;
+    let previousScreen: Point;
+
+    const release = () => {
+      if (!captured) return;
+      const { element, pointerId } = captured;
+      captured = undefined;
+      if (element.hasPointerCapture(pointerId))
+        element.releasePointerCapture(pointerId);
+    };
+
+    useDraggable(panel, {
+      handle,
+      draggingElement: handle,
+      axis: mode === 'resize' ? 'x' : 'both',
+      preventDefault: true,
+      disabled: () => !panel.value || !handle.value,
+      onStart(_, event) {
+        if (!event.isPrimary || !panel.value || !handle.value) return false;
+        release();
+        const element = handle.value;
+        element.setPointerCapture(event.pointerId);
+        captured = { element, pointerId: event.pointerId };
+        startLayout = panel.value.getBoundingClientRect();
+        previousScreen = { left: event.screenX, top: event.screenY };
+      },
+      onMove({ x, y }, event) {
+        if (captured?.pointerId !== event.pointerId) return;
+        if (layoutDriver) {
+          // The iframe follows the cursor, so its client coordinates shift during a drag.
+          const current = { left: event.screenX, top: event.screenY };
+          layoutDriver.offset(mode, {
+            left: current.left - previousScreen.left,
+            top: mode === 'move' ? current.top - previousScreen.top : 0,
+          });
+          previousScreen = current;
+          return;
+        }
+        applyOffset(mode, startLayout, {
+          left: x - startLayout.left,
+          top: mode === 'move' ? y - startLayout.top : 0,
+        });
+      },
+      onEnd: release,
     });
-    if (layoutDriver) gesture.start = pointer;
-  };
+    useEventListener(handle, 'lostpointercapture', (event) => {
+      if (captured?.pointerId === event.pointerId) release();
+    });
+    watch([panel, handle], release, { flush: 'sync' });
+    onScopeDispose(release);
 
-  const finishGesture = (event: PointerEvent) => {
-    if (gesture?.pointerId === event.pointerId) releaseGesture();
-  };
-
-  const getHandleEvents = (mode: Gesture['mode']) => ({
-    pointerdown: (event: PointerEvent) => startGesture(mode, event),
-    pointermove: moveGesture,
-    pointerup: finishGesture,
-    pointercancel: finishGesture,
-    lostpointercapture: finishGesture,
-    keydown: (event: KeyboardEvent) => {
+    return (event: KeyboardEvent) => {
       const offset = getArrowOffset(event.key);
       if (!panel.value || !offset || (mode === 'resize' && !offset.left))
         return;
       event.preventDefault();
       applyOffset(mode, panel.value.getBoundingClientRect(), offset);
-    },
-  });
+    };
+  };
 
-  watch(
-    panel,
-    (element, _, onCleanup) => {
-      if (!element) return;
-      const observer = new ResizeObserver(keepInViewport);
-      observer.observe(element);
-      onCleanup(() => {
-        observer.disconnect();
-        releaseGesture();
-      });
-    },
-    { flush: 'post' },
-  );
-  window.addEventListener('resize', updateViewport);
-  onScopeDispose(() => {
-    window.removeEventListener('resize', updateViewport);
-    releaseGesture();
-  });
+  useResizeObserver(panel, keepInViewport);
+  useEventListener(window, 'resize', updateViewport);
 
   return {
     width,
-    moveEvents: getHandleEvents('move'),
-    resizeEvents: getHandleEvents('resize'),
+    moveWithKeyboard: useHandle('move', moveHandle),
+    resizeWithKeyboard: useHandle('resize', resizeHandle),
   };
 };
