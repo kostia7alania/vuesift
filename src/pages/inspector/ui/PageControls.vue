@@ -22,13 +22,15 @@
     </svg>
     <UTooltip v-if="isCollapsed" :text="t('pageControlsExpand')">
       <UButton
+        ref="collapseButton"
         type="button"
         color="neutral"
         variant="ghost"
         size="xs"
         class="tw:min-h-[32px] tw:gap-[7px] tw:pe-[9px] tw:ps-[33px] tw:py-[3px]"
         :aria-label="`${t('pageControlsExpand')} (${rows.length})`"
-        @click="isCollapsed = false"
+        :aria-expanded="false"
+        @click="toggleCollapsed"
       >
         <span class="tw:text-[12px] tw:text-(--vt-iris)">{{
           rows.length
@@ -65,6 +67,7 @@
         </UTooltip>
         <UTooltip :text="t('pageControlsCollapse')">
           <UButton
+            ref="collapseButton"
             type="button"
             color="neutral"
             variant="ghost"
@@ -74,7 +77,8 @@
             :ui="headerButtonUi"
             :disabled="Boolean(draft)"
             :aria-label="t('pageControlsCollapse')"
-            @click="isCollapsed = true"
+            :aria-expanded="true"
+            @click="toggleCollapsed"
           />
         </UTooltip>
       </header>
@@ -112,7 +116,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { t } from '@/shared/lib';
 import { UButton, UIcon, UTooltip } from '@/shared/ui';
 import { usePageWidget } from '../pageWidget';
@@ -123,6 +127,12 @@ const emit = defineEmits<{
   empty: [];
 }>();
 const isCollapsed = ref(false);
+const collapseButton = useTemplateRef('collapseButton');
+const toggleCollapsed = async () => {
+  isCollapsed.value = !isCollapsed.value;
+  await nextTick();
+  collapseButton.value?.$el.focus({ preventScroll: true });
+};
 const {
   rows,
   isReading,

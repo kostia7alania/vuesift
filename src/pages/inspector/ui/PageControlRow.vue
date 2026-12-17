@@ -1,6 +1,7 @@
 <template>
   <li
     class="tw:min-w-0 tw:px-[9px] tw:py-[6px]"
+    :aria-busy="isPending"
     :class="notice && !notice.isError ? 'tw:bg-primary/5' : undefined"
   >
     <div
@@ -71,6 +72,7 @@
             :ui="buttonUi"
             :aria-label="`${t('pageControlEditValue')} ${path}`"
             :disabled="isDisabled"
+            :loading="isPending && quickValue === null"
             @click="emit('edit')"
           />
         </UTooltip>

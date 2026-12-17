@@ -41,7 +41,10 @@ export const mountPageWidget = () => {
       if (isVisible && !isOpen && host.isConnected) host.showPopover();
       else if (!isVisible && isOpen) host.hidePopover();
     },
-    onEmpty: () => world[registryKey]?.dispose(),
+    onEmpty: () => {
+      const current = world[registryKey];
+      if (current?.host === host) current.dispose();
+    },
   }).use(ui);
   const view = app.mount(container);
   const refresh = () => {
