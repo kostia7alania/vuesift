@@ -112,7 +112,7 @@ def poster(width, height):
     logo(image,left,top,size)
     text(d,left,top+size+42,'Vue 2 & 3 in nested iframes',45 if height>600 else 40,WHITE,True)
     text(d,left,top+size+104,'and compatible production builds.',40 if height>600 else 35,MINT,True)
-    text(d,left,top+size+193,TAGLINE,28,MUTED)
+    text(d,left,top+size+193,'Edit live state without reloading the page.',28,MUTED)
     return image
 
 cover = poster(1600,800)

@@ -24,6 +24,8 @@
 
 The founder built VueTweak to debug an embedded app in a legacy portal when existing tools missed the target iframe. Lead with that workflow. VueTweak finds live components directly across permitted nested frames, even when the Vue DevTools panel is unavailable. Production builds that retain the necessary runtime references need no rebuild.
 
+After finding the right frame, show how to highlight a component, filter by key, path or value, pin a field, and copy a value or path. Console access is explicit and scoped to the frame.
+
 InstaVue also uses direct discovery for Vue 2. Unlocker re-enables the hook for the official panel. Vue DevTools v9 prereleases handle frames separately. Avoid claims of exclusivity, speed or universal compatibility. [Competitor evidence](../docs/research/competitors.md).
 
 ## Proof

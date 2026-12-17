@@ -1,5 +1,11 @@
 # Validation status
 
+## v0.5.1
+
+The first VueTweak release includes the five inspector features from [PR #9](https://github.com/kostia7alania/vuetweak/pull/9). The local build passed `pnpm check`, 44 tests, `pnpm build`, `pnpm zip` and package validation. Both locale summaries match the listing draft.
+
+The renamed candidate displayed both localized popup headers at 790 × 585. The nested production Vue fixture exercised field search, copy, pin, component outline, Console exposure and release, and edit/undo in Vue 2 and 3. The local v0.5.1 archive and this candidate differ only in the manifest version. Chrome extension transport and clipboard were simulated. These checks do not establish cross-origin access or store approval.
+
 ## v0.5.0
 
 | Area | Actual evidence |
