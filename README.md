@@ -27,6 +27,8 @@ The browser fixture found four components across nested iframes running producti
 
 Click VueSift on your app tab and search by component name or frame URL. Open the side panel to keep the same frame and component selected while you use the page. **Show all** reveals empty frames. **Keep searching for Vue** rescans accessible frames every two seconds while idle, including late-loaded apps. For an iframe on another origin, use **Allow host**.
 
+Filter state by key, path or value. Copy a field value or path, or pin fields for the current session. Hover a component to highlight its DOM on the page. The selected component can also be highlighted from the state panel. To inspect it manually, use the Console action, select the matching frame in Chrome DevTools, and enter `window.$vs0`. Release the reference with the release action when finished.
+
 Toggle booleans or edit supported values as JSON. VueSift shows the actual result and can undo the last edit while that value is still current. Production discovery depends on retained runtime references. Closed Shadow DOM and components without live instances limit scanning. Parent renders can overwrite props, and reactive edits may trigger app effects. VueSift runs locally, with no backend or telemetry.
 
 ## Develop

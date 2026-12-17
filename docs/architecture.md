@@ -25,6 +25,9 @@ The probe is TypeScript compiled by WXT. Chrome serializes the compiled `inspect
 | `detail` | Component sections and field snapshots |
 | `set` | Before/after snapshots, actual `applied` result, refreshed detail |
 | `attach` | Compatible-hook registration request and explicit limitations |
+| `bounds` | Component DOM rectangles for the isolated-world highlight overlay |
+| `exposeConsole` | Explicitly expose the selected public instance as `window.$vs0` in its document |
+| `releaseConsole` | Remove the extension-owned reference if still unchanged |
 
 Errors return `{ok:false,error}`. `set` includes `{id,token,scope,key,kind,text,expected:{kind,text}}`; kind is `json` or `undefined`. Computed is read-only. Use current `src/pages/inspector/types.ts` and the typed `inspectVue` entrypoint as the exact type contract.
 
@@ -51,3 +54,9 @@ UI-kit imports use the flat `shared/ui.ts` public facade. Authored and generated
 ## Editing controls
 
 Top-level booleans save through a checkbox; the adjacent pencil accepts other JSON types. Primitive fields edit inline; structured values use the kit dialog above the sidebar stacking layer. Both use the same expected-value guarded write and undo path. Escape closes the active editor layer; the type menu handles its own Escape first. Locale selection is shared by `getIsRussianLocale` in the flat `shared/lib.ts` segment.
+
+## State tools and Console
+
+State filtering and pinned paths live in the inspector model. Pins last for the current inspector session and are not stored persistently. Copy actions write to the clipboard on request. The extension does not read the clipboard. Field snapshots carry `isLossless` to distinguish exact JSON from previews.
+
+Console exposure runs in the selected document’s MAIN world. It refuses an existing page-owned `$vs0` and releases only the unchanged extension-owned property. The page reference can remain after the inspector closes until explicitly released or the document navigates. Select the corresponding frame in DevTools to access it.
