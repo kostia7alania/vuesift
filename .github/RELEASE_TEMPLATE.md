@@ -8,6 +8,8 @@ Pick a frame and press `/` to find the component. The tree marks your selection.
 
 Pinned fields survive reopening the popup and reloading the same page when its frame and component tree path can be identified. Values are read again; edits are never replayed. Browser restart or extension reload/update clears pins.
 
+Use **Put on page** to keep selected fields in a compact floating panel after closing the popup. Toggle booleans and numeric 0/1, edit JSON inline, or undo the last accepted change. Matching page reloads restore controls with fresh values. Remove unavailable controls from the inspector’s control list.
+
 Chrome 116 or newer on macOS, Windows and Linux.
 
 [Interactive demo and installation guide](https://kostia7alania.ru/tools/vuetweak/) · [По-русски](https://kostia7alania.ru/tools/vuetweak/ru/)

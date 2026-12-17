@@ -430,6 +430,42 @@
                         @click.stop="emit('toggle-pin', item.path)"
                       />
                     </UTooltip>
+                    <UTooltip
+                      v-if="item.field"
+                      :text="
+                        t(
+                          pageControlPaths.has(item.path)
+                            ? 'pageControlsRemove'
+                            : 'pageControlsAdd',
+                        )
+                      "
+                    >
+                      <UButton
+                        type="button"
+                        color="neutral"
+                        variant="ghost"
+                        size="xs"
+                        icon="i-lucide-picture-in-picture-2"
+                        class="tw:size-6 tw:justify-center tw:p-0 tw:hover:text-primary tw:focus-visible:text-primary"
+                        :class="
+                          pageControlPaths.has(item.path)
+                            ? 'tw:text-primary'
+                            : 'tw:text-muted'
+                        "
+                        :ui="{
+                          leadingIcon:
+                            'tw:size-3.5 tw:motion-reduce:animate-none',
+                        }"
+                        :aria-label="`${t(pageControlPaths.has(item.path) ? 'pageControlsRemove' : 'pageControlsAdd')} ${item.path}`"
+                        :aria-pressed="pageControlPaths.has(item.path)"
+                        :loading="pendingPageControlPaths.has(item.path)"
+                        :disabled="
+                          isBusy || pendingPageControlPaths.has(item.path)
+                        "
+                        @keydown.enter.space.stop
+                        @click.stop="togglePageControl(section.id, item)"
+                      />
+                    </UTooltip>
                   </span>
                 </template>
               </div>
@@ -512,6 +548,8 @@ const props = defineProps<{
   editError: string;
   pinnedPaths: ReadonlySet<string>;
   pendingPinPaths: ReadonlySet<string>;
+  pageControlPaths: ReadonlySet<string>;
+  pendingPageControlPaths: ReadonlySet<string>;
   isLoadingPins: boolean;
   isPinReloadLimited: boolean;
   pinError: 'statePinsReadFailed' | 'statePinWriteFailed' | null;
@@ -521,6 +559,7 @@ const emit = defineEmits<{
   edit: [scope: StateScope, field: StateField];
   'close-edit': [];
   'toggle-pin': [path: string];
+  'page-control': [scope: StateScope, field: StateField];
   save: [kind: ValueKind, text: string];
   boolean: [scope: StateScope, field: StateField, value: boolean];
 }>();
@@ -560,6 +599,11 @@ const getIsEditingRow = (section: SectionId, item: StateTreeItem) =>
   props.edit.id === props.component?.id &&
   props.edit.frame.documentId === props.frame?.documentId &&
   props.edit.frame.token === props.frame?.token;
+
+const togglePageControl = (section: SectionId, item: StateTreeItem) => {
+  const scope = getItemScope(section, item);
+  if (scope && item.field) emit('page-control', scope, item.field);
+};
 
 const openEditor = (section: SectionId, item: StateTreeItem) => {
   const scope = getItemScope(section, item);

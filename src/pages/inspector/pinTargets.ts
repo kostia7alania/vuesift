@@ -111,7 +111,10 @@ export const getStatePinMatch = (
   return component ? { frame, id: component.id } : null;
 };
 
-export const getFramesWithPinScopes = async (frames: InspectionFrame[]) => {
+export const getFramePinRoutes = async (
+  frames: InspectionFrame[],
+  shouldHash = (_frame: InspectionFrame) => true,
+) => {
   const byId = new Map(frames.map((frame) => [frame.frameId, frame]));
   const siblingCounts = new Map<string, number>();
   const getSiblingKey = (frame: InspectionFrame) =>
@@ -125,39 +128,54 @@ export const getFramesWithPinScopes = async (frames: InspectionFrame[]) => {
   const getFrameChain = (frame: InspectionFrame) => {
     const urls: string[] = [];
     const seen = new Set<number>();
+    let isUnique = true;
     let current: InspectionFrame | undefined = frame;
-    while (current && !seen.has(current.frameId)) {
+    while (current?.url && !seen.has(current.frameId)) {
       if (
         !/^(https?|file):\/\//i.test(current.url) ||
         siblingCounts.get(getSiblingKey(current)) !== 1
       )
-        return null;
+        isUnique = false;
       seen.add(current.frameId);
       urls.push(current.url);
-      if (current.frameId === 0) return urls.reverse();
+      if (current.frameId === 0) return { urls: urls.reverse(), isUnique };
       current = byId.get(current.parentFrameId);
     }
     return null;
   };
 
-  return Promise.all(
+  const routes = new Map<number, { digest: string; isUnique: boolean }>();
+  await Promise.all(
     frames.map(async (frame) => {
-      if (!frame.components.length || frame.truncated) return frame;
+      if (!shouldHash(frame)) return;
       const chain = getFrameChain(frame);
-      if (!chain) return frame;
+      if (!chain) return;
       try {
         const digest = await crypto.subtle.digest(
           'SHA-256',
-          new TextEncoder().encode(JSON.stringify(chain)),
+          new TextEncoder().encode(JSON.stringify(chain.urls)),
         );
-        const pinScope = Array.from(new Uint8Array(digest), (byte) =>
-          byte.toString(16).padStart(2, '0'),
-        ).join('');
-        return { ...frame, pinScope };
+        routes.set(frame.frameId, {
+          digest: Array.from(new Uint8Array(digest), (byte) =>
+            byte.toString(16).padStart(2, '0'),
+          ).join(''),
+          isUnique: chain.isUnique,
+        });
       } catch {
-        // Hashing failure retains exact-document pins without writing URLs.
-        return frame;
+        // Hashing failure retains exact-document state pins.
       }
     }),
   );
+  return routes;
+};
+
+export const getFramesWithPinScopes = async (frames: InspectionFrame[]) => {
+  const routes = await getFramePinRoutes(
+    frames,
+    (frame) => frame.components.length > 0 && !frame.truncated,
+  );
+  return frames.map((frame) => {
+    const route = routes.get(frame.frameId);
+    return route?.isUnique ? { ...frame, pinScope: route.digest } : frame;
+  });
 };

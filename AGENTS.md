@@ -8,6 +8,7 @@ Read `README.md`, `docs/architecture.md`, then the owning source. Check branch/b
 | Popup mounting | `src/entrypoints/` |
 | Page contracts | `src/pages/inspector/types.ts` |
 | State, undo, async selection | `src/pages/inspector/model.ts` |
+| On-page controls | `pages/inspector/pageControls.ts`, `pageWidget.ts`, `pageControlRuntime.ts` and their UI/API files |
 | Chrome transport and probe | `src/pages/inspector/api/` |
 | Shared helpers/localization | `src/shared/lib.ts`, `public/_locales/` |
 | Manifest/build/dev behavior | `wxt.config.ts`, `package.json` |
@@ -21,8 +22,8 @@ Read `README.md`, `docs/architecture.md`, then the owning source. Check branch/b
 - Save/undo checks the expected old value and type. Never replay rejected writes automatically. Report actual post-write state; `applied:false` is not a successful requested edit.
 - Keep non-JSON/cyclic/sparse/custom array values and computed read-only; reject prototype-related property keys. Page-origin text must be escaped by Vue interpolation, never rendered with `v-html`.
 - Devtools attach requires a compatible installed hook and reports a registration request with limits, not proof of connection or complete instrumentation.
-- No eval, remote executable code, telemetry, stored credentials or background state mutation. Keep per-origin host access optional. Do not add dependencies/permissions without a concrete need and owner approval.
-- Preserve `webExt.disabled: true`. Do not introduce content-script entrypoints or tab reloads into the dev workflow. Test browser changes on disposable fixtures first.
+- No eval, remote executable code, telemetry, stored credentials or automatic background state mutation. The page-control worker may write only in response to an explicit widget action, using the exact displayed binding and expected value. Keep per-origin host access optional. Do not add dependencies/permissions without a concrete need and owner approval.
+- Preserve `webExt.disabled: true`. Do not introduce static content-script entrypoints or tab reloads into the dev workflow. The unlisted page widget is injected only for explicitly configured controls. Test browser changes on disposable fixtures first.
 - Keep dependency direction `app` → `pages` → `shared`; shared code must not import a page. Update EN/RU locale keys together.
 
 ## Verify and report
@@ -68,6 +69,8 @@ Prefer `model.ts`, `types.ts` or `api.ts` when one cohesive file is enough. Avoi
 - Compare visible behavior after migrations, including empty/loading/error, keyboard/Enter/Escape, pending input, disabled states, search semantics, selected items, slots and layout. A passing type check does not establish UI parity.
 
 The foreign Vue runtime boundary in `probe.ts` uses a documented dynamic `RuntimeObject` type because the inspected app controls version-dependent internals. Keep protocol, registry and UI types explicit; do not spread that permissive type into normal UI code.
+
+The worker imports the dedicated flat `pages/inspector/pageControlRuntime.ts` entry. Do not import the general UI index from the background entrypoint: WXT evaluates it in Node before building, and Vue/CSS imports do not belong there. Widget styles stay in a closed ShadowRoot with `UApp :portal="false"`; never change the host page theme or remove a host element based only on a matching selector. Background polling reads only exported fields through `fields`, never the entire component's unrelated computed getters. Keep an explicit removal path for unavailable controls.
 
 Node is pinned in `.nvmrc`; synchronize `engines`, `devEngines` and CI when changing it. pnpm manages the declared Node runtime natively through `devEngines.runtime`; do not add bootstrap wrappers.
 

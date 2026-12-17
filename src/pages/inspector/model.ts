@@ -20,6 +20,7 @@ import {
   getStatePinTarget,
 } from './pinTargets';
 import { useStatePins } from './statePins';
+import { usePageControls } from './pageControls';
 import type {
   ComponentDetail,
   ComponentSelection,
@@ -227,6 +228,22 @@ export const useInspector = () => {
     previous.frameId === frame.frameId &&
     previous.documentId === frame.documentId &&
     previous.token === frame.token;
+
+  const pageControls = usePageControls(() => {
+    // The manager follows tab resets even when no component is selected.
+    const currentFrames = frames.value;
+    const frame = detailFrame.value;
+    return {
+      tabId,
+      frame: frame
+        ? (currentFrames.find((candidate) =>
+            getIsSameFrame(frame, candidate),
+          ) ?? null)
+        : null,
+      component: detail.value,
+      isBusy: isBusy.value || isUpdatingPinScopes.value || isReadingState.value,
+    };
+  }, setStatus);
 
   const getSummaryText = () =>
     t('summary', [
@@ -980,8 +997,8 @@ export const useInspector = () => {
   const handleTabActivation = (active: { tabId: number; windowId: number }) => {
     if (windowId !== active.windowId || tabId === active.tabId) return;
     reloadPinTarget = null;
-    resetActivePage();
     tabId = active.tabId;
+    resetActivePage();
   };
   const handleNavigationCommitted = (navigation: {
     tabId: number;
@@ -1342,6 +1359,12 @@ export const useInspector = () => {
     isPinReloadLimited,
     pinError: statePins.error,
     togglePin,
+    pageControlPaths: pageControls.paths,
+    pendingPageControlPaths: pageControls.pendingPaths,
+    togglePageControl: pageControls.toggle,
+    pageControlDefinitions: pageControls.definitions,
+    pendingPageControlIds: pageControls.pendingIds,
+    removePageControl: pageControls.remove,
     initialize,
     scan,
     selectComponent,

@@ -1,7 +1,9 @@
 @import "tailwindcss" prefix(tw);
 @import "@nuxt/ui";
 
-:root {
+:root,
+:host,
+.vt-page-widget {
   color-scheme: dark;
   font:
     16px / 1.45 -apple-system,

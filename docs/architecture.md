@@ -9,6 +9,8 @@ flowchart TD
   B --> S
   B -->|executeScript MAIN| J[Self-contained probe.ts]
   J --> V[Vue runtime in each permitted document]
+  W[Unlisted widget: closed ShadowRoot] -->|typed runtime messages| R[Page-control worker]
+  R --> B
 ```
 
 ## FSD Lite
@@ -23,6 +25,7 @@ The probe is TypeScript compiled by WXT. Chrome serializes the compiled `inspect
 | --- | --- |
 | `scan` | Document token, URL, component summaries, truncation flag |
 | `detail` | Component sections and field snapshots |
+| `fields` | Only explicitly requested fields, without evaluating unrelated computed getters |
 | `set` | Before/after snapshots, actual `applied` result, refreshed detail |
 | `attach` | Compatible-hook registration request and explicit limitations |
 | `bounds` | Component DOM rectangles for the isolated-world highlight overlay |
@@ -35,7 +38,15 @@ The registry has stable weak IDs and a live instance map cleared on rescan. Disc
 
 ## Build boundary
 
-`wxt.config.ts` owns manifest configuration and disables the browser launcher. Vue/TypeScript popup code is bundled by WXT/Vite. The Nuxt UI Vite plugin and Tailwind CSS build the UI; Lucide icons are bundled locally. Header, main layout, footer and dialogs belong to the same migrated UI surface. There is no content-script entrypoint; the packaged probe is invoked explicitly through scripting. Development output is `.output/chrome-mv3-dev`, production output `.output/chrome-mv3`, archives `.output/*.zip`.
+`wxt.config.ts` owns manifest configuration and disables the browser launcher. Vue/TypeScript popup code is bundled by WXT/Vite. The Nuxt UI Vite plugin and Tailwind CSS build the UI; Lucide icons are bundled locally. Header, main layout, footer and dialogs belong to the same migrated UI surface. No static content-script entrypoint or web-accessible resource is registered. The probe and unlisted page widget are invoked explicitly through scripting. A production background worker serves configured page controls and restores their widget after navigation. Development output is `.output/chrome-mv3-dev`, production output `.output/chrome-mv3`, archives `.output/*.zip`.
+
+## Controls on the page
+
+`pageControls.ts` owns inspector-side configuration and its manager; `pageWidget.ts` owns the widget's reads, draft and undo state. The dedicated `pageControlRuntime.ts` worker entry owns message validation, per-tab queues, frame resolution and exact live bindings. Its API module stores only control identifiers, scope/key, URL ancestry digests and binding metadata in Chrome session storage. No field values or edits are persisted.
+
+The unlisted `page-widget.js` mounts one closed ShadowRoot in the top document, using the inspector's Nuxt UI theme and a manual top-layer popover. It does not change the page's theme. Widget portals remain inside the shadow tree. Only the small panel intercepts pointer events. A hidden document pauses its two-second field read timer; drafts and pending writes pause refresh. Re-injection refreshes an existing owned mount without discarding a draft.
+
+The worker accepts widget messages only from this extension's current top document. Inspector configuration has a separate popup/side-panel channel. Writes use the field's actual displayed expected value and exact document/token/component binding; the probe also checks the current frame URL immediately before mutation. A removed instance is not replaced by another at the same tree position in the same document. After document replacement, an existing bookmark can resolve again before reading fresh state. Undo is another explicit guarded write, not a replay queue. Read-only fields remain view-only. There are at most twelve configured controls per tab; the inspector manager can remove them even when their components are unavailable.
 
 No backend or telemetry exists. Popup snapshots/undo are ephemeral; the page registry lasts until document navigation/reload. Reactive writes may trigger application effects. Some production Vue builds, closed Shadow DOM and components without instances remain undiscoverable. Attach does not reconstruct missing framework instrumentation.
 

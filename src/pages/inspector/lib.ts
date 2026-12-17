@@ -109,6 +109,9 @@ export const getFieldItem = (
   };
 };
 
+export const getStateFieldPath = (scope: StateScope, key: string) =>
+  getChildPath(scope, key);
+
 export const getFilteredStateItems = (
   items: StateTreeItem[],
   query: string,

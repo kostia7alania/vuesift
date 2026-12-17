@@ -62,6 +62,66 @@
   "statePinWriteFailed": {
     "message": "Не удалось сохранить закреплённые поля."
   },
+  "pageControlsTitle": {
+    "message": "На странице"
+  },
+  "pageControlsAdd": {
+    "message": "На страницу"
+  },
+  "pageControlsRemove": {
+    "message": "Убрать со страницы"
+  },
+  "pageControlsCollapse": {
+    "message": "Свернуть панель"
+  },
+  "pageControlsExpand": {
+    "message": "Развернуть панель"
+  },
+  "pageControlsRefresh": {
+    "message": "Обновить поля"
+  },
+  "pageControlReadOnly": {
+    "message": "Значение только для чтения"
+  },
+  "pageControlReadFailed": {
+    "message": "Не удалось прочитать поля на странице."
+  },
+  "pageControlWriteFailed": {
+    "message": "Не удалось обновить поле."
+  },
+  "pageControlRemoveFailed": {
+    "message": "Не удалось убрать поле."
+  },
+  "pageControlChanged": {
+    "message": "Поле или компонент изменились. Проверьте текущее значение."
+  },
+  "pageControlNotApplied": {
+    "message": "Приложение оставило другое значение."
+  },
+  "pageControlUpdated": {
+    "message": "Обновлено"
+  },
+  "pageControlRestored": {
+    "message": "Восстановлено"
+  },
+  "pageControlInvalidJson": {
+    "message": "Введите корректный JSON или undefined."
+  },
+  "pageControlEditValue": {
+    "message": "Изменить значение в JSON"
+  },
+  "pageControlUndo": {
+    "message": "Отменить изменение на странице"
+  },
+  "pageControlToggleNumber": {
+    "message": "Переключить между 0 и 1"
+  },
+  "pageControlsUnavailable": {
+    "message": "Панель на странице недоступна."
+  },
+  "pageControlsLimit": {
+    "message": "Достигнут лимит полей на странице."
+  },
   "refresh": {
     "message": "Обновить"
   },
@@ -440,5 +500,14 @@
         "content": "$1"
       }
     }
+  },
+  "pageControlAdded": {
+    "message": "Свойство добавлено на страницу."
+  },
+  "pageControlRemoved": {
+    "message": "Свойство убрано со страницы."
+  },
+  "pageControlsManage": {
+    "message": "Свойства на странице"
   }
 }

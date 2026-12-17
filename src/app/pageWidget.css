@@ -1,0 +1,27 @@
+:host {
+  position: fixed;
+  inset: auto 12px 12px auto;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+  color: var(--ui-text);
+}
+
+:host::backdrop {
+  background: transparent;
+  pointer-events: none;
+}
+
+.vt-page-widget {
+  --tw-spacing: 4px;
+  --tw-text-xs: 12px;
+  --tw-text-sm: 14px;
+  --tw-text-base: 16px;
+  --ui-radius: 6px;
+  background: transparent;
+}

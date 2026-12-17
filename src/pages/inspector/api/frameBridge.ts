@@ -16,7 +16,9 @@ export const inspectFrame = async <Operation extends keyof InspectionRequests>(
   if (
     (request.op === 'bounds' ||
       request.op === 'exposeConsole' ||
-      request.op === 'releaseConsole') &&
+      request.op === 'releaseConsole' ||
+      request.op === 'fields' ||
+      (request.op === 'set' && request.expectedUrl !== undefined)) &&
     (!frame.documentId || !frame.token)
   )
     throw new Error(t('frameUnavailable'));

@@ -62,6 +62,66 @@
   "statePinWriteFailed": {
     "message": "Could not save pinned fields."
   },
+  "pageControlsTitle": {
+    "message": "Page controls"
+  },
+  "pageControlsAdd": {
+    "message": "Put on page"
+  },
+  "pageControlsRemove": {
+    "message": "Remove from page"
+  },
+  "pageControlsCollapse": {
+    "message": "Collapse page controls"
+  },
+  "pageControlsExpand": {
+    "message": "Expand page controls"
+  },
+  "pageControlsRefresh": {
+    "message": "Refresh page controls"
+  },
+  "pageControlReadOnly": {
+    "message": "Read-only value"
+  },
+  "pageControlReadFailed": {
+    "message": "Could not read page controls."
+  },
+  "pageControlWriteFailed": {
+    "message": "Could not update the field."
+  },
+  "pageControlRemoveFailed": {
+    "message": "Could not remove the field."
+  },
+  "pageControlChanged": {
+    "message": "The field or its component changed. Review the current value."
+  },
+  "pageControlNotApplied": {
+    "message": "The app kept a different value."
+  },
+  "pageControlUpdated": {
+    "message": "Updated"
+  },
+  "pageControlRestored": {
+    "message": "Restored"
+  },
+  "pageControlInvalidJson": {
+    "message": "Enter valid JSON or undefined."
+  },
+  "pageControlEditValue": {
+    "message": "Edit value as JSON"
+  },
+  "pageControlUndo": {
+    "message": "Undo page edit"
+  },
+  "pageControlToggleNumber": {
+    "message": "Switch between 0 and 1"
+  },
+  "pageControlsUnavailable": {
+    "message": "Page controls are unavailable."
+  },
+  "pageControlsLimit": {
+    "message": "The page controls limit has been reached."
+  },
   "refresh": {
     "message": "Refresh"
   },
@@ -440,5 +500,14 @@
         "content": "$1"
       }
     }
+  },
+  "pageControlAdded": {
+    "message": "Control added to the page."
+  },
+  "pageControlRemoved": {
+    "message": "Control removed from the page."
+  },
+  "pageControlsManage": {
+    "message": "Manage page controls"
   }
 }
