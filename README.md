@@ -57,6 +57,7 @@ After `pnpm dev`, load `.output/chrome-mv3-dev` once through **Load unpacked** a
 | --- | --- |
 | [Installation](docs/INSTALL.md) | [Store copy, EN/RU](docs/chrome-web-store/LISTING.md) |
 | [AI agent guide](AGENTS.md) | [Competitor research](docs/research/competitors.md) |
+| [Quick wins backlog](docs/BACKLOG.md) | [Publishing](docs/chrome-web-store/PUBLISHING.md) |
 | [Architecture](docs/architecture.md) | [Search evidence](docs/research/search-intent.md) |
 | [Actual checks and limits](VALIDATION.md) | [Publishing](docs/chrome-web-store/PUBLISHING.md) |
 | [Devtools attach limits](docs/DEVTOOLS-ATTACH.md) | [Privacy draft](docs/chrome-web-store/PRIVACY.md) |
