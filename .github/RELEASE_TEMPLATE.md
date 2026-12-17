@@ -2,6 +2,8 @@ Download **VueTweak-Chrome.zip** below. VueTweak lets you inspect and edit Vue 2
 
 Pick a frame, highlight the component on the page, and filter state by key, path or value. Pin a field, copy its value or path, and undo an edit while the value still matches. You can also expose the component in the frame’s Console on demand.
 
+Pinned fields survive closing and reopening the popup for the same live component. Browser restart or extension reload/update clears them.
+
 Chrome 116 or newer on macOS, Windows and Linux.
 
 ## Install in Chrome
