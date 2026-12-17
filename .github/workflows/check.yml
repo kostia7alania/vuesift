@@ -51,14 +51,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh run download "$GITHUB_RUN_ID" --name vuetweak-package --dir release
       - name: Name Chrome package
-        run: |
-          mv -- release/vuetweak-*-chrome.zip release/VueTweak-Chrome.zip
-          # Keep bookmarks to releases/latest/download working after the rename.
-          cp release/VueTweak-Chrome.zip release/VueSift-Chrome.zip
+        run: mv -- release/vuetweak-*-chrome.zip release/VueTweak-Chrome.zip
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: >-
-          gh release create "$GITHUB_REF_NAME" release/VueTweak-Chrome.zip
-          "release/VueSift-Chrome.zip#VueTweak for Chrome (same ZIP for legacy links)"
-          --verify-tag --title "VueTweak $GITHUB_REF_NAME" --notes-file .github/RELEASE_TEMPLATE.md
+        run: gh release create "$GITHUB_REF_NAME" release/VueTweak-Chrome.zip --verify-tag --title "VueTweak $GITHUB_REF_NAME" --notes-file .github/RELEASE_TEMPLATE.md

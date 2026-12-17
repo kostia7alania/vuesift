@@ -38,6 +38,6 @@ Check [Google suggestions for vue devtools](https://suggestqueries.google.com/co
 
 VueTweak points to a small live edit. The title pairs the observed phrase `vue inspector` with the editing function. Show what that means in a demo. Pick a nested iframe, inspect a Vue 2 or Vue 3 component, change a value and undo it. Compatible production builds retain the references needed to do this without rebuilding.
 
-The initial search found no direct match for the previous name, VueSift. This finding applies only to that name. The Trends comparison measured category terms only. No trademark or domain clearance is established. Previously rejected names include [VueScope](https://github.com/VUEScope), [StatePeek](https://federicocalo.dev/en/dev-tools/extensions/statepeek) and [FrameProbe](https://www.frameprobe.com/).
+The initial name search covered an earlier candidate. The Trends comparison measured category terms only. Neither check establishes trademark or domain clearance for VueTweak. Previously rejected names include [VueScope](https://github.com/VUEScope), [StatePeek](https://federicocalo.dev/en/dev-tools/extensions/statepeek) and [FrameProbe](https://www.frameprobe.com/).
 
 See the [Google Trends scale](https://support.google.com/trends/answer/4365533?hl=en), [Keyword Planner](https://support.google.com/google-ads/answer/3022575?hl=en) and [competitor research](competitors.md).

@@ -2,7 +2,7 @@
 
 Срез на 17.12.2026. Выполнено большинство запросов, но публикация в Chrome Web Store и часть браузерных проверок остаются открытыми.
 
-Текущий выпуск [VueTweak 0.5.1](https://github.com/kostia7alania/vuetweak/releases/tag/v0.5.1) включает [поиск и закрепление полей, копирование, подсветку и доступ через Console](https://github.com/kostia7alania/vuetweak/pull/9). История проверок по версиям хранится в [VALIDATION](../VALIDATION.md).
+Выпуск [VueTweak 0.5.1](https://github.com/kostia7alania/vuetweak/releases/tag/v0.5.1) включает [поиск и закрепление полей, копирование, подсветку и доступ через Console](https://github.com/kostia7alania/vuetweak/pull/9). История проверок по версиям хранится в [VALIDATION](../VALIDATION.md).
 
 | Запрос | Статус | Подтверждение | Что осталось |
 | --- | --- | --- | --- |

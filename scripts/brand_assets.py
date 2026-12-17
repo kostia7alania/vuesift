@@ -15,6 +15,7 @@ NIGHT, PANEL, LINE = '#101820', '#19242F', '#2C3A47'
 MINT, GREEN, IRIS, WHITE, MUTED = '#62E4B7', '#36BB8B', '#A49AFF', '#F5F7F2', '#A7B7C5'
 NAME = 'VueTweak'
 TAGLINE = 'Inspect. Tweak. See it live.'
+SUPPORT = ('Vue 2 & 3 in DEV and PROD.', 'Even in nested iframes.')
 DESCRIPTOR = 'Vue Component Inspector & State Editor'
 
 # The two rails meet at the base of a V. The thumb sits on the rising rail.
@@ -110,9 +111,9 @@ def poster(width, height):
     size = 108 if height > 600 else 88
     top = height//2-171
     logo(image,left,top,size)
-    text(d,left,top+size+42,'Vue 2 & 3 in nested iframes',45 if height>600 else 40,WHITE,True)
-    text(d,left,top+size+104,'and compatible production builds.',40 if height>600 else 35,MINT,True)
-    text(d,left,top+size+193,'Edit live state without reloading the page.',28,MUTED)
+    text(d,left,top+size+38,TAGLINE,55 if height>600 else 46,WHITE,True)
+    text(d,left,top+size+135,SUPPORT[0],45 if height>600 else 39,MINT,True)
+    text(d,left,top+size+191,SUPPORT[1],45 if height>600 else 39,MINT,True)
     return image
 
 cover = poster(1600,800)
@@ -138,6 +139,6 @@ for index, color in enumerate([NIGHT,GREEN,MINT,IRIS,WHITE]):
     d.rounded_rectangle((x,873,x+108,949),15,fill=color)
     text(d,x,974,color,20,MUTED,mono=True)
 board.save(BRAND / 'brand-board.png')
-tokens = {'brand': NAME, 'descriptor': DESCRIPTOR, 'tagline': TAGLINE,
+tokens = {'brand': NAME, 'descriptor': DESCRIPTOR, 'tagline': TAGLINE, 'support': ' '.join(SUPPORT),
           'colors': dict(night=NIGHT,panel=PANEL,line=LINE,mint=MINT,green=GREEN,iris=IRIS,white=WHITE,muted=MUTED)}
 (BRAND / 'tokens.json').write_text(json.dumps(tokens,indent=2)+'\n')

@@ -20,7 +20,9 @@
 
 ## Positioning
 
-**Inspect. Tweak. See it live.** Pick an iframe on the page and find the Vue 2 or Vue 3 component inside it. Inspect props, data, setup and computed values. Edit a supported value, see what the app accepted and undo the last edit while the value is still current.
+**Inspect. Tweak. See it live.**
+
+Vue 2 & 3 in DEV and PROD. Even in nested iframes. Pick an iframe on the page and find the Vue 2 or Vue 3 component inside it. Inspect props, data, setup and computed values. Edit a supported value, see what the app accepted and undo the last edit while the value is still current.
 
 The founder built VueTweak to debug an embedded app in a legacy portal when existing tools missed the target iframe. Lead with that workflow. VueTweak finds live components directly across permitted nested frames, even when the Vue DevTools panel is unavailable. Production builds that retain the necessary runtime references need no rebuild.
 

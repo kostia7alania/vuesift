@@ -1,12 +1,18 @@
 # Validation status
 
+## v0.5.2
+
+The English and Russian production popups showed all four components across two nested Vue frames. The pinned Vue 3 counter stayed at 2 while 7 was in the editor. After saving, the page showed 7. Undo restored 2. Both headers fit at 790 × 585. These checks used the compiled popup with a simulated Chrome transport.
+
+Local checks passed for both locale descriptions, 44 tests, production build and ZIP. Only the current package name is published by the release workflow.
+
 ## v0.5.1
 
 The first VueTweak release includes the five inspector features from [PR #9](https://github.com/kostia7alania/vuetweak/pull/9). The local build passed `pnpm check`, 44 tests, `pnpm build`, `pnpm zip` and package validation. Both locale summaries match the listing draft.
 
 The renamed candidate displayed both localized popup headers at 790 × 585. The nested production Vue fixture exercised field search, copy, pin, component outline, Console exposure and release, and edit/undo in Vue 2 and 3. The local v0.5.1 archive and this candidate differ only in the manifest version. Chrome extension transport and clipboard were simulated. These checks do not establish cross-origin access or store approval.
 
-The published [v0.5.1 ZIP](https://github.com/kostia7alania/vuetweak/releases/tag/v0.5.1) and the previous download URL both returned the same 247836 bytes as the local package (SHA-256 `450088669d71f82b2c8430f9663c5aba91afe9deb600c9c9746207ebb165778b`). All seven icon files matched across the source directory and local development and production builds.
+The published [v0.5.1 ZIP](https://github.com/kostia7alania/vuetweak/releases/tag/v0.5.1) matched the local package, 247836 bytes (SHA-256 `450088669d71f82b2c8430f9663c5aba91afe9deb600c9c9746207ebb165778b`). All seven icon files matched across the source directory and local development and production builds.
 
 ## v0.5.0
 

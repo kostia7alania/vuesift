@@ -4,7 +4,7 @@
 
 **Title** VueTweak: Vue Inspector & State Editor
 
-**Summary** Inspect Vue 2 and 3 components in nested iframes and compatible production builds without a rebuild. Edit live state and undo.
+**Summary** Inspect and edit Vue 2 and 3 in dev and production, even in nested iframes. Undo state changes without reloading the page.
 
 **Description**
 
@@ -23,7 +23,7 @@ Inspection and editing run locally without telemetry. The app can overwrite prop
 
 **Название** VueTweak: инспектор Vue и редактор состояния
 
-**Краткое описание** Найди компоненты Vue 2 и 3 во вложенных iframe и совместимых production-сборках без пересборки. Меняй состояние и отменяй правки.
+**Краткое описание** Меняй состояние Vue 2 и 3 в DEV и PROD, даже во вложенных iframe. Проверяй результат и отменяй правки без перезагрузки страницы.
 
 **Описание**
 
@@ -43,6 +43,8 @@ VueTweak работает локально, без телеметрии. При�
 **Descriptor** Vue Component Inspector & State Editor
 
 **Tagline** Inspect. Tweak. See it live.
+
+**Support** Vue 2 & 3 in DEV and PROD. Even in nested iframes.
 
 [English landing page](https://kostia7alania.ru/tools/vuetweak/) · [Русская страница](https://kostia7alania.ru/tools/vuetweak/ru/)
 
