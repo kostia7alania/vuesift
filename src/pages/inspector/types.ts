@@ -1,0 +1,101 @@
+export type ValueKind = 'json' | 'undefined';
+export type StateScope = 'props' | 'data' | 'setup' | 'computed';
+
+export type StateValue = {
+  kind: ValueKind;
+  text: string;
+};
+
+export type StateField = {
+  key: string;
+  kind?: ValueKind;
+  text: string;
+  preview: string;
+  editable: boolean;
+};
+
+export type StateSection = {
+  name: StateScope;
+  fields: StateField[];
+  truncated?: boolean;
+};
+
+export type ComponentSummary = {
+  id: string;
+  parentId: string | null;
+  depth: number;
+  name: string;
+  version: string;
+};
+
+export type ComponentDetail = {
+  id: string;
+  name: string;
+  sections: StateSection[];
+};
+
+export type InspectionFrame = {
+  frameId: number;
+  parentFrameId: number;
+  url: string;
+  documentId?: string;
+  token?: string;
+  components: ComponentSummary[];
+  truncated?: boolean;
+  error?: string;
+};
+
+export type ComponentSelection = {
+  frameId: number;
+  token?: string;
+  id: string;
+};
+
+export type EditTarget = {
+  frame: InspectionFrame;
+  id: string;
+  scope: StateScope;
+  field: StateField;
+};
+
+export type UndoChange = {
+  frame: InspectionFrame;
+  id: string;
+  scope: StateScope;
+  key: string;
+  before: StateValue;
+  after: StateValue;
+};
+
+export type DevtoolsAttachment = {
+  version: string;
+  requested: boolean;
+  alreadyRegistered: boolean;
+  limited: boolean;
+  events: string[];
+};
+
+export type InspectionRequests = {
+  scan: { op: 'scan' };
+  detail: { op: 'detail'; id: string };
+  attach: { op: 'attach'; id: string };
+  set: {
+    op: 'set';
+    id: string;
+    scope: StateScope;
+    key: string;
+    kind: ValueKind;
+    text: string;
+    expected: StateValue;
+  };
+};
+
+export type InspectionResults = {
+  scan: { ok: true; token: string; url: string; components: ComponentSummary[]; truncated: boolean };
+  detail: { ok: true; component: ComponentDetail };
+  attach: { ok: true; attachment: DevtoolsAttachment };
+  set: { ok: true; applied: boolean; before: StateValue; after: StateValue; component: ComponentDetail };
+};
+
+export type InspectionRequest = InspectionRequests[keyof InspectionRequests] & { token?: string };
+export type InspectionResult = InspectionResults[keyof InspectionResults] | { ok: false; error: string };

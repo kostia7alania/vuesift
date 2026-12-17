@@ -134,5 +134,38 @@
   },
   "restoreRejected": {
     "message": "The app rejected or transformed the restored value. Actual state is shown."
+  },
+  "connectDevtools": {
+    "message": "Connect Vue Devtools"
+  },
+  "requestingDevtools": {
+    "message": "Requesting Devtools registration…"
+  },
+  "devtoolsAlreadyRequested": {
+    "message": "Vue $VERSION$: registration was already requested for this hook. Check the Vue panel.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "devtoolsRequested": {
+    "message": "Vue $VERSION$: registration requested. Open Devtools and check the Vue panel.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "devtoolsRequestedLimited": {
+    "message": "Vue $VERSION$: registration requested. This build may not emit live Devtools events.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "jsonValueHint": {
+    "message": "JSON strings need double quotes, for example \"hello\"."
   }
 }

@@ -134,5 +134,38 @@
   },
   "restoreRejected": {
     "message": "Приложение отклонило или изменило восстановленное значение. Показано фактическое состояние."
+  },
+  "connectDevtools": {
+    "message": "Подключить Vue Devtools"
+  },
+  "requestingDevtools": {
+    "message": "Отправляю запрос регистрации в Devtools…"
+  },
+  "devtoolsAlreadyRequested": {
+    "message": "Vue $VERSION$: регистрация для этого hook уже запрошена. Проверь панель Vue.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "devtoolsRequested": {
+    "message": "Vue $VERSION$: регистрация запрошена. Открой Devtools и проверь панель Vue.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "devtoolsRequestedLimited": {
+    "message": "Vue $VERSION$: регистрация запрошена. В этой сборке могут отсутствовать live-события Devtools.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "jsonValueHint": {
+    "message": "Строки в JSON нужны в двойных кавычках, например \"привет\"."
   }
 }

@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Script, createContext } from "node:vm";
 import { test } from "node:test";
+import { stripTypeScriptTypes } from "node:module";
 
-const source = readFileSync(new URL("../probe.js", import.meta.url), "utf8").replace("export async function", "async function");
+const source = stripTypeScriptTypes(readFileSync(new URL("../src/pages/inspector/api/probe.ts", import.meta.url), "utf8")).replace("export async function", "async function");
 
 function fixture(code) {
-  const context = createContext({ crypto: { randomUUID: () => "document-a" } });
+  const context = createContext({ crypto: { randomUUID: () => "document-a" }, URL });
   new Script(`
     globalThis.location = { href: 'https://example.test/iframe' };
     ${code}
@@ -132,4 +133,89 @@ test("Aggregated devtools hooks do not duplicate apps from other frames", async 
   const scan = await f.run({ op: "scan" });
   assert.equal(scan.components.length, 2);
   assert.equal(scan.components.some(component => component.name === "ForeignApp"), false);
+});
+
+const production3 = `
+  const app={version:'3.5.13',_instance:null};
+  const root={uid:0,type:{name:'ProductionApp'},props:{readonly:1},data:{},setupState:{count:2},appContext:{app}};
+  const container={ownerDocument:null,__vue_app__:app,_vnode:{component:root}};
+  app._container=container;
+  globalThis.document={querySelectorAll:()=>[container]};container.ownerDocument=document;
+  globalThis.app=app;globalThis.root=root;
+`;
+
+test("Vue 3 production root is discovered without dev-only DOM or app references", async () => {
+  const f=fixture(production3);
+  const scan=await f.run({op:'scan'});
+  assert.equal(scan.ok,true);
+  assert.equal(scan.components[0].name,'ProductionApp');
+  assert.equal(f.evaluate('app._instance'),null);
+});
+
+test("Vue 2 attach emits init once and leaves application props unchanged", async () => {
+  const f=fixture(vue2+`
+    root.$options._base.config={devtools:false};globalThis.events=[];globalThis.messages=[];
+    globalThis.postMessage=(...args)=>messages.push(args);
+    globalThis.__VUE_DEVTOOLS_GLOBAL_HOOK__={devtoolsVersion:'6.0',enabled:false,emit:(...args)=>events.push(args)};
+  `);
+  const scan=await f.run({op:'scan'});
+  const request={op:'attach',id:scan.components[1].id,token:scan.token};
+  const result=await f.run(request);
+  assert.equal(result.ok,true);
+  assert.equal(result.attachment.version,'2.7.16');
+  assert.equal(result.attachment.requested,true);
+  assert.equal(f.evaluate('events[0][0]'),'init');
+  assert.equal(f.evaluate('events[0][1]===root.$options._base'),true);
+  assert.equal(f.evaluate('root.$options._base.config.devtools'),true);
+  assert.equal(f.evaluate('child.$props.title'),'Hello');
+  assert.equal(f.evaluate('messages.length'),1);
+  assert.equal((await f.run(request)).attachment.alreadyRegistered,true);
+  assert.equal(f.evaluate('events.length'),1);
+});
+
+test("Vue 2 wrong/missing hook and changed document do not change config", async () => {
+  const f=fixture(vue2+`root.$options._base.config={devtools:false};globalThis.__VUE_DEVTOOLS_GLOBAL_HOOK__={devtoolsVersion:'7.0',emit(){throw Error('must not emit')}};`);
+  const scan=await f.run({op:'scan'});
+  const request={op:'attach',id:scan.components[0].id,token:scan.token};
+  assert.match((await f.run(request)).error,/requires Vue Devtools v6/);
+  assert.equal(f.evaluate('root.$options._base.config.devtools'),false);
+  f.evaluate('delete globalThis.__VUE_DEVTOOLS_GLOBAL_HOOK__');
+  assert.match((await f.run(request)).error,/No Vue Devtools hook/);
+  assert.equal(f.evaluate('root.$options._base.config.devtools'),false);
+  assert.match((await f.run({...request,token:'other-document'})).error,/Document changed/);
+});
+
+test("Vue 3 attach exposes only debug root and exact initialization types", async () => {
+  const f=fixture(production3+`globalThis.events=[];globalThis.__VUE_DEVTOOLS_GLOBAL_HOOK__={devtoolsVersion:'7.0',emit:(...args)=>events.push(args)};`);
+  const scan=await f.run({op:'scan'});
+  const result=await f.run({op:'attach',id:scan.components[0].id,token:scan.token});
+  assert.equal(result.ok,true);
+  assert.equal(result.attachment.limited,true);
+  assert.equal(f.evaluate('app._instance===root'),true);
+  assert.equal(f.evaluate('events[0][0]'),'app:init');
+  assert.equal(f.evaluate('events[0][1]===app'),true);
+  assert.equal(f.evaluate('events[0][2]'),'3.5.13');
+  assert.equal(f.evaluate("events[0][3].Fragment===Symbol.for('v-fgt') && events[0][3].Text===Symbol.for('v-txt') && events[0][3].Comment===Symbol.for('v-cmt') && events[0][3].Static===Symbol.for('v-stc')"),true);
+  assert.equal(f.evaluate('root.props.readonly'),1);
+  assert.equal(f.evaluate('root.setupState.count'),2);
+});
+
+test("Failed attach rolls back debug fields and allows a later retry", async () => {
+  const f=fixture(production3+`globalThis.__VUE_DEVTOOLS_GLOBAL_HOOK__={devtoolsVersion:'6.0',enabled:false,emit(){throw Error('backend unavailable')}};`);
+  const scan=await f.run({op:'scan'});
+  const request={op:'attach',id:scan.components[0].id,token:scan.token};
+  assert.equal((await f.run(request)).ok,false);
+  assert.equal(f.evaluate('app._instance'),null);
+  assert.equal(f.evaluate('__VUE_DEVTOOLS_GLOBAL_HOOK__.enabled'),false);
+  f.evaluate('__VUE_DEVTOOLS_GLOBAL_HOOK__.emit=()=>{}');
+  assert.equal((await f.run(request)).attachment.requested,true);
+});
+
+test("Existing Vue 3 app record prevents duplicate registration", async () => {
+  const f=fixture(production3+`globalThis.__VUE_DEVTOOLS_GLOBAL_HOOK__={devtoolsVersion:'7.0',appRecords:[{app}],emit(){throw Error('duplicate')}};`);
+  const scan=await f.run({op:'scan'});
+  const result=await f.run({op:'attach',id:scan.components[0].id,token:scan.token});
+  assert.equal(result.ok,true);
+  assert.equal(result.attachment.alreadyRegistered,true);
+  assert.equal(result.attachment.requested,false);
 });
