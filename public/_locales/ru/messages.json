@@ -3,7 +3,7 @@
     "message": "VueTweak: инспектор Vue и редактор состояния"
   },
   "appDescription": {
-    "message": "Найди компоненты Vue 2 и 3 во вложенных iframe и совместимых production-сборках без пересборки. Меняй состояние и отменяй правки."
+    "message": "Меняй состояние Vue 2 и 3 в DEV и PROD, даже во вложенных iframe. Проверяй результат и отменяй правки без перезагрузки страницы."
   },
   "actionTitle": {
     "message": "Открыть VueTweak"
@@ -99,7 +99,7 @@
     "message": "Эта страница недоступна для расширений."
   },
   "summary": {
-    "message": "$COUNT$ компонентов · Vue в $VUEFRAMES$/$FRAMES$ фреймах",
+    "message": "Компоненты: $COUNT$ · Фреймы с Vue: $VUEFRAMES$/$FRAMES$",
     "placeholders": {
       "count": {
         "content": "$1"

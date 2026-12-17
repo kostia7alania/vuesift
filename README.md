@@ -1,8 +1,8 @@
 # VueTweak
 
-[![VueTweak · Vue Component Inspector & State Editor · Inspect. Tweak. See it live.](branding/cover.png)](https://kostia7alania.ru/tools/vuetweak/)
+[![VueTweak · Inspect. Tweak. See it live. Vue 2 & 3 in DEV and PROD. Even in nested iframes.](branding/cover.png)](https://kostia7alania.ru/tools/vuetweak/)
 
-Find Vue 2 and Vue 3 components in nested iframes, edit live state and undo the last change. VueTweak works in Chrome without rebuilding or reloading the app, including in production builds that retain references to component instances.
+Pick an iframe, find a Vue 2 or Vue 3 component and edit its state in Chrome. See the result on the page and undo the change without a reload.
 
 **[Download VueTweak for Chrome (.zip)](https://github.com/kostia7alania/vuetweak/releases/latest/download/VueTweak-Chrome.zip)** · [Installation](docs/INSTALL.md) · [Website](https://kostia7alania.ru/tools/vuetweak/) · [По-русски](https://kostia7alania.ru/tools/vuetweak/ru/)
 
@@ -11,7 +11,7 @@ Find Vue 2 and Vue 3 components in nested iframes, edit live state and undo the 
 
 I built VueTweak when my usual tools couldn’t see a production Vue app inside an iframe on a legacy portal. VueTweak looks for live components in each permitted frame, even when the Vue DevTools panel is unavailable.
 
-## Inspect. Tweak. See it live.
+## Inspect your first iframe
 
 Unzip the download. In Chrome 116+, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`.
 
@@ -23,7 +23,7 @@ Hover over a component to highlight it on the page. Filter state by key, path or
 
 **Auto scan** looks for new components every two seconds while idle. Use **Refresh** to read the selected component’s state again.
 
-Inspection and editing run locally without a backend or telemetry. Parent renders can overwrite props. Edits may trigger app requests that Undo cannot reverse. Closed shadow roots and missing runtime references can limit discovery.
+Inspection and editing run locally without a backend or telemetry. Parent renders can overwrite props. Edits may trigger app requests that Undo cannot reverse. Production builds must retain references to Vue component instances. Closed shadow roots can limit discovery.
 
 In a [browser test](VALIDATION.md) with production Vue 2 and Vue 3 in nested iframes, the extension found four components. Editing a Vue 3 counter changed the page from 2 to 7. Undo restored 2. The test simulated Chrome extension APIs.
 

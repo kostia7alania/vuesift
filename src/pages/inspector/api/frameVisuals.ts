@@ -27,7 +27,7 @@ type VisualRegistry = {
 
 // Chrome serializes this function; runtime helpers must remain inside it.
 async function runFrameVisuals(request: VisualRequest): Promise<VisualResult> {
-  const key = Symbol.for('vuesift.frameVisuals.v1');
+  const key = Symbol.for('vuetweak.frameVisuals.v1');
   const scope = globalThis as typeof globalThis & {
     [key: symbol]: VisualRegistry | undefined;
   };

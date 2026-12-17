@@ -2,7 +2,7 @@ import { browser } from 'wxt/browser';
 import { t } from '@/shared/lib';
 import type { InspectorTarget } from '../types';
 
-const TARGET_KEY = 'vuesift.inspectorTarget.v1';
+const TARGET_KEY = 'vuetweak.inspectorTarget.v1';
 const TARGET_FIELDS = new Set([
   'requestId',
   'tabId',

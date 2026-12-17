@@ -469,7 +469,7 @@ test('an explicit side-panel handoff takes precedence over stored pins', async (
   await model.initialize();
   await pinField(model, 'first', 'data.counter');
   await storage.session.set({
-    'vuesift.inspectorTarget.v1': {
+    'vuetweak.inspectorTarget.v1': {
       requestId: 'explicit',
       tabId: 7,
       windowId: 1,
@@ -493,7 +493,7 @@ test('an unrelated stored handoff does not block current-document pin restoratio
   await model.initialize();
   await pinField(model, 'first', 'data.counter');
   await storage.session.set({
-    'vuesift.inspectorTarget.v1': {
+    'vuetweak.inspectorTarget.v1': {
       requestId: 'unrelated',
       tabId: 8,
       windowId: 1,
@@ -516,7 +516,7 @@ test('clearing a stored handoff during startup prevents restoring that handoff',
   await popup.model.initialize();
   await pinField(popup.model, 'first', 'data.counter');
 
-  const targetKey = 'vuesift.inspectorTarget.v1';
+  const targetKey = 'vuetweak.inspectorTarget.v1';
   await storage.session.set({
     [targetKey]: {
       requestId: 'cleared',
