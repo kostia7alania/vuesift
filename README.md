@@ -19,7 +19,7 @@ Unzip the download. In Chrome 116+, open `chrome://extensions`, enable **Develop
 2. **Pick it on the page.** Click **Inspector** to open the side panel, then **Pick frame** and click inside the iframe. Select a component to inspect props, data, Vue 3 setup state and read-only computed values.
 3. **Try a change.** Toggle a boolean or use the pencil to edit a supported value as JSON. Check what the app accepted. **Undo** restores the previous value if it still matches your edit. Stay in the same popup or panel to keep the undo history.
 
-Hover over a component to highlight it on the page. Filter state by key, path or value. Copy a value or its path, or pin a field to keep it in view. For a closer look, use **Expose in Console** and inspect `window.$vs0` in the matching frame. Choose **Release Console reference** when finished.
+Hover over a component to highlight it on the page. Filter state by key, path or value. Copy a value or its path, or pin a field to keep it in view. Pins survive closing and reopening the popup for the same live component. They reset when the browser restarts or the extension reloads or updates. For a closer look, use **Expose in Console** and inspect `window.$vs0` in the matching frame. Choose **Release Console reference** when finished.
 
 **Auto scan** looks for new components every two seconds while idle. Use **Refresh** to read the selected component’s state again.
 

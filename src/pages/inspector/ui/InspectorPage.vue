@@ -159,6 +159,11 @@
       :empty-message="emptyMessage"
       :edit="edit"
       :edit-error="editError"
+      :pinned-paths="pinnedPaths"
+      :pending-pin-paths="pendingPinPaths"
+      :is-loading-pins="isLoadingPins"
+      :pin-error="pinError"
+      @toggle-pin="togglePin"
       @undo="undoLast"
       @edit="openEditor"
       @close-edit="closeEditor"
@@ -286,6 +291,12 @@ const {
   editError,
   emptyMessage,
   lastUndo,
+  pinnedPaths,
+  pendingPinPaths,
+  isLoadingPins,
+  pinError,
+  togglePin,
+  initialize,
   scan,
   selectComponent,
   allowFrame,
@@ -319,5 +330,5 @@ const frameActionHint = computed(() =>
   ),
 );
 
-onMounted(scan);
+onMounted(initialize);
 </script>

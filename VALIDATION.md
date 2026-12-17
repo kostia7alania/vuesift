@@ -1,10 +1,18 @@
 # Validation status
 
-## v0.5.2
+## v0.5.3
 
 The English and Russian production popups showed all four components across two nested Vue frames. The pinned Vue 3 counter stayed at 2 while 7 was in the editor. After saving, the page showed 7. Undo restored 2. Both headers fit at 790 × 585. These checks used the compiled popup with a simulated Chrome transport.
 
-Local checks passed for both locale descriptions, 44 tests, production build and ZIP. Only the current package name is published by the release workflow.
+Local checks passed for both locale descriptions, 52 tests, production build and ZIP. Only the current package name is published by the release workflow.
+
+## v0.5.2
+
+The pin persistence change passes `pnpm check` and 52 tests. Focused contracts cover popup teardown/recreation, independent component pin sets, exact document/token matching, delayed storage hydration, newer user selections, concurrent views, removing the last pin, explicit side-panel target priority, unrelated or cleared stored handoffs, and storage failures.
+
+The production-bundle browser fixture remounted only the popup while retaining the target Vue app. The selected DemoCard and its pinned `data.count` returned automatically. Incrementing the target count from 3 to 4, then remounting again, displayed the fresh value 4. Navigating the target iframe replaced the document; reopening and selecting the new component with the same ID did not restore the old pin. Pinning, unpinning, then reopening left no pin or restored selection. Chrome transport and session storage were simulated; this does not establish installed-Chrome lifecycle behavior.
+
+Only paths and exact component/document metadata enter Chrome session storage. The existing `storage` permission is reused. Browser restart and extension reload/update clear this storage.
 
 ## v0.5.1
 

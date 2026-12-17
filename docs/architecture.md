@@ -47,7 +47,7 @@ No backend or telemetry exists. Popup snapshots/undo are ephemeral; the page reg
 
 The persistent side panel uses the same app bootstrap as the popup. Page picking and hover outlines run as self-contained, on-demand ISOLATED-world functions, separately from the MAIN-world Vue probe. Captures have a short lease renewed by the inspector; closing the host releases click interception even if document teardown skips Vue unmount hooks.
 
-Only tab/window/frame/document/component identifiers, token and request ID cross through Chrome session storage. The receiving panel rescans and validates current document identity before selecting. Application state and URLs are never stored there. Auto discovery is optional and pauses during edits or writes; it does not replay state mutations.
+The side-panel handoff stores only tab/window/frame/document/component identifiers, token and request ID in Chrome session storage. The receiving panel rescans and validates current document identity before selecting. Application state and URLs are never stored there. Auto discovery is optional and pauses during edits or writes; it does not replay state mutations.
 
 UI-kit imports use the flat `shared/ui.ts` public facade. Authored and generated Nuxt UI utility classes use Tailwind 4 `tw:` prefix; variants follow the prefix. Biome and Steiger validate the code independently of native TypeScript.
 
@@ -57,6 +57,6 @@ Top-level booleans save through a checkbox; the adjacent pencil accepts other JS
 
 ## State tools and Console
 
-State filtering and pinned paths live in the inspector model. Pins last for the current inspector session and are not stored persistently. Copy actions write to the clipboard on request. The extension does not read the clipboard. Field snapshots carry `isLossless` to distinguish exact JSON from previews.
+State filtering stays in the inspector view. Pinned paths and exact tab/frame/document/token/component identities are stored in Chrome session storage, without field values or page URLs. Pins survive popup teardown and are restored only for the same live component. The initial scan can restore the most recently pinned selection after validating its identity; a later user selection or explicit side-panel target takes priority. Navigated documents and replacement instances never inherit another component's pins. Browser restart and extension reload, disable or update clear session storage. Copy actions write to the clipboard on request. The extension does not read the clipboard. Field snapshots carry `isLossless` to distinguish exact JSON from previews.
 
 Console exposure runs in the selected document’s MAIN world. It refuses an existing page-owned `$vs0` and releases only the unchanged extension-owned property. The page reference can remain after the inspector closes until explicitly released or the document navigates. Select the corresponding frame in DevTools to access it.
