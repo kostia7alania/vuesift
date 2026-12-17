@@ -122,6 +122,15 @@
   "pageControlsLimit": {
     "message": "Достигнут лимит полей на странице."
   },
+  "localeLabel": {
+    "message": "Язык интерфейса"
+  },
+  "localeAuto": {
+    "message": "Авто (браузер)"
+  },
+  "localeSaveFailed": {
+    "message": "Язык изменён только в этом окне."
+  },
   "refresh": {
     "message": "Обновить"
   },

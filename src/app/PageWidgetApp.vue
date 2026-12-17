@@ -1,5 +1,6 @@
 <template>
   <UApp
+    v-if="isLocaleReady"
     :locale="locale"
     :toaster="null"
     :portal="false"
@@ -7,6 +8,7 @@
   >
     <PageControls
       ref="controls"
+      :lang="getLocaleLanguage()"
       @visibility="emit('visibility', $event)"
       @empty="emit('empty')"
     />
@@ -15,13 +17,23 @@
 
 <script setup lang="ts">
 import { en, ru } from '@nuxt/ui/locale';
-import { useTemplateRef } from 'vue';
+import { computed, onScopeDispose, ref, useTemplateRef } from 'vue';
 import { PageControls } from '@/pages/inspector';
-import { getIsRussianLocale } from '@/shared/lib';
+import {
+  connectLocale,
+  getIsRussianLocale,
+  getLocaleLanguage,
+} from '@/shared/lib';
 import { UApp } from '@/shared/ui';
 
 const emit = defineEmits<{ visibility: [isVisible: boolean]; empty: [] }>();
-const locale = getIsRussianLocale() ? ru : en;
+const locale = computed(() => (getIsRussianLocale() ? ru : en));
+const isLocaleReady = ref(false);
+const { ready, dispose } = connectLocale();
+void ready.then(() => {
+  isLocaleReady.value = true;
+});
+onScopeDispose(dispose);
 const controls = useTemplateRef('controls');
 defineExpose({ refresh: () => controls.value?.refresh() });
 </script>

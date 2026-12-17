@@ -122,6 +122,15 @@
   "pageControlsLimit": {
     "message": "The page controls limit has been reached."
   },
+  "localeLabel": {
+    "message": "Interface language"
+  },
+  "localeAuto": {
+    "message": "Auto (browser)"
+  },
+  "localeSaveFailed": {
+    "message": "Language changed for this window only."
+  },
   "refresh": {
     "message": "Refresh"
   },
