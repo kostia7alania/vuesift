@@ -1,35 +1,31 @@
-# VueSift
+# VueTweak
 
-**[DOWNLOAD · VueSift for Chrome (.zip)](https://github.com/kostia7alania/vuesift/releases/latest/download/VueSift-Chrome.zip)**
+[![VueTweak · Vue Component Inspector & State Editor · Inspect. Tweak. See it live.](branding/cover.png)](https://kostia7alania.ru/tools/vuetweak/)
 
-Unzip the package, open `chrome://extensions`, enable **Developer mode**, then choose **Load unpacked** and select the folder containing `manifest.json`. Chrome 116+ on macOS, Windows and Linux.
+Find Vue 2 and Vue 3 components in nested iframes, edit live state and undo the last change. VueTweak works in Chrome without rebuilding or reloading the app, including in production builds that retain references to component instances.
 
-[![Check and package](https://github.com/kostia7alania/vuesift/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/kostia7alania/vuesift/actions/workflows/check.yml)
-[![Latest release](https://img.shields.io/github/v/release/kostia7alania/vuesift)](https://github.com/kostia7alania/vuesift/releases/latest)
+**[Download VueTweak for Chrome (.zip)](https://github.com/kostia7alania/vuetweak/releases/latest/download/VueTweak-Chrome.zip)** · [Installation](docs/INSTALL.md) · [Website](https://kostia7alania.ru/tools/vuetweak/) · [По-русски](https://kostia7alania.ru/tools/vuetweak/ru/)
 
-## Inspect the Vue app already running in Chrome
+[![Check and package](https://github.com/kostia7alania/vuetweak/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/kostia7alania/vuetweak/actions/workflows/check.yml)
+[![Latest release](https://img.shields.io/github/v/release/kostia7alania/vuetweak)](https://github.com/kostia7alania/vuetweak/releases/latest)
 
-VueSift walks Vue’s live component tree directly, even when the Vue DevTools panel is unavailable. Find Vue 2 and Vue 3 components across iframes and in production builds that retain runtime references. No rebuild or page reload.
+I built VueTweak when my usual tools couldn’t see a production Vue app inside an iframe on a legacy portal. VueTweak looks for live components in each permitted frame, even when the Vue DevTools panel is unavailable.
 
-**On a legacy portal, InstaVue showed `No Vue apps detected` for the target iframe. VueSift found the running components and let the developer edit their state.**
+## Inspect. Tweak. See it live.
 
-| Workflow | VueSift |
-| --- | --- |
-| **Find the component** | Inspect mixed Vue 2 and Vue 3 apps from one popup. |
-| **Pick the iframe** | Hover a frame to highlight it or click it on the page from the side panel. |
-| **Edit and undo** | Inspect props, data, setup and computed. Edit supported values and undo locally. |
+Unzip the download. In Chrome 116+, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`.
 
-![VueSift visual identity](branding/brand-board.png)
+1. **Find the frame.** Open VueTweak on your app tab. Search by component name or frame URL. For a missing iframe, enable **Show all frames**, expand its row and click **Allow** next to the host if needed.
+2. **Pick it on the page.** Click **Inspector** to open the side panel, then **Pick frame** and click inside the iframe. Select a component to inspect props, data, Vue 3 setup state and read-only computed values.
+3. **Try a change.** Toggle a boolean or use the pencil to edit a supported value as JSON. Check what the app accepted. **Undo** restores the previous value if it still matches your edit. Stay in the same popup or panel to keep the undo history.
 
-The browser fixture found four components across nested iframes running production Vue 2 and Vue 3. Edits and undo updated the rendered page with Chrome transport mocked. In installed Chrome, VueSift found 91 components in one legacy application. [Validation details](VALIDATION.md).
+Hover over a component to highlight it on the page. Filter state by key, path or value. Copy a value or its path, or pin a field to keep it in view. For a closer look, use **Expose in Console** and inspect `window.$vs0` in the matching frame. Choose **Release Console reference** when finished.
 
-## Use
+**Auto scan** looks for new components every two seconds while idle. Use **Refresh** to read the selected component’s state again.
 
-Click VueSift on your app tab and search by component name or frame URL. Open the side panel to keep the same frame and component selected while you use the page. **Show all** reveals empty frames. **Keep searching for Vue** rescans accessible frames every two seconds while idle, including late-loaded apps. For an iframe on another origin, use **Allow host**.
+Inspection and editing run locally without a backend or telemetry. Parent renders can overwrite props. Edits may trigger app requests that Undo cannot reverse. Closed shadow roots and missing runtime references can limit discovery.
 
-Filter state by key, path or value. Copy a field value or path, or pin fields for the current session. Hover a component to highlight its DOM on the page. The selected component can also be highlighted from the state panel. To inspect it manually, use the Console action, select the matching frame in Chrome DevTools, and enter `window.$vs0`. Release the reference with the release action when finished.
-
-Toggle booleans or edit supported values as JSON. VueSift shows the actual result and can undo the last edit while that value is still current. Production discovery depends on retained runtime references. Closed Shadow DOM and components without live instances limit scanning. Parent renders can overwrite props, and reactive edits may trigger app effects. VueSift runs locally, with no backend or telemetry.
+In a [browser test](VALIDATION.md) with production Vue 2 and Vue 3 in nested iframes, the extension found four components. Editing a Vue 3 counter changed the page from 2 to 7. Undo restored 2. The test simulated Chrome extension APIs.
 
 ## Develop
 
@@ -53,15 +49,15 @@ Stack includes WXT 0.21.5, Vue 3.5.47, Vite 8.4.4, Nuxt UI 4.13.3, Tailwind CSS 
 
 Source follows FSD Lite (`app` → `pages/inspector` → `shared`). Page types live in `pages/inspector/types.ts`. SFCs put template before script. The inspected-page probe is self-contained TypeScript.
 
-After `pnpm dev`, load `.output/chrome-mv3-dev` once through **Load unpacked** and keep WXT running while editing. Its browser launcher is disabled to preserve the existing Chrome profile. VueSift calls `executeScript` on demand. Production output is `.output/chrome-mv3`, and ZIPs are generated in `.output`. [Development guide](docs/DEVELOPMENT.md).
+After `pnpm dev`, load `.output/chrome-mv3-dev` once through **Load unpacked** and keep WXT running while editing. Its browser launcher is disabled to preserve the existing Chrome profile. VueTweak calls `executeScript` on demand. Production output is `.output/chrome-mv3`, and ZIPs are generated in `.output`. [Development guide](docs/DEVELOPMENT.md).
 
 | Contribute | Launch |
 | --- | --- |
 | [Installation](docs/INSTALL.md) | [Store copy, EN/RU](docs/chrome-web-store/LISTING.md) |
 | [AI agent guide](AGENTS.md) | [Competitor research](docs/research/competitors.md) |
-| [Quick wins backlog](docs/BACKLOG.md) | [Publishing](docs/chrome-web-store/PUBLISHING.md) |
+| [State and runtime tools](docs/BACKLOG.md) | [GitHub Pages](https://kostia7alania.github.io/vuetweak/) |
 | [Architecture](docs/architecture.md) | [Search evidence](docs/research/search-intent.md) |
 | [Actual checks and limits](VALIDATION.md) | [Publishing](docs/chrome-web-store/PUBLISHING.md) |
 | [Devtools attach limits](docs/DEVTOOLS-ATTACH.md) | [Privacy draft](docs/chrome-web-store/PRIVACY.md) |
 
-Find all packaged builds on [GitHub Releases](https://github.com/kostia7alania/vuesift/releases). The image above is a brand illustration with sample data.
+[All GitHub releases](https://github.com/kostia7alania/vuetweak/releases)

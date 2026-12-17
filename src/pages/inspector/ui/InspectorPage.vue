@@ -11,7 +11,7 @@
         alt=""
       >
       <div class="tw:min-w-0">
-        <strong class="tw:text-base tw:tracking-tight">VueSift</strong>
+        <strong class="tw:text-base tw:tracking-tight">VueTweak</strong>
         <small
           id="summary"
           class="tw:block tw:truncate tw:font-mono tw:text-[11px] tw:text-muted"

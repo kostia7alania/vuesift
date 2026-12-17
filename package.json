@@ -1,6 +1,6 @@
 {
-  "name": "vuesift",
-  "version": "0.5.0",
+  "name": "vuetweak",
+  "version": "0.5.1",
   "private": true,
   "type": "module",
   "packageManager": "pnpm@12.29.0",

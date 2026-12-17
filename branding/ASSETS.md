@@ -1,13 +1,11 @@
-# VueSift identity assets
+# VueTweak identity
 
-Original nested-frame focus mark. It is not the official Vue logo.
+The original V doubles as a slider. Its violet thumb represents a live state change. The overlapping windows on the cover show a Vue 3 component inside a Vue 2 checkout. The example uses fictional values.
 
-- Editable source: `symbol.svg`, `wordmark-dark.svg`, `wordmark-light.svg`.
-- Runtime PNG icons: `../public/icons/{16,32,48,128,256,512}.png`. The 128 icon has a 96px square artwork area with 16px transparent padding.
-- Store promotions: `../docs/chrome-web-store/assets/promo-440x280.png`, `promo-1400x560.png`.
-- Preview: `brand-board.png`.
-- `tokens.json` contains the shared colour palette and naming.
+- Source artwork and palette live in `scripts/brand_assets.py` and `tokens.json`.
+- `symbol.svg` and the dark and light wordmarks are vector exports.
+- Chrome uses PNGs in `public/icons/`. The 16 px toolbar mark has a solid thumb. The store icon has a 96 px tile plus 16 px of transparent space on each side.
+- `cover.png` is the GitHub cover. `brand-board.png` is the identity sheet.
+- Store illustrations live in `docs/chrome-web-store/assets/`. Use real screenshots of the installed extension separately for the listing.
 
-The product UI on the board and marquee is an **illustration with synthetic data**, not an installed-extension screenshot. Obtain real screenshots before submitting a store listing. No search-volume chart, install count or competitor superiority claim is pictured.
-
-Regeneration: `python3 scripts/brand_assets.py`. This development-only script uses an existing Pillow installation and macOS Arial fonts; no extension runtime dependency is added.
+Run `python3 scripts/brand_assets.py` on macOS with Pillow and the system Arial and Menlo fonts. No fonts or rendering libraries ship with the extension.

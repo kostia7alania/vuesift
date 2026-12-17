@@ -28,8 +28,8 @@ jobs:
       - run: pnpm exec node scripts/check.mjs --build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: vuesift-package
-          path: .output/vuesift-*.zip
+          name: vuetweak-package
+          path: .output/vuetweak-*.zip
           include-hidden-files: true
           if-no-files-found: error
 
@@ -49,10 +49,10 @@ jobs:
       - name: Download verified package
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" --name vuesift-package --dir release
+        run: gh run download "$GITHUB_RUN_ID" --name vuetweak-package --dir release
       - name: Name Chrome package
-        run: mv -- release/vuesift-*-chrome.zip release/VueSift-Chrome.zip
+        run: mv -- release/vuetweak-*-chrome.zip release/VueTweak-Chrome.zip
       - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/VueSift-Chrome.zip --verify-tag --title "VueSift $GITHUB_REF_NAME" --notes-file .github/RELEASE_TEMPLATE.md
+        run: gh release create "$GITHUB_REF_NAME" release/VueTweak-Chrome.zip --verify-tag --title "VueTweak $GITHUB_REF_NAME" --notes-file .github/RELEASE_TEMPLATE.md
