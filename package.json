@@ -1,0 +1,11 @@
+{
+  "name": "vuesift",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/probe.test.js",
+    "check": "node scripts/check.mjs",
+    "package": "python3 scripts/package.py"
+  }
+}

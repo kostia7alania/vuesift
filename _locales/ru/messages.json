@@ -1,0 +1,138 @@
+{
+  "appName": {
+    "message": "VueSift: инспектор компонентов Vue"
+  },
+  "appDescription": {
+    "message": "Находите компоненты Vue 2 и Vue 3 во фреймах. Редактируйте props и state через JSON с отменой изменений."
+  },
+  "actionTitle": {
+    "message": "Открыть VueSift"
+  },
+  "scanning": {
+    "message": "Поиск компонентов…"
+  },
+  "refresh": {
+    "message": "Обновить"
+  },
+  "componentsFrames": {
+    "message": "Компоненты и фреймы"
+  },
+  "findComponent": {
+    "message": "Найти компонент…"
+  },
+  "componentState": {
+    "message": "Состояние компонента"
+  },
+  "selectComponent": {
+    "message": "Выбери компонент слева."
+  },
+  "footer": {
+    "message": "Локальные правки. Родительский рендер может перезаписать props."
+  },
+  "valueType": {
+    "message": "Тип значения"
+  },
+  "value": {
+    "message": "Значение"
+  },
+  "cancel": {
+    "message": "Отмена"
+  },
+  "save": {
+    "message": "Сохранить"
+  },
+  "frameUnavailable": {
+    "message": "Фрейм больше недоступен."
+  },
+  "noActiveTab": {
+    "message": "Нет активной вкладки."
+  },
+  "restrictedPage": {
+    "message": "Эта страница недоступна для расширений."
+  },
+  "summary": {
+    "message": "$COUNT$ компонентов · $FRAMES$ фреймов",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "frames": {
+        "content": "$2"
+      }
+    }
+  },
+  "noComponents": {
+    "message": "Vue-компоненты не найдены. Проверь доступ к фреймам. Некоторые production-сборки Vue 3 не предоставляют экземпляры."
+  },
+  "page": {
+    "message": "Страница"
+  },
+  "noFrameAccess": {
+    "message": "Нет доступа к фрейму."
+  },
+  "allowHost": {
+    "message": "Разрешить $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionDenied": {
+    "message": "Chrome не предоставил доступ к этому сайту."
+  },
+  "vueNotFound": {
+    "message": "Vue не найден."
+  },
+  "scanTruncated": {
+    "message": "Достигнут предел обхода. Показана часть компонентов."
+  },
+  "readingState": {
+    "message": "Читаю состояние компонента…"
+  },
+  "undoField": {
+    "message": "Отменить изменение $FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1"
+      }
+    }
+  },
+  "noValues": {
+    "message": "Нет значений."
+  },
+  "edit": {
+    "message": "Изменить"
+  },
+  "view": {
+    "message": "Посмотреть"
+  },
+  "fieldsTruncated": {
+    "message": "Показаны первые 1000 свойств."
+  },
+  "readOnlyValue": {
+    "message": "Значение доступно только для просмотра."
+  },
+  "valueSaved": {
+    "message": "$FIELD$: значение сохранено в текущем экземпляре.",
+    "placeholders": {
+      "field": {
+        "content": "$1"
+      }
+    }
+  },
+  "valueRejected": {
+    "message": "$FIELD$: приложение отклонило или изменило значение. Показано фактическое состояние.",
+    "placeholders": {
+      "field": {
+        "content": "$1"
+      }
+    }
+  },
+  "valueRestored": {
+    "message": "Предыдущее значение восстановлено."
+  },
+  "restoreRejected": {
+    "message": "Приложение отклонило или изменило восстановленное значение. Показано фактическое состояние."
+  }
+}

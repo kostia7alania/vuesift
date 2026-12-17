@@ -1,0 +1,632 @@
+{
+  "source": "Google Trends via HYPD AI",
+  "retrievedAt": "2026-12-17",
+  "scope": {
+    "country": "worldwide",
+    "language": "English",
+    "searchType": "web",
+    "timeRange": "past_12_months"
+  },
+  "note": "Relative 0–100 interest, not monthly search volume. Null remains missing/unreported, never converted to zero. Term coverage differs.",
+  "result": {
+    "expiresAt": "2026-12-18T10:17:49.031Z",
+    "page": 1,
+    "pageSize": 100,
+    "resultId": "89cdd635-a0c6-4912-9c49-b7489bbedbb0",
+    "rowCount": 53,
+    "rows": [
+      {
+        "dateFrom": "2025-12-14",
+        "dateTo": "2025-12-20",
+        "vue devtools": 66,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2025-12-21",
+        "dateTo": "2025-12-27",
+        "vue devtools": 37,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2025-12-28",
+        "dateTo": "2026-01-03",
+        "vue devtools": 43,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-01-04",
+        "dateTo": "2026-01-10",
+        "vue devtools": 50,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-01-11",
+        "dateTo": "2026-01-17",
+        "vue devtools": 75,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-01-18",
+        "dateTo": "2026-01-24",
+        "vue devtools": 54,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-01-25",
+        "dateTo": "2026-01-31",
+        "vue devtools": 75,
+        "vue inspector": 24,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-02-01",
+        "dateTo": "2026-02-07",
+        "vue devtools": 72,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-02-08",
+        "dateTo": "2026-02-14",
+        "vue devtools": 61,
+        "vue inspector": 32,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-02-15",
+        "dateTo": "2026-02-21",
+        "vue devtools": 42,
+        "vue inspector": 23,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-02-22",
+        "dateTo": "2026-02-28",
+        "vue devtools": 76,
+        "vue inspector": 26,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-03-01",
+        "dateTo": "2026-03-07",
+        "vue devtools": 79,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-03-08",
+        "dateTo": "2026-03-14",
+        "vue devtools": 75,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-03-15",
+        "dateTo": "2026-03-21",
+        "vue devtools": 72,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-03-22",
+        "dateTo": "2026-03-28",
+        "vue devtools": 87,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-03-29",
+        "dateTo": "2026-04-04",
+        "vue devtools": 59,
+        "vue inspector": 32,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-04-05",
+        "dateTo": "2026-04-11",
+        "vue devtools": 95,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-04-12",
+        "dateTo": "2026-04-18",
+        "vue devtools": 65,
+        "vue inspector": 25,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-04-19",
+        "dateTo": "2026-04-25",
+        "vue devtools": 72,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-04-26",
+        "dateTo": "2026-05-02",
+        "vue devtools": 73,
+        "vue inspector": 22,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-05-03",
+        "dateTo": "2026-05-09",
+        "vue devtools": 78,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-05-10",
+        "dateTo": "2026-05-16",
+        "vue devtools": 97,
+        "vue inspector": 28,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-05-17",
+        "dateTo": "2026-05-23",
+        "vue devtools": 78,
+        "vue inspector": 33,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-05-24",
+        "dateTo": "2026-05-30",
+        "vue devtools": 100,
+        "vue inspector": 27,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-05-31",
+        "dateTo": "2026-06-06",
+        "vue devtools": 92,
+        "vue inspector": 29,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-06-07",
+        "dateTo": "2026-06-13",
+        "vue devtools": 31,
+        "vue inspector": 29,
+        "vue debugger": 23,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-06-14",
+        "dateTo": "2026-06-20",
+        "vue devtools": 78,
+        "vue inspector": 30,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-06-21",
+        "dateTo": "2026-06-27",
+        "vue devtools": 85,
+        "vue inspector": 22,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-06-28",
+        "dateTo": "2026-07-04",
+        "vue devtools": 86,
+        "vue inspector": 30,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-07-05",
+        "dateTo": "2026-07-11",
+        "vue devtools": 62,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-07-12",
+        "dateTo": "2026-07-18",
+        "vue devtools": 60,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-07-19",
+        "dateTo": "2026-07-25",
+        "vue devtools": 44,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-07-26",
+        "dateTo": "2026-08-01",
+        "vue devtools": 50,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-08-02",
+        "dateTo": "2026-08-08",
+        "vue devtools": 54,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-08-09",
+        "dateTo": "2026-08-15",
+        "vue devtools": 48,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-08-16",
+        "dateTo": "2026-08-22",
+        "vue devtools": 30,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-08-23",
+        "dateTo": "2026-08-29",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-08-30",
+        "dateTo": "2026-09-05",
+        "vue devtools": 22,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-09-06",
+        "dateTo": "2026-09-12",
+        "vue devtools": 38,
+        "vue inspector": 28,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-09-13",
+        "dateTo": "2026-09-19",
+        "vue devtools": 26,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-09-20",
+        "dateTo": "2026-09-26",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-09-27",
+        "dateTo": "2026-10-03",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-10-04",
+        "dateTo": "2026-10-10",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-10-11",
+        "dateTo": "2026-10-17",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-10-18",
+        "dateTo": "2026-10-24",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-10-25",
+        "dateTo": "2026-10-31",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-11-01",
+        "dateTo": "2026-11-07",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-11-08",
+        "dateTo": "2026-11-14",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-11-15",
+        "dateTo": "2026-11-21",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-11-22",
+        "dateTo": "2026-11-28",
+        "vue devtools": null,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-11-29",
+        "dateTo": "2026-12-05",
+        "vue devtools": 5,
+        "vue inspector": 2,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-12-06",
+        "dateTo": "2026-12-12",
+        "vue devtools": 12,
+        "vue inspector": 3,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null
+      },
+      {
+        "dateFrom": "2026-12-13",
+        "dateTo": "2026-12-17",
+        "vue devtools": 8,
+        "vue inspector": null,
+        "vue debugger": null,
+        "vue state inspector": null,
+        "vue devtools not showing": null,
+        "missingData": true
+      }
+    ],
+    "summary": {
+      "scale": "Relative interest, 0–100 against the highest point across all keywords in this call; not search volume. Rising values are % growth.",
+      "keywords": [
+        {
+          "keyword": "vue devtools",
+          "hasData": true,
+          "average": 61.1,
+          "latest": 12,
+          "peak": {
+            "date": "2026-05-24",
+            "value": 100
+          },
+          "direction": "down",
+          "changePct": -42.8
+        },
+        {
+          "keyword": "vue inspector",
+          "hasData": true,
+          "average": 24.7,
+          "latest": 3,
+          "peak": {
+            "date": "2026-05-17",
+            "value": 33
+          },
+          "direction": "down",
+          "changePct": -40
+        },
+        {
+          "keyword": "vue debugger",
+          "hasData": true,
+          "average": 23,
+          "latest": 23,
+          "peak": {
+            "date": "2026-06-07",
+            "value": 23
+          },
+          "direction": "flat",
+          "changePct": 0
+        },
+        {
+          "keyword": "vue state inspector",
+          "hasData": false,
+          "note": "Too little search interest for Google Trends to report."
+        },
+        {
+          "keyword": "vue devtools not showing",
+          "hasData": false,
+          "note": "Too little search interest for Google Trends to report."
+        }
+      ],
+      "topRegions": [
+        {
+          "region": "China",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Hong Kong",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "South Korea",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Taiwan",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Russia",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Netherlands",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Colombia",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Germany",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Australia",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        },
+        {
+          "region": "Poland",
+          "vue devtools": 100,
+          "vue inspector": null,
+          "vue debugger": null,
+          "vue state inspector": null,
+          "vue devtools not showing": null
+        }
+      ]
+    },
+    "totalPages": 1
+  }
+}
