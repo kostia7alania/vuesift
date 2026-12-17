@@ -2,7 +2,7 @@
 
 Срез на 17.12.2026. Выполнено большинство запросов, но публикация в Chrome Web Store и часть браузерных проверок остаются открытыми.
 
-Публичный baseline: [v0.4.0](https://github.com/kostia7alania/vuetweak/releases/tag/v0.4.0), `main` = `9c6068e11e3525df30281e1faf896e708000e64a`, [PR #1 merged](https://github.com/kostia7alania/vuetweak/pull/1). Изменения поставки 0.4.1 в `codex/interaction-feedback` добавляют быстрые подсказки, анимацию Refresh, видимый результат сканирования и проверку настоящих production runtimes Vue. Публикацию конкретной версии подтверждает страница GitHub Releases.
+Текущий выпуск [VueTweak 0.5.1](https://github.com/kostia7alania/vuetweak/releases/tag/v0.5.1) включает [поиск и закрепление полей, копирование, подсветку и доступ через Console](https://github.com/kostia7alania/vuetweak/pull/9). История проверок по версиям хранится в [VALIDATION](../VALIDATION.md).
 
 | Запрос | Статус | Подтверждение | Что осталось |
 | --- | --- | --- | --- |
@@ -22,15 +22,15 @@
 | Исследовать запросы Google для позиционирования | Частично выполнено | [Google Trends и Autocomplete](research/search-intent.md), сохранённый результат HYPD | Trends даёт относительный интерес. Абсолютные объёмы, CPC и keyword difficulty не получены |
 | Настроить HYPD AI | Выполнено для выполненного research-сценария | [Данные Google Trends через HYPD](research/google-trends-2026-12-17.json) | Подключение рекламных аккаунтов Google/Meta и запуск кампаний не установлены; расходов не было |
 | Найти конкурентов в подзадаче | Выполнено | [Исследование конкурентов](research/competitors.md) | Отказ InstaVue/Unlocker на одном приложении не доказывает общий отказ; одинаковый сравнительный тест не проведён |
-| Выложить исходники, инструкции, AI-first подход | Выполнено | [Публичный GitHub](https://github.com/kostia7alania/vuetweak), [AGENTS](../AGENTS.md), документация, [успешный CI](https://github.com/kostia7alania/vuetweak/actions/runs/50050859606) | Публикация 0.4.1 проходит через тот же CI по тегу |
-| Дать пакет для передачи коллеге | Выполнено | [VueSift-Chrome.zip](https://github.com/kostia7alania/vuetweak/releases/download/v0.4.0/VueSift-Chrome.zip), [инструкция](INSTALL.md), CI-публикация по тегу | Получатель устанавливает распакованный пакет вручную; отправка другому человеку отдельно не подтверждена |
-| Добавить проект в портфолио | Выполнено | [Публичный кейс](https://kostia7alania.ru/cases/vuesift/) отвечает HTTP 200 | Будущие изменения продукта требуют обновления кейса |
+| Выложить исходники, инструкции, AI-first подход | Выполнено | [GitHub](https://github.com/kostia7alania/vuetweak), [AGENTS](../AGENTS.md), [сборка 0.5.1](https://github.com/kostia7alania/vuetweak/actions/runs/50062146170) | Отдельная публикация в магазине Chrome указана ниже |
+| Дать пакет для передачи коллеге | Выполнено | [VueTweak-Chrome.zip](https://github.com/kostia7alania/vuetweak/releases/latest/download/VueTweak-Chrome.zip), [инструкция](INSTALL.md) | Установка вручную. Передача коллеге отдельно не подтверждена |
+| Добавить проект в портфолио | Выполнено | [Кейс](https://kostia7alania.ru/cases/vuetweak/), [лендинг](https://kostia7alania.ru/tools/vuetweak/ru/), [отдельная публикация GitHub Pages](https://kostia7alania.github.io/vuetweak/ru/) | GitHub Pages использует домен портфолио |
 | Подсказки и понятная индикация выполняемых действий | Реализовано и проверено локально для 0.4.1 | Быстрые tooltips, spinner Refresh во время реального ожидания, результат с временем; 27 контрактов и production-runtime стенд | CI и страница релиза подтверждают выпуск; v0.4.0 этого ещё не содержит |
 | Опубликовать в Chrome Web Store и сообщить срок | Подготовлено, не опубликовано | [Листинг](chrome-web-store/LISTING.md), [privacy draft](chrome-web-store/PRIVACY.md), [порядок и сроки](chrome-web-store/PUBLISHING.md) | Реальные скриншоты, публичная privacy URL/контакты, publisher account, data declaration, отправка и проверка Google |
 
 ## Границы доказательств
 
-- GitHub API подтвердил public-репозиторий, merged PR, успешные main/tag jobs и asset `VueSift-Chrome.zip`: 235574 байта, SHA-256 `9e6a27f2dfac8616dcc6b2f1acbc114da5c55810a2168b9670aa98c51af6a3a0`.
-- Ранние стенды использовали **production bundle VueSift**, но **development runtimes Vue 2/3**. Отдельная браузерная проверка настоящих production runtimes затем прошла: Vue 2.7.16 `vue.min.js` из официального npm tarball с проверенной SHA-512 и Vue 3.5.47 `vue.global.prod.js`; 4 компонента во вложенных фреймах, Vue 2 boolean true → false → Undo, Vue 3 setup 2 → 7 → Undo 2 с фактическим изменением DOM. Это не проверка подключения официального Devtools frontend.
+- Архив [v0.4.0](https://github.com/kostia7alania/vuetweak/releases/tag/v0.4.0) весил 235574 байта. SHA-256 `9e6a27f2dfac8616dcc6b2f1acbc114da5c55810a2168b9670aa98c51af6a3a0`. Данные версии 0.5.1 приведены в [VALIDATION](../VALIDATION.md).
+- Ранние стенды использовали **production-сборку расширения**, но **development runtimes Vue 2/3**. Отдельная браузерная проверка настоящих production runtimes затем прошла: Vue 2.7.16 `vue.min.js` из официального npm tarball с проверенной SHA-512 и Vue 3.5.47 `vue.global.prod.js`; 4 компонента во вложенных фреймах, Vue 2 boolean true → false → Undo, Vue 3 setup 2 → 7 → Undo 2 с фактическим изменением DOM. Это не проверка подключения официального Devtools frontend.
 - Успешная сборка, mock transport и HMR не подтверждают cross-origin разрешения, живое подключение официальных Devtools или все сессионные сценарии.
 - Этот документ фиксирует проверенный baseline и незавершённые пункты; он не объявляет весь тред завершённым.
