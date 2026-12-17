@@ -79,46 +79,8 @@
       >
         {{ t('noMatchingState') }}
       </p>
-      <section
-        v-if="pinnedItems.length"
-        class="tw:mt-2 tw:border-b tw:border-default tw:pb-1"
-        :aria-label="t('pinnedState')"
-      >
-        <h2 class="tw:px-1 tw:text-xs tw:font-semibold">
-          {{ t('pinnedState') }}
-        </h2>
-        <ul>
-          <li
-            v-for="{ path, item } in pinnedItems"
-            :key="path"
-            class="tw:grid tw:min-h-6 tw:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] tw:items-center tw:gap-1 tw:rounded-sm tw:px-1 tw:font-mono tw:text-xs/6 tw:hover:bg-elevated tw:focus-within:bg-elevated"
-          >
-            <span class="tw:truncate" :title="path">{{ path }}</span>
-            <span
-              class="tw:truncate tw:whitespace-pre"
-              :class="item?.valueClass ?? 'tw:text-muted'"
-              :title="item?.text"
-            >
-              {{ item?.text ?? t('pinnedStateUnavailable') }}
-            </span>
-            <UTooltip :text="t('unpinStateField')">
-              <UButton
-                type="button"
-                color="neutral"
-                variant="ghost"
-                size="xs"
-                icon="i-lucide-pin-off"
-                class="tw:size-6 tw:justify-center tw:p-0"
-                :ui="{ leadingIcon: 'tw:size-3.5' }"
-                :aria-label="`${t('unpinStateField')} ${path}`"
-                @click="pinnedPaths.delete(path)"
-              />
-            </UTooltip>
-          </li>
-        </ul>
-      </section>
       <UCollapsible
-        v-for="section in visibleSections"
+        v-for="section in displayedSections"
         :key="section.id"
         class="tw:mt-2"
         :open="sectionView.get(section.id)?.isOpen ?? true"
@@ -203,7 +165,7 @@
                 <ValueEditor
                   v-if="
                     item.field &&
-                    getIsEditingField(section.name, item.field) &&
+                    getIsEditingRow(section.id, item) &&
                     edit?.presentation === 'inline'
                   "
                   inline
@@ -244,8 +206,7 @@
                         @click.stop
                         @keydown.stop
                         @update:model-value="
-                          (value) =>
-                            updateBoolean(section.name, item.field, value)
+                          (value) => updateBoolean(section.id, item, value)
                         "
                       />
                     </div>
@@ -263,7 +224,10 @@
                     class="tw:ms-auto tw:inline-flex tw:shrink-0"
                     data-state-action
                   >
-                    <UTooltip :text="t(getCopyValueLabel(item))">
+                    <UTooltip
+                      v-if="!item.isUnavailable"
+                      :text="t(getCopyValueLabel(item))"
+                    >
                       <UButton
                         type="button"
                         color="neutral"
@@ -308,11 +272,20 @@
                         "
                         variant="ghost"
                         size="xs"
-                        icon="i-lucide-pin"
+                        :icon="
+                          section.id === 'pinned'
+                            ? 'i-lucide-pin-off'
+                            : 'i-lucide-pin'
+                        "
                         class="tw:size-6 tw:justify-center tw:p-0"
                         :ui="{ leadingIcon: 'tw:size-3.5' }"
-                        :aria-label="`${t('pinStateField')} ${item.path}`"
-                        :aria-pressed="pinnedPaths.has(item.path)"
+                        :aria-label="`${t(section.id === 'pinned' ? 'unpinStateField' : 'pinStateField')} ${item.path}`"
+                        :aria-pressed="
+                          section.id === 'pinned'
+                            ? undefined
+                            : pinnedPaths.has(item.path)
+                        "
+                        :disabled="getIsEditingRow('pinned', item)"
                         @keydown.enter.space.stop
                         @click.stop="togglePin(item.path)"
                       />
@@ -350,9 +323,10 @@
                         :loading="
                           isBusy &&
                           edit?.presentation === 'quick' &&
-                          getIsEditingField(section.name, item.field)
+                          getIsEditingRow(section.id, item)
                         "
-                        @click.stop="emit('edit', section.name, item.field)"
+                        @keydown.enter.space.stop
+                        @click.stop="openEditor(section.id, item)"
                       />
                     </span>
                   </UTooltip>
@@ -426,19 +400,44 @@ const emit = defineEmits<{
   boolean: [scope: StateScope, field: StateField, value: boolean];
 }>();
 
-const getIsEditingField = (scope: StateScope, field: StateField) =>
-  props.edit?.scope === scope &&
-  props.edit.field.key === field.key &&
+type SectionId = StateScope | 'pinned';
+type PanelItem = StateTreeItem & { isUnavailable?: boolean };
+
+const editingSection = ref<SectionId | null>(null);
+
+const getItemScope = (section: SectionId, item: StateTreeItem) =>
+  section === 'pinned'
+    ? sections.value.find(
+        ({ name }) =>
+          item.path.startsWith(`${name}.`) || item.path.startsWith(`${name}[`),
+      )?.id
+    : section;
+
+const getIsEditingRow = (section: SectionId, item: StateTreeItem) =>
+  editingSection.value === section &&
+  props.edit !== null &&
+  item.field?.key === props.edit.field.key &&
+  props.edit.scope === getItemScope(section, item) &&
   props.edit.id === props.component?.id &&
   props.edit.frame.documentId === props.frame?.documentId &&
   props.edit.frame.token === props.frame?.token;
 
+const openEditor = (section: SectionId, item: StateTreeItem) => {
+  const scope = getItemScope(section, item);
+  if (!scope || !item.field) return;
+  editingSection.value = section;
+  emit('edit', scope, item.field);
+};
+
 const updateBoolean = (
-  scope: StateScope,
-  field: StateField | undefined,
+  section: SectionId,
+  item: StateTreeItem,
   value: boolean | 'indeterminate',
 ) => {
-  if (field && typeof value === 'boolean') emit('boolean', scope, field, value);
+  const scope = getItemScope(section, item);
+  if (!scope || !item.field || typeof value !== 'boolean') return;
+  editingSection.value = section;
+  emit('boolean', scope, item.field, value);
 };
 
 const getItemId = (item: StateTreeItem) => item.path;
@@ -510,12 +509,12 @@ watch(
 type SectionView = { isOpen?: boolean; expanded?: string[] };
 const search = ref('');
 const query = computed(() => search.value.trim().toLowerCase());
-const normalSectionView = reactive(new Map<StateScope, SectionView>());
-const filteredSectionView = reactive(new Map<StateScope, SectionView>());
+const normalSectionView = reactive(new Map<SectionId, SectionView>());
+const filteredSectionView = reactive(new Map<SectionId, SectionView>());
 const sectionView = computed(() =>
   query.value ? filteredSectionView : normalSectionView,
 );
-const updateSectionView = (scope: StateScope, view: SectionView) => {
+const updateSectionView = (scope: SectionId, view: SectionView) => {
   sectionView.value.set(scope, { ...sectionView.value.get(scope), ...view });
 };
 
@@ -542,6 +541,16 @@ const pinnedItems = computed(() =>
     ? getPinnedStateItems(
         sections.value.flatMap(({ items }) => items),
         pinnedPaths,
+      ).map(
+        ({ path, item }): PanelItem => ({
+          ...item,
+          path,
+          label: path,
+          children: undefined,
+          text: item?.text ?? t('pinnedStateUnavailable'),
+          isUnavailable: !item,
+          clipboardValue: item?.clipboardValue ?? { text: '', isPreview: true },
+        }),
       )
     : [],
 );
@@ -555,4 +564,24 @@ const visibleSections = computed(() =>
         .filter((section) => section.items.length)
     : sections.value,
 );
+type PanelSection = {
+  id: SectionId;
+  name: string;
+  items: PanelItem[];
+  expanded: string[];
+  truncated?: boolean;
+};
+
+const displayedSections = computed<PanelSection[]>(() => {
+  if (!pinnedItems.value.length) return visibleSections.value;
+  return [
+    {
+      id: 'pinned',
+      name: t('pinnedState'),
+      items: pinnedItems.value,
+      expanded: [],
+    },
+    ...visibleSections.value,
+  ];
+});
 </script>
