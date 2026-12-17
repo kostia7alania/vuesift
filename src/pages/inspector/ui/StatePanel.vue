@@ -29,11 +29,44 @@
           </UButton>
         </span>
       </UTooltip>
+      <div class="tw:mt-2 tw:flex tw:items-center tw:gap-1">
+        <UInput
+          v-model="search"
+          size="sm"
+          icon="i-lucide-search"
+          class="tw:min-w-0 tw:flex-1"
+          :aria-label="t('filterState')"
+          :placeholder="t('filterState')"
+          :disabled="Boolean(edit)"
+        />
+        <UTooltip v-if="search" :text="t('clearStateFilter')">
+          <UButton
+            type="button"
+            color="neutral"
+            variant="soft"
+            size="xs"
+            icon="i-lucide-x"
+            class="tw:size-6 tw:shrink-0 tw:justify-center tw:p-0"
+            :ui="{ leadingIcon: 'tw:size-3.5' }"
+            :aria-label="t('clearStateFilter')"
+            :disabled="Boolean(edit)"
+            @click="search = ''"
+          />
+        </UTooltip>
+      </div>
+      <p
+        v-if="query && !visibleSections.length"
+        role="status"
+        class="tw:mt-2 tw:px-1 tw:text-xs tw:text-muted"
+      >
+        {{ t('noMatchingState') }}
+      </p>
       <UCollapsible
-        v-for="section in sections"
+        v-for="section in visibleSections"
         :key="section.id"
         class="tw:mt-2"
-        default-open
+        :open="sectionView.get(section.id)?.isOpen ?? true"
+        @update:open="updateSectionView(section.id, { isOpen: $event })"
         :unmount-on-hide="false"
       >
         <template #default="{ open }">
@@ -60,7 +93,12 @@
             :items="section.items"
             :aria-label="section.name"
             :get-key="getItemId"
-            :default-expanded="[]"
+            :expanded="
+              sectionView.get(section.id)?.expanded ?? section.expanded
+            "
+            @update:expanded="
+              updateSectionView(section.id, { expanded: $event })
+            "
             :ui="{ listWithChildren: 'tw:ms-2', itemWithChildren: 'tw:ps-2' }"
             @select="preventSelection"
             @toggle="preventActionToggle"
@@ -230,11 +268,17 @@ import {
   UCheckbox,
   UCollapsible,
   UIcon,
+  UInput,
   UTooltip,
   UTree,
 } from '@/shared/ui';
-import { computed } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { t } from '@/shared/lib';
+import {
+  getFieldItem,
+  getFilteredStateItems,
+  type StateTreeItem,
+} from '../lib';
 import type {
   ComponentDetail,
   EditTarget,
@@ -245,16 +289,6 @@ import type {
   ValueKind,
 } from '../types';
 import ValueEditor from './ValueEditor.vue';
-
-type StateTreeItem = {
-  id: string;
-  label: string;
-  text: string;
-  valueClass?: string;
-  children?: StateTreeItem[];
-  field?: StateField;
-  booleanValue?: boolean;
-};
 
 const props = defineProps<{
   component: ComponentDetail | null;
@@ -288,88 +322,62 @@ const updateBoolean = (
   if (field && typeof value === 'boolean') emit('boolean', scope, field, value);
 };
 
-const getItemId = (item: StateTreeItem) => item.id;
+const getItemId = (item: StateTreeItem) => item.path;
 const preventSelection = (event: Event) => event.preventDefault();
 const preventActionToggle = (event: CustomEvent<{ originalEvent: Event }>) => {
   const target = event.detail.originalEvent.target;
   if (target instanceof Element && target.closest('[data-state-action]'))
     event.preventDefault();
 };
-const valueClasses: Partial<Record<string, string>> = {
-  string: 'tw:text-success',
-  number: 'tw:text-info',
-  boolean: 'tw:text-warning',
-  literal: 'tw:text-warning',
+const componentIdentity = computed(() =>
+  props.component && props.frame
+    ? JSON.stringify([
+        props.frame.documentId,
+        props.frame.frameId,
+        props.frame.token,
+        props.component.id,
+      ])
+    : null,
+);
+
+type SectionView = { isOpen?: boolean; expanded?: string[] };
+const search = ref('');
+const query = computed(() => search.value.trim().toLowerCase());
+const normalSectionView = reactive(new Map<StateScope, SectionView>());
+const filteredSectionView = reactive(new Map<StateScope, SectionView>());
+const sectionView = computed(() =>
+  query.value ? filteredSectionView : normalSectionView,
+);
+const updateSectionView = (scope: StateScope, view: SectionView) => {
+  sectionView.value.set(scope, { ...sectionView.value.get(scope), ...view });
 };
 
-const getValueItem = (
-  label: string,
-  path: string[],
-  value: unknown,
-): StateTreeItem => {
-  const id = JSON.stringify(path);
-  if (value === null || typeof value !== 'object') {
-    return {
-      id,
-      label,
-      text: JSON.stringify(value),
-      valueClass: valueClasses[value === null ? 'literal' : typeof value],
-      booleanValue: typeof value === 'boolean' ? value : undefined,
-    };
-  }
-
-  const entries = Object.entries(value);
-  const text = Array.isArray(value)
-    ? entries.length
-      ? `[${entries.length}]`
-      : '[]'
-    : entries.length
-      ? `{…} (${entries.length})`
-      : '{}';
-  if (!entries.length) return { id, label, text };
-  return {
-    id,
-    label,
-    text,
-    children: entries.map(([key, child]) =>
-      getValueItem(key, [...path, key], child),
-    ),
-  };
-};
-
-const getFieldItem = (field: StateField): StateTreeItem => {
-  const path = [field.key];
-  if (field.kind === 'json') {
-    try {
-      const value: unknown = JSON.parse(field.text);
-      return { ...getValueItem(field.key, path, value), field };
-    } catch {
-      // Oversize snapshots can end mid-value. Keep their preview and read-only viewer.
-    }
-  }
-
-  return {
-    id: JSON.stringify(path),
-    label: field.key,
-    text: field.preview,
-    valueClass: field.kind === 'undefined' ? valueClasses.literal : undefined,
-    field,
-  };
-};
+watch(query, () => filteredSectionView.clear());
+watch(componentIdentity, (identity, previous) => {
+  if (identity === previous) return;
+  search.value = '';
+  normalSectionView.clear();
+  filteredSectionView.clear();
+});
 
 const sections = computed(
   () =>
     props.component?.sections.map(({ name, fields, truncated }) => ({
-      id: JSON.stringify([
-        props.frame?.documentId,
-        props.frame?.frameId,
-        props.frame?.token,
-        props.component?.id,
-        name,
-      ]),
+      id: name,
       name,
       truncated,
-      items: fields.map(getFieldItem),
+      items: fields.map((field) => getFieldItem(name, field)),
+      expanded: [] as string[],
     })) ?? [],
+);
+const visibleSections = computed(() =>
+  query.value
+    ? sections.value
+        .map((section) => ({
+          ...section,
+          ...getFilteredStateItems(section.items, query.value),
+        }))
+        .filter((section) => section.items.length)
+    : sections.value,
 );
 </script>

@@ -11,6 +11,15 @@
   "scanning": {
     "message": "Поиск компонентов…"
   },
+  "filterState": {
+    "message": "Фильтр по ключу, пути или значению…"
+  },
+  "clearStateFilter": {
+    "message": "Очистить фильтр состояния"
+  },
+  "noMatchingState": {
+    "message": "Подходящих полей нет."
+  },
   "refresh": {
     "message": "Обновить"
   },
