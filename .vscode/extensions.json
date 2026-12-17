@@ -1,0 +1,11 @@
+{
+  "recommendations": [
+    "vue.volar",
+    "bradlc.vscode-tailwindcss",
+    "biomejs.biome",
+    "usernamehw.errorlens",
+    "eamodio.gitlens",
+    "pflannery.vscode-versionlens",
+    "GitHub.vscode-pull-request-github"
+  ]
+}
