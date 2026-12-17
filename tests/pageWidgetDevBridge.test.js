@@ -4,6 +4,7 @@ import {
   getIsWidgetConnect,
   getIsWidgetHello,
   getIsWidgetPortMessage,
+  getWidgetGripRect,
   widgetConnect,
   widgetHello,
 } from '../src/pages/inspector/pageWidgetDevBridge.ts';
@@ -71,4 +72,25 @@ test('the renderer checks the private nonce and authenticated port handoff', () 
     ),
     false,
   );
+});
+
+test('the host covers only the reported grip area inside the iframe', () => {
+  const bounds = { width: 288, height: 121 };
+  assert.deepEqual(
+    getWidgetGripRect({ left: 5, top: 4, width: 120, height: 24 }, bounds),
+    { left: 5, top: 4, width: 120, height: 24 },
+  );
+  assert.deepEqual(
+    getWidgetGripRect({ left: -2, top: 98, width: 24, height: 26 }, bounds),
+    { left: 0, top: 98, width: 22, height: 23 },
+  );
+  assert.equal(
+    getWidgetGripRect({ left: 300, top: 2, width: 25, height: 24 }, bounds),
+    null,
+  );
+  assert.equal(
+    getWidgetGripRect({ left: 2, top: 2, width: Infinity, height: 24 }, bounds),
+    null,
+  );
+  assert.equal(getWidgetGripRect(null, bounds), null);
 });

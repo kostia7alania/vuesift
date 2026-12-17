@@ -1,12 +1,15 @@
+import { effectScope, shallowRef } from 'vue';
 import { browser } from 'wxt/browser';
 import {
   PAGE_CONTROL_CHANNEL,
   type PageControlResult,
+  type PageWidgetGesture,
 } from './pageControlTypes';
 import {
   getPageWidgetPosition,
   getPageWidgetWidth,
   getResizedPageWidget,
+  type Layout,
   type Point,
   type Size,
   viewportMargin,
@@ -14,11 +17,13 @@ import {
 import {
   getIsWidgetHello,
   getIsWidgetPortMessage,
+  getWidgetGripRect,
   widgetConnect,
   widgetFramePath,
   type WidgetFrameMessage,
   type WidgetHostMessage,
 } from './pageWidgetDevBridge';
+import { usePageWidgetWindow } from './pageWidgetWindow';
 
 const registryKey = '__vueTweakPageWidget';
 type WidgetMount = {
@@ -66,10 +71,29 @@ export const mountPageWidgetDevHost = () => {
     }
     :host::backdrop { background: transparent; pointer-events: none; }
     iframe { display: block; border: 0; width: 100%; height: 100%; color-scheme: dark; }
+    .vt-grip { position: absolute; z-index: 1; touch-action: none; user-select: none; }
+    .vt-grip.move { cursor: grab; }
+    .vt-grip.move:active { cursor: grabbing; }
+    .vt-grip.resize { cursor: ew-resize; }
   `);
   shadow.adoptedStyleSheets = [sheet];
   const iframe = document.createElement('iframe');
   iframe.title = browser.i18n.getMessage('pageControlsTitle') || 'VueTweak';
+  const createGrip = (mode: PageWidgetGesture) => {
+    const element = document.createElement('div');
+    element.className = `vt-grip ${mode}`;
+    element.setAttribute('aria-hidden', 'true');
+    element.hidden = true;
+    return { element, handle: shallowRef<HTMLElement | null>(null) };
+  };
+  const moveGrip = createGrip('move');
+  const resizeGrip = createGrip('resize');
+  const gestures = effectScope();
+  let grips: Record<PageWidgetGesture, Layout | null> = {
+    move: null,
+    resize: null,
+  };
+  let isVisible = false;
   let port: MessagePort | undefined;
   let preferredWidth = 288;
   let size: Size = { width: preferredWidth, height: 1 };
@@ -80,6 +104,19 @@ export const mountPageWidgetDevHost = () => {
   });
   const send = (message: WidgetHostMessage) => port?.postMessage(message);
   const refresh = () => send({ type: 'refresh', nonce });
+  const setGrip = (
+    { element, handle }: ReturnType<typeof createGrip>,
+    layout: Layout | null,
+  ) => {
+    element.hidden = !layout;
+    if (layout) {
+      element.style.left = `${layout.left}px`;
+      element.style.top = `${layout.top}px`;
+      element.style.width = `${layout.width}px`;
+      element.style.height = `${layout.height}px`;
+    }
+    handle.value = layout ? element : null;
+  };
   const setGeometry = () => {
     const bounds = viewport();
     const width = Math.min(
@@ -92,6 +129,14 @@ export const mountPageWidgetDevHost = () => {
     );
     host.style.setProperty('--vt-widget-width', `${width}px`);
     host.style.setProperty('--vt-widget-height', `${height}px`);
+    setGrip(
+      moveGrip,
+      isVisible ? getWidgetGripRect(grips.move, { width, height }) : null,
+    );
+    setGrip(
+      resizeGrip,
+      isVisible ? getWidgetGripRect(grips.resize, { width, height }) : null,
+    );
     if (!position) return;
     position = getPageWidgetPosition({ ...position, width, height }, bounds);
     host.style.setProperty(
@@ -111,6 +156,23 @@ export const mountPageWidgetDevHost = () => {
       ),
     });
   };
+  const offsetWidget = (mode: PageWidgetGesture, offset: Point) => {
+    if (!Number.isFinite(offset?.left) || !Number.isFinite(offset?.top)) return;
+    const layout = host.getBoundingClientRect();
+    if (mode === 'resize') {
+      const next = getResizedPageWidget(layout, offset.left, viewport());
+      preferredWidth = next.width;
+      size.width = next.width;
+      position = next;
+      sendLayout();
+    } else if (mode === 'move') {
+      position = {
+        left: layout.left + offset.left,
+        top: layout.top + offset.top,
+      };
+    }
+    setGeometry();
+  };
   const resize = () => {
     setGeometry();
     sendLayout();
@@ -128,6 +190,7 @@ export const mountPageWidgetDevHost = () => {
     window.removeEventListener('resize', resize);
     window.removeEventListener('pagehide', pageHide);
     observer.disconnect();
+    gestures.stop();
     port?.close();
     port = undefined;
     host.remove();
@@ -136,6 +199,10 @@ export const mountPageWidgetDevHost = () => {
     const frame = iframe.contentWindow;
     if (!frame || !getIsWidgetHello(event, frame, origin, readyToken)) return;
     port?.close();
+    isVisible = false;
+    hide();
+    grips = { move: null, resize: null };
+    setGeometry();
     const channel = new MessageChannel();
     const currentPort = channel.port1;
     let lastId = 0;
@@ -152,10 +219,12 @@ export const mountPageWidgetDevHost = () => {
       const message = messageEvent.data;
       switch (message.type) {
         case 'visible':
+          isVisible = message.isVisible;
           host.style.setProperty(
             '--vt-widget-visibility',
-            message.isVisible ? 'visible' : 'hidden',
+            isVisible ? 'visible' : 'hidden',
           );
+          setGeometry();
           break;
         case 'empty':
           dispose();
@@ -169,25 +238,13 @@ export const mountPageWidgetDevHost = () => {
               width: Math.max(1, Math.ceil(message.size.width)),
               height: Math.max(1, Math.ceil(message.size.height)),
             };
+            grips = message.grips ?? { move: null, resize: null };
             setGeometry();
           }
           break;
-        case 'offset': {
-          const { left, top } = message.offset;
-          if (!Number.isFinite(left) || !Number.isFinite(top)) return;
-          const layout = host.getBoundingClientRect();
-          if (message.mode === 'resize') {
-            const next = getResizedPageWidget(layout, left, viewport());
-            preferredWidth = next.width;
-            size.width = next.width;
-            position = next;
-            sendLayout();
-          } else if (message.mode === 'move') {
-            position = { left: layout.left + left, top: layout.top + top };
-          }
-          setGeometry();
+        case 'offset':
+          offsetWidget(message.mode, message.offset);
           break;
-        }
         case 'request': {
           const { id, request } = message;
           if (
@@ -226,7 +283,16 @@ export const mountPageWidgetDevHost = () => {
   iframe.addEventListener('load', () => {
     if (!port) hide();
   });
-  shadow.append(iframe);
+  shadow.append(iframe, moveGrip.element, resizeGrip.element);
+  // Chrome can drop capture in a cross-origin frame when the frame itself moves.
+  gestures.run(() =>
+    usePageWidgetWindow(
+      shallowRef<HTMLElement | null>(iframe),
+      moveGrip.handle,
+      resizeGrip.handle,
+      { width: preferredWidth, offset: offsetWidget },
+    ),
+  );
   document.documentElement.append(host);
   observer.observe(document, { childList: true });
   observer.observe(document.documentElement, { childList: true });

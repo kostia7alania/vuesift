@@ -3,7 +3,7 @@ import type {
   PageControlResult,
   PageWidgetGesture,
 } from './pageControlTypes';
-import type { Point, Size } from './pageWidgetGeometry';
+import type { Layout, Point, Size } from './pageWidgetGeometry';
 
 export const widgetHello = 'vuetweak:widget-ready';
 export const widgetConnect = 'vuetweak:widget-port';
@@ -15,7 +15,11 @@ export type WidgetFrameMessage = (
       id: number;
       request: PageControlRequests[keyof PageControlRequests];
     }
-  | { type: 'size'; size: Size }
+  | {
+      type: 'size';
+      size: Size;
+      grips: Record<PageWidgetGesture, Layout | null>;
+    }
   | { type: 'visible'; isVisible: boolean }
   | { type: 'offset'; mode: PageWidgetGesture; offset: Point }
   | { type: 'empty' }
@@ -55,3 +59,19 @@ export const getIsWidgetConnect = (
 
 export const getIsWidgetPortMessage = (event: MessageEvent, nonce: string) =>
   event.isTrusted && event.data?.nonce === nonce;
+
+export const getWidgetGripRect = (
+  grip: Layout | null,
+  bounds: Size,
+): Layout | null => {
+  if (!grip) return null;
+  const { left, top, width, height } = grip;
+  if (![left, top, width, height].every(Number.isFinite)) return null;
+  const x = Math.max(0, left);
+  const y = Math.max(0, top);
+  const clippedWidth = Math.min(bounds.width, left + width) - x;
+  const clippedHeight = Math.min(bounds.height, top + height) - y;
+  return clippedWidth > 0 && clippedHeight > 0
+    ? { left: x, top: y, width: clippedWidth, height: clippedHeight }
+    : null;
+};
