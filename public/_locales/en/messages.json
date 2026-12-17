@@ -431,11 +431,8 @@
     }
   },
   "scanCompleted": {
-    "message": "Updated at $TIME$ · $RESULT$",
+    "message": "Updated at $TIME$",
     "placeholders": {
-      "result": {
-        "content": "$1"
-      },
       "time": {
         "content": "$2"
       }

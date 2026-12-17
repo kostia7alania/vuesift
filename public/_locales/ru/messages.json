@@ -431,11 +431,8 @@
     }
   },
   "scanCompleted": {
-    "message": "Обновлено в $TIME$ · $RESULT$",
+    "message": "Обновлено в $TIME$",
     "placeholders": {
-      "result": {
-        "content": "$1"
-      },
       "time": {
         "content": "$2"
       }

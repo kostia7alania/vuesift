@@ -4,15 +4,32 @@
 :root {
   color-scheme: dark;
   font:
-    16px / 1.45 system-ui,
+    16px / 1.45 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
     sans-serif;
+  --vt-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --vt-iris: #afa5ff;
   --ui-primary: #62e4b7;
-  --ui-bg: #101820;
-  --ui-bg-muted: #14212b;
-  --ui-bg-elevated: #19242f;
-  --ui-border: #2a3945;
-  --ui-text: #edf4f2;
-  --ui-text-muted: #95aab7;
+  --ui-bg: #0b1014;
+  --ui-bg-muted: #11191f;
+  --ui-bg-elevated: #19232b;
+  --ui-bg-accented: #233139;
+  --ui-bg-inverted: #e8f3f0;
+  --ui-border: #2c3b45;
+  --ui-border-muted: #213038;
+  --ui-border-accented: #465965;
+  --ui-text: #eff5f3;
+  --ui-text-muted: #99adb9;
+  --ui-text-toned: #c4d1d8;
+  --ui-text-dimmed: #8297a5;
+  --ui-text-highlighted: #f6faf9;
+  --ui-text-inverted: #071b16;
+  --ui-info: #96c7ff;
+  --ui-error: #ff978f;
+  --ui-radius: 0.375rem;
+  background: var(--ui-bg);
+  -webkit-font-smoothing: antialiased;
 }
 body {
   margin: 0;
@@ -28,9 +45,18 @@ body {
   min-height: 0;
   height: 100%;
 }
-
 html.inspector-panel body {
   width: 100%;
   height: 100dvh;
   min-width: 280px;
+}
+::selection {
+  color: var(--ui-text);
+  background: #28574d;
+}
+@media (forced-colors: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #475b65 transparent;
+  }
 }
