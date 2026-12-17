@@ -1,26 +1,24 @@
 <template>
   <aside
     ref="frameList"
-    class="tw:max-h-[40dvh] tw:min-h-30 tw:w-full tw:shrink-0 tw:overflow-auto tw:border-b tw:border-default tw:bg-muted tw:sm:max-h-none tw:sm:min-h-0 tw:sm:w-72 tw:sm:border-e tw:sm:border-b-0"
+    class="tw:max-h-[40dvh] tw:min-h-30 tw:w-full tw:shrink-0 tw:overflow-auto tw:border-b tw:border-default tw:bg-muted tw:sm:max-h-none tw:sm:min-h-0 tw:sm:w-60 tw:sm:border-e tw:sm:border-b-0"
   >
-    <div class="tw:sticky tw:top-0 tw:z-10 tw:bg-muted tw:p-3">
-      <UFormField
-        :label="t('componentsFrames')"
-        :ui="{ label: 'tw:text-xs tw:text-muted' }"
-      >
-        <UInput
-          id="search"
-          v-model="searchModel"
-          type="search"
-          :placeholder="t('findComponent')"
-          class="tw:w-full"
-          :ui="{ base: 'tw:cursor-text' }"
-        />
-      </UFormField>
+    <div class="tw:sticky tw:top-0 tw:z-10 tw:bg-muted tw:p-2">
+      <UInput
+        id="search"
+        v-model="searchModel"
+        type="search"
+        size="sm"
+        :aria-label="t('componentsFrames')"
+        :placeholder="t('findComponent')"
+        class="tw:w-full"
+        :ui="{ base: 'tw:cursor-text' }"
+      />
       <UCheckbox
         v-model="isShowingAllFrames"
         :label="t('showAllFrames')"
-        class="tw:mt-3"
+        class="tw:mt-1"
+        :ui="{ label: 'tw:text-xs' }"
       />
     </div>
     <div id="frames">
@@ -191,7 +189,6 @@ import {
   UButton,
   UCheckbox,
   UCollapsible,
-  UFormField,
   UIcon,
   UInput,
   UTree,

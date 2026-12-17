@@ -271,5 +271,14 @@
         "content": "$1"
       }
     }
+  },
+  "autoScanLabel": {
+    "message": "Auto scan"
+  },
+  "inspectorLabel": {
+    "message": "Inspector"
+  },
+  "devtoolsLabel": {
+    "message": "Vue Devtools"
   }
 }

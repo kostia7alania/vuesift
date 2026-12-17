@@ -29,3 +29,5 @@ Published packages are listed in [GitHub Releases](https://github.com/kostia7ala
 Some production builds omit the runtime references needed for discovery. Closed Shadow DOM and components without instances have limits. Props may be overwritten by parents; edits can trigger application effects. Manual Devtools attach cannot reconstruct build-stripped instrumentation.
 
 The compiled editor smoke check does not establish Escape behavior of the installed Chrome action popup. Chromium 159 has a regression test for cancellation with `preventDefault`; installed-popup keyboard verification was interrupted by manual browser use. The side panel was visibly open with an exact Vue 3 component after extension restart.
+
+The final affordance fixture measured all visible enabled button/checkbox hit boxes at least 24 × 24 CSS px, with pointer cursors. Frame/component selection and disclosure retained separate action names. After compacting, the 790px inspector header measured about 57px tall in one row, the search block 72px, and the sidebar 240px wide. These sampled checks are not a full accessibility conformance audit.

@@ -1,35 +1,33 @@
 <template>
   <header
-    class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:border-b tw:border-default tw:bg-muted tw:px-3 tw:py-2 tw:sm:px-4"
+    class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:sm:flex-nowrap tw:border-b tw:border-default tw:bg-muted tw:px-3 tw:py-2 tw:sm:px-3"
   >
-    <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2">
+    <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2 tw:sm:max-w-64">
       <img
-        class="tw:size-8 tw:shrink-0 tw:sm:size-9"
+        class="tw:size-7 tw:shrink-0"
         src="/icons/48.png"
         width="38"
         height="38"
         alt=""
       >
       <div class="tw:min-w-0">
-        <strong class="tw:text-lg tw:tracking-tight"
-          >VueSift<span
-            class="tw:ms-2 tw:hidden tw:text-xs tw:font-medium tw:tracking-normal tw:text-muted tw:sm:inline"
-            >Vue State Inspector</span
-          ></strong
-        >
+        <strong class="tw:text-base tw:tracking-tight">VueSift</strong>
         <small
           id="summary"
-          class="tw:block tw:wrap-anywhere tw:font-mono tw:text-xs tw:text-muted"
+          class="tw:block tw:truncate tw:font-mono tw:text-[11px] tw:text-muted"
+          :title="summary"
           >{{
             summary
           }}</small
         >
       </div>
     </div>
-    <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+    <div class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:gap-1.5">
       <UCheckbox
         v-model="isAutoScanEnabled"
-        :label="t('autoScan')"
+        :label="t('autoScanLabel')"
+        :aria-label="t('autoScan')"
+        :ui="{ label: 'tw:text-xs' }"
         :title="t('autoScanHint')"
       />
       <UButton
@@ -37,7 +35,7 @@
         type="button"
         color="neutral"
         variant="soft"
-        size="sm"
+        size="xs"
         @click="cancelFramePicker"
         >{{
           t('cancelFramePick')
@@ -50,7 +48,7 @@
         :icon="isSidePanel ? 'i-lucide-scan' : 'i-lucide-panel-right-open'"
         color="neutral"
         variant="soft"
-        size="sm"
+        size="xs"
         :disabled="isBusy"
         :title="
           t(
@@ -63,7 +61,7 @@
         "
         @click="startFramePicker"
         >{{
-          t(isSidePanel ? 'pickFrame' : 'openInspector')
+          t(isSidePanel ? 'pickFrame' : 'inspectorLabel')
         }}</UButton
       >
       <UButton
@@ -72,12 +70,12 @@
         icon="i-lucide-plug"
         color="neutral"
         variant="soft"
-        size="sm"
+        size="xs"
         :disabled="!detail || isBusy"
         :title="t(detail ? 'connectDevtools' : 'selectComponentForDevtools')"
         @click="attachDevtools"
         >{{
-          t('connectDevtools')
+          t('devtoolsLabel')
         }}</UButton
       >
       <UButton
@@ -85,7 +83,7 @@
         type="button"
         icon="i-lucide-refresh-cw"
         color="primary"
-        size="sm"
+        size="xs"
         :disabled="isBusy"
         @click="scan"
         >{{

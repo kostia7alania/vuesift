@@ -271,5 +271,14 @@
         "content": "$1"
       }
     }
+  },
+  "autoScanLabel": {
+    "message": "Автопоиск"
+  },
+  "inspectorLabel": {
+    "message": "Инспектор"
+  },
+  "devtoolsLabel": {
+    "message": "Vue Devtools"
   }
 }
