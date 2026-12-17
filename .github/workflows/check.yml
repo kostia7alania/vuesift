@@ -26,4 +26,5 @@ jobs:
         with:
           name: vuesift-package
           path: .output/vuesift-*.zip
+          include-hidden-files: true
           if-no-files-found: error
