@@ -52,15 +52,24 @@ if (process.argv.includes('--build')) {
   ]);
   assert.equal(manifest.minimum_chrome_version, '116');
   assert.equal(manifest.side_panel?.default_path, 'sidepanel.html');
-  assert.equal(
+  assert.deepEqual(
     manifest.background,
-    undefined,
-    'Production has no development worker',
+    { service_worker: 'background.js' },
+    'Only the on-demand page-controls worker is declared',
+  );
+  assert.ok(
+    read('.output/chrome-mv3/page-widget.js').length,
+    'Bundled page widget',
   );
   assert.equal(
     manifest.content_scripts,
     undefined,
-    'Probe must remain an on-demand function',
+    'Probe and page widget must remain on demand',
+  );
+  assert.equal(
+    manifest.web_accessible_resources,
+    undefined,
+    'Page widget assets stay internal to the extension',
   );
   assert.ok(
     !JSON.stringify(manifest).includes('localhost'),
