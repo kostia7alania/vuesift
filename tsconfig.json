@@ -9,9 +9,7 @@
   "contentMappers": [
     {
       "package": "@vue/content-mapper",
-      "extensions": [
-        ".vue"
-      ],
+      "extensions": [".vue"],
       "options": {
         "target": 3.5
       }

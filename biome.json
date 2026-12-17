@@ -1,0 +1,43 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "files": {
+    "includes": [
+      "src/**",
+      "tests/**",
+      "scripts/check.mjs",
+      "wxt.config.ts",
+      "steiger.config.js",
+      "package.json",
+      "tsconfig.json",
+      "biome.json",
+      "public/_locales/**/messages.json"
+    ]
+  },
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "formatter": { "indentStyle": "space", "indentWidth": 2 },
+  "javascript": { "formatter": { "quoteStyle": "single" } },
+  "html": {
+    "experimentalFullSupportEnabled": true,
+    "formatter": { "enabled": true },
+    "linter": { "enabled": true }
+  },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "assist": { "enabled": false },
+  "linter": {
+    "rules": {
+      "nursery": {
+        "noVueVHtml": "error",
+        "useVueBlockOrder": {
+          "level": "error",
+          "options": { "order": ["template", "script", "style"] }
+        }
+      },
+      "style": {
+        "useConsistentTypeDefinitions": {
+          "level": "error",
+          "options": { "style": "type" }
+        }
+      }
+    }
+  }
+}

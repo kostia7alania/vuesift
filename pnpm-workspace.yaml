@@ -1,0 +1,3 @@
+allowBuilds:
+  # The package ships the same Vue 3 files its postinstall would copy.
+  vue-demi@0.14.10: false

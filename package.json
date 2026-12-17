@@ -3,6 +3,7 @@
   "version": "0.4.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "26.15.0"
   },
@@ -11,8 +12,12 @@
     "prepare": "wxt prepare",
     "build": "wxt build",
     "zip": "wxt zip",
+    "lint": "biome lint .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "check:fsd": "steiger ./src",
     "typecheck": "tsc --noEmit --runExternalCode",
-    "check": "npm run typecheck && node scripts/check.mjs",
+    "check": "biome ci . && steiger ./src && pnpm run typecheck && node scripts/check.mjs",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {
@@ -21,22 +26,22 @@
     "vue": "3.5.47"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@feature-sliced/steiger-plugin": "0.8.2",
     "@iconify-json/lucide": "1.2.167",
     "@types/node": "26.6.12",
     "@vue/content-mapper": "4.0.0-alpha.13",
     "@wxt-dev/module-vue": "1.0.3",
+    "steiger": "0.10.0",
     "typescript": "7.1.1-rc",
     "vite": "8.4.4",
     "wxt": "0.21.5"
-  },
-  "overrides": {
-    "typescript": "$typescript"
   },
   "devEngines": {
     "runtime": {
       "name": "node",
       "version": "26.15.0",
-      "onFail": "error"
+      "onFail": "download"
     }
   }
 }
