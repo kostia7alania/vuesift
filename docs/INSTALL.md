@@ -1,16 +1,22 @@
-# VueSift: Vue Inspector & State Editor
+# Install VueSift
 
-1. Unzip this archive.
-2. Open chrome://extensions and turn on Developer mode.
-3. Click Load unpacked and choose the folder containing manifest.json.
-4. Open your application and click the VueSift icon.
+| Published release | Source checkout |
+| --- | --- |
+| Unzip the release ZIP | Run `npm ci`, then `npm run build` |
+| Select its folder containing `manifest.json` | Select `.output/chrome-mv3` |
 
-Select a frame/component, open a props/data/setup field, enter JSON and save manually. Strings need double quotes. Undo restores the previous value while it is still current. History lasts until the popup closes. Other-origin frames may need their own Allow host click.
+Use Chrome 111 or newer. Open `chrome://extensions` → **Developer mode** → **Load unpacked**. Then open your application and click VueSift. Do not select the source repository root. For watched development, use `npm run dev` and load `.output/chrome-mv3-dev` instead.
 
-Vue 2/3 discovery depends on runtime references exposed by the app. Some production builds and closed Shadow DOM cannot be inspected. Parent renders may overwrite props. Reactive edits can trigger the application's own effects. The extension does not change source code or server permissions.
+The WXT/Nuxt UI build passes local checks; installed-Chrome permissions and HMR are checked separately.
+
+Select a frame/component → open a props/data/setup field → enter JSON → save manually. Strings need double quotes. Undo works while the current value still matches; its history ends when the popup closes. Other-origin frames can require an **Allow host** click. Scanning itself does not require refreshing the application page.
+
+Vue discovery depends on runtime references. Some production builds and closed Shadow DOM are unavailable. Parent renders may overwrite props; edits can trigger application effects. VueSift does not change source code or server permissions.
 
 ## По-русски
 
-Распакуй ZIP → chrome://extensions → Режим разработчика → Загрузить распакованное расширение → выбери папку с manifest.json. Затем открой приложение и нажми иконку VueSift. Перезагрузка страницы для сканирования не нужна.
+Требуется Chrome 111+. Релиз: распакуй ZIP. Из исходников: `npm ci` → `npm run build`.
 
-Выбери компонент и поле, введи JSON и сохрани. Строки вводятся в двойных кавычках. Отмена доступна до закрытия popup, если приложение не успело изменить значение. Дополнительный доступ к другому домену iframe предоставляется отдельно.
+`chrome://extensions` → Режим разработчика → Загрузить распакованное расширение → выбери папку релиза или **`.output/chrome-mv3`**. Для разработки: `npm run dev`, папка **`.output/chrome-mv3-dev`**. Корень репозитория загружать не нужно.
+
+Открой приложение, нажми VueSift, выбери компонент и поле. Введи JSON и сохрани. Перезагрузка страницы для поиска не нужна. Доступ к другому домену iframe предоставляется отдельно.

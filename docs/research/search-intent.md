@@ -35,4 +35,4 @@ The brand is distinct from the official Vue DevTools name; the title contains th
 
 Initial exact-name searches did not identify a direct VueSift tool. This is not trademark or domain clearance. Rejected collisions include [VueScope](https://github.com/VUEScope), [StatePeek](https://federicocalo.dev/en/dev-tools/extensions/statepeek) and [FrameProbe](https://www.frameprobe.com/).
 
-Sources: [Google Trends scale](https://support.google.com/trends/answer/4365533?hl=en), [Keyword Planner](https://support.google.com/google-ads/answer/3022575?hl=en), [competitor research](../../store/COMPETITORS.md).
+Sources: [Google Trends scale](https://support.google.com/trends/answer/4365533?hl=en), [Keyword Planner](https://support.google.com/google-ads/answer/3022575?hl=en), [competitor research](../../docs/research/competitors.md).

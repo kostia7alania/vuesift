@@ -1,33 +1,29 @@
-# Проверка VueSift
+# Validation status
 
-## 0.2.0: бренд и упаковка
+## v0.4.0
 
-- Имя, оригинальные SVG/PNG-иконки, палитра, popup и метаданные обновлены под VueSift.
-- Добавлены EN/RU, проверка ключей локалей, длины метаданных и размеров шести PNG.
-- Промо 440×280 и 1400×560 содержат явно помеченную иллюстрацию интерфейса с синтетическими данными.
-- Добавлены инструкции для AI-агентов, архитектура, воспроизводимая сборка и CI с закреплёнными SHA official actions.
-- Сохраняются ограничения ниже: установленное расширение и cross-origin выдача разрешений ещё не прошли сквозную проверку. Иллюстрации не являются скриншотами установленной версии.
+| Area | Actual evidence |
+| --- | --- |
+| Runtime/build | Node 26.15.0, WXT 0.21.5, Vue 3.5.47, Vite 8.4.4, Nuxt UI 4.13.3, Tailwind 4.3.5 |
+| Type checking | TypeScript 7.1.1-rc + `@vue/content-mapper` 4.0.0-alpha.13; native `tsc --noEmit --runExternalCode` passes |
+| Template diagnostics | Deliberate missing SFC property rejected with TS2339; temporary change restored, clean check passed |
+| Clean installation | `npm ci` passed on Node 26.15.0; npm reported zero vulnerabilities |
+| Engine | 15/15 probe contracts pass, including edits/undo, stale document/value rejection, production discovery and manual attach contracts |
+| Production artifact | `npm run zip` and `node scripts/check.mjs --build` pass; ZIP approximately 200 kB |
+| Nuxt UI browser fixture | Real Vue 2.7.16 and Vue 3.5.13 in two nested frames: 4 components found, Vue 2 prop edit/undo, Vue 3 setup 2 → 7, invalid JSON feedback, Escape dismissal and layout passed |
+| Node auto-use | Existing zsh/NVM switched from 26.7.0 to pinned 26.15.0 when entering the repository |
+| Architecture | Template/script/style order; page `model.ts`/`types.ts`, scoped UI styles, typed self-contained probe |
+| Installed Chrome / HMR | Pending manual unpacked installation |
+| Cross-origin permissions / Devtools frontend | Not verified in an installed extension |
 
-## Dev reload
+The browser fixture used the production bundle and serialized compiled probe with a mock Chrome transport. It does not establish real scripting permissions, installed-extension behavior or live Devtools frontend integration.
 
-- Отдельный `dist/dev` собирается из исходников, получает dev-only worker, localhost-доступ и alarms. Production manifest не меняется.
-- 4 Python-теста проверяют отдельную сборку, no-op/digest изменений, сохранение последней сборки при ошибке JSON, реальный localhost WebSocket с отказом обычному website-origin и отсутствие dev-кода/прав в production ZIP.
-- Синтаксис worker проверен; Node VM smoke подтвердил, что прежний/некорректный revision не вызывает reload, а новый digest вызывает его один раз.
-- Установленное расширение всё ещё нужно загрузить через Load unpacked и проверить в Chrome. Это extension reload, не HMR с сохранением popup state; страницы watcher не перезагружает.
+The compiler and mapper are prereleases explicitly selected by the owner. `stripTypeScriptTypes`, used only by Node contract tests, emits its standard experimental warning. npm retried corrupted cached tarballs during installation and completed successfully.
 
-## 0.1.0: runtime
+Production manifest validation excludes development background scripts, content scripts and localhost permission/CSP. Documentation, research and brand promotions are outside the production artifact. WXT's browser launcher is disabled; these configuration checks do not prove installed-Chrome session behavior.
 
-## Выполнено
+## Release and limits
 
-- `npm run check`: синтаксис `probe.js` и `popup.js`, успешно.
-- `npm test`: 9 контрактных тестов, 9 успешно, 0 ошибок.
-- Независимый обзор: исправлены HTTP без `randomUUID`, потеря разреженных массивов при JSON round trip, ложный успех отклонённой записи и оставшийся редактор предыдущего компонента во время переключения.
-- Браузерный стенд на настоящих Vue 2.7.16 и Vue 3.5.13: обнаружены 4 компонента в двух уровнях iframe; props.title Vue 2 изменён и возвращён отменой; setup.count Vue 3 изменён с 2 на 7; интерфейс показал фактические прочитанные значения.
-- Исправлено дублирование приложений из дочерних фреймов через агрегирующий глобальный hook Devtools.
-- ZIP проверен на целостность; manifest и все объявленные иконки находятся в корне/каталогах пакета.
+Published packages are listed in [GitHub Releases](https://github.com/kostia7alania/vuesift/releases). No Chrome Web Store submission or approval is established. Promotional boards contain labelled illustrative UI, not installed-extension captures.
 
-## Границы проверки
-
-На браузерном стенде использовались реальные Vue runtime и настоящий интерфейс popup, но транспорт `chrome.*` был заменён локальным мостом. Это проверяет обнаружение, state и UI, но не установку расширения, `chrome.scripting`, выдачу host permissions или разные origin в реальном расширении.
-
-Установка через Load unpacked и сквозная проверка Chrome API ещё не выполнены. Ничего не отправлено в Chrome Web Store. Production-сборки Vue 3 без ссылок на компоненты, закрытый Shadow DOM и функциональные компоненты без экземпляра имеют ограничения, описанные в README.
+Some production builds omit the runtime references needed for discovery. Closed Shadow DOM and components without instances have limits. Props may be overwritten by parents; edits can trigger application effects. Manual Devtools attach cannot reconstruct build-stripped instrumentation.

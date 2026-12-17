@@ -4,51 +4,55 @@
 
 ![VueSift visual identity](branding/brand-board.png)
 
-Chrome extension for Vue 2 and Vue 3: inspect components across permitted frames, edit JSON values and undo local changes. Independent tool, unaffiliated with the official Vue DevTools project.
+Chrome 111+ MV3 extension for Vue 2/3: find components across permitted frames, inspect state, manually edit JSON and undo local changes. Independent of the official Vue DevTools project.
 
-## Install
+## Use
 
-1. Download and unzip the release ZIP, or clone this repository.
-2. Open `chrome://extensions` → **Developer mode** → **Load unpacked**.
-3. Select the folder containing `manifest.json`, then click VueSift on your application tab.
+| Install a release | Develop from source |
+| --- | --- |
+| Unzip the published release | `npm ci` → `npm run dev` |
+| Load the folder containing `manifest.json` | Load `.output/chrome-mv3-dev` once |
+| Click VueSift on your application tab | Keep WXT running while editing |
 
-No page reload is required for scanning. UI and metadata are available in English and Russian.
-
-## Inspect → edit → undo
+Load through `chrome://extensions` → **Developer mode** → **Load unpacked**. The repository root is source, not an unpacked extension. See [installation](docs/INSTALL.md).
 
 | Inspect | Edit | Restore |
 | --- | --- | --- |
 | Choose a frame and component | Open a props/data/setup field | Undo the last edit |
-| Filter by name or frame URL | Enter JSON, then save manually | Current state must still match |
+| Filter by name or frame URL | Enter JSON and save manually | Current state must still match |
 | View computed values | Read the actual result | History lasts until popup closes |
 
-Nested frames and open Shadow DOM are discovered without relying on iframe names. A frame on another origin may need its own **Allow host** click. VueSift starts with temporary `activeTab` access; it does not request persistent access to every site by default.
-
-Props can be overwritten by the parent. Changes affect the running instance and can trigger the application's own watchers/effects. They do not modify source code or server permissions. Vue builds that omit runtime references, functional components without instances and closed Shadow DOM have discovery limits. Non-JSON values stay read-only.
+Iframe names are not required. Other-origin frames may need **Allow host**. Discovery depends on runtime references; some production builds, functional components and closed Shadow DOM cannot be inspected. Props may be overwritten by their parent. Reactive edits can trigger the application's effects; they do not change source code or server permissions.
 
 ## Develop
 
-```text
-source edit → local watcher → extension reload
-                             page stays open
+```mermaid
+flowchart LR
+  E[Edit Vue / TypeScript] --> W[WXT + Vite]
+  W --> P[Popup update / extension reload]
+  A[Existing application tab] --- S[Keep its session]
 ```
-
-`npm run dev` builds `dist/dev` and watches the source. Load **dist/dev** once in Chrome. Later runtime edits reload the dev extension automatically; open popup state is reset. Production ZIPs contain no reload client or localhost permission. [Development guide](docs/DEVELOPMENT.md).
-
 
 ```sh
+npm ci
+npm run dev
 npm run check
 npm test
-npm run package
+npm run build
+npm run zip
 ```
 
-No runtime dependencies or build step. Packaging uses Python's standard library and creates `dist/vuesift-<version>.zip`. The package has a short standalone installation README; research and promotional artwork stay in the repository.
+Stack: WXT 0.21.5, Vue 3.5.47, Vite 8.4.4, Nuxt UI 4.13.3 and Tailwind CSS 4.3.5, with locally bundled Lucide icons. Vue SFCs are checked directly by TypeScript 7.1.1-rc and `@vue/content-mapper` 4.0.0-alpha.13. These checker packages are prereleases, selected explicitly for native SFC checking; the native checker and production build are validated locally.
 
-| For contributors | For launch |
+Source uses FSD Lite: `app` → `pages/inspector` → `shared`. Page types live in `pages/inspector/types.ts`; SFCs put template before script. The inspected-page probe remains self-contained TypeScript.
+
+WXT's browser launcher is disabled to preserve the existing Chrome profile. No content-script entrypoint is registered; inspection uses `executeScript`. Actual installed-Chrome HMR/session behavior still needs verification. Production output is `.output/chrome-mv3`; ZIPs are generated in `.output`. [Development guide](docs/DEVELOPMENT.md).
+
+| Contribute | Launch |
 | --- | --- |
-| [AI agent instructions](AGENTS.md) | [Store copy, EN/RU](store/LISTING.md) |
-| [Runtime architecture and contracts](docs/architecture.md) | [Search evidence](docs/research/search-intent.md) |
-| [Actual validation and limits](VALIDATION.md) | [Publishing steps](store/PUBLISHING.md) |
-| [Visual asset sources](branding/ASSETS.md) | [Privacy draft](store/PRIVACY.md) |
+| [AI agent guide](AGENTS.md) | [Store copy, EN/RU](docs/chrome-web-store/LISTING.md) |
+| [Architecture](docs/architecture.md) | [Search evidence](docs/research/search-intent.md) |
+| [Actual checks and limits](VALIDATION.md) | [Publishing](docs/chrome-web-store/PUBLISHING.md) |
+| [Devtools attach limits](docs/DEVTOOLS-ATTACH.md) | [Privacy draft](docs/chrome-web-store/PRIVACY.md) |
 
-The board and promotional tiles contain clearly labelled illustrative UI with synthetic data. They are not screenshots of an installed extension. No telemetry, backend or third-party uploads are implemented.
+Download packaged builds from [GitHub Releases](https://github.com/kostia7alania/vuesift/releases). Promotional UI uses synthetic data and is not an installed-extension screenshot. No telemetry or backend is implemented.
