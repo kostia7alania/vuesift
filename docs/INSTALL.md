@@ -15,6 +15,8 @@ The WXT/Nuxt UI build passes local checks; installed-Chrome permissions and HMR 
 
 Select a frame/component → open a props/data/setup field → enter JSON → save manually. Strings need double quotes. Undo works while the current value still matches; its history ends when the popup closes. Other-origin frames can require an **Allow host** click. Scanning itself does not require refreshing the application page.
 
+In the state panel, filter by key, path or value, copy values or paths, and pin fields for the current session. Hover a component to highlight its DOM. To inspect the selected component in DevTools, expose it explicitly, choose its frame in the Console and enter `window.$vs0`. Use the release action when finished.
+
 Vue discovery depends on runtime references. Some production builds and closed Shadow DOM are unavailable. Parent renders may overwrite props; edits can trigger application effects. VueSift does not change source code or server permissions.
 
 ## По-русски

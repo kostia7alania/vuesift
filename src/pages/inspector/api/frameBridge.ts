@@ -13,6 +13,13 @@ export const inspectFrame = async <Operation extends keyof InspectionRequests>(
   frame: InspectionFrame,
   request: InspectionRequests[Operation],
 ): Promise<InspectionResults[Operation]> => {
+  if (
+    (request.op === 'bounds' ||
+      request.op === 'exposeConsole' ||
+      request.op === 'releaseConsole') &&
+    (!frame.documentId || !frame.token)
+  )
+    throw new Error(t('frameUnavailable'));
   const target = frame.documentId
     ? { tabId, documentIds: [frame.documentId] }
     : { tabId, frameIds: [frame.frameId] };

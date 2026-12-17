@@ -1,5 +1,6 @@
 import type {
   ComponentDetail,
+  ComponentRect,
   ComponentSummary,
   DevtoolsAttachment,
   InspectionRequest,
@@ -17,12 +18,14 @@ type Registry = {
   next: number;
   instances: Map<string, RuntimeObject>;
   token: string;
+  consoleReference?: WeakRef<object>;
   attachments?: WeakMap<object, { hook: RuntimeObject; limited: boolean }>;
 };
 type DescribedValue = {
   kind: ValueKind;
   text: string;
   editable: boolean;
+  isLossless: boolean;
   preview: string;
 };
 
@@ -44,7 +47,13 @@ export async function inspectVue(
     };
     if (!existingRegistry)
       Object.defineProperty(globalThis, registryKey, { value: registry });
-    if (request.token && request.token !== registry.token)
+    if (
+      (request.token ||
+        request.op === 'bounds' ||
+        request.op === 'exposeConsole' ||
+        request.op === 'releaseConsole') &&
+      request.token !== registry.token
+    )
       throw new Error('Document changed. Scan again.');
     const forbidden = new Set(['__proto__', 'prototype', 'constructor']);
     function assertKey(key: unknown): asserts key is string {
@@ -66,6 +75,63 @@ export async function inspectVue(
         name ||
         ((isV2(vm) ? vm.$parent : vm.parent) ? 'Anonymous component' : 'Root')
       );
+    };
+    const getComponentBounds = (vm: RuntimeObject): ComponentRect[] => {
+      const rects: ComponentRect[] = [];
+      const nodes = new Set<Node>();
+      const vnodes = new Set<RuntimeObject>();
+      const { clientWidth, clientHeight } = document.documentElement;
+      const addNode = (node: Node | undefined, depth = 0): boolean => {
+        if (
+          !node?.isConnected ||
+          node.ownerDocument !== document ||
+          depth > 100 ||
+          nodes.size >= 3000 ||
+          rects.length >= 80
+        )
+          return false;
+        if (nodes.has(node)) return true;
+        nodes.add(node);
+        let boxes: DOMRectList;
+        if (node.nodeType === 1) {
+          const element = node as Element;
+          boxes = element.getClientRects();
+          if (!boxes.length && getComputedStyle(element).display === 'contents')
+            for (const child of node.childNodes) addNode(child, depth + 1);
+        } else if (node.nodeType === 3 && node.textContent) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          boxes = range.getClientRects();
+        } else return false;
+        for (const box of boxes) {
+          if (rects.length >= 80) break;
+          const x = Math.max(0, box.left);
+          const y = Math.max(0, box.top);
+          const width = Math.min(clientWidth, box.right) - x;
+          const height = Math.min(clientHeight, box.bottom) - y;
+          if (width > 0 && height > 0) rects.push({ x, y, width, height });
+        }
+        return true;
+      };
+      const visit = (vnode: RuntimeObject | undefined, depth = 0): void => {
+        if (
+          !vnode ||
+          typeof vnode !== 'object' ||
+          vnodes.has(vnode) ||
+          depth > 100 ||
+          vnodes.size >= 3000 ||
+          rects.length >= 80
+        )
+          return;
+        vnodes.add(vnode);
+        if (vnode.component) visit(vnode.component.subTree, depth + 1);
+        else if (vnode.suspense) visit(vnode.suspense.activeBranch, depth + 1);
+        else if (!addNode(vnode.el) && Array.isArray(vnode.children))
+          for (const child of vnode.children) visit(child, depth + 1);
+      };
+      if (isV2(vm)) addNode(vm.$el);
+      else visit(vm.subTree);
+      return rects;
     };
     const idFor = (vm: RuntimeObject): string => {
       const existingId = registry.ids.get(vm);
@@ -222,6 +288,7 @@ export async function inspectVue(
 
     function describe(value: unknown): DescribedValue {
       let editable = true;
+      let hasNegativeZero = false;
       let count = 0;
       const ancestors = new Set();
       function normalize(item: unknown, depth: number): unknown {
@@ -235,7 +302,10 @@ export async function inspectVue(
           typeof item === 'boolean'
         )
           return item;
-        if (typeof item === 'number' && Number.isFinite(item)) return item;
+        if (typeof item === 'number' && Number.isFinite(item)) {
+          if (Object.is(item, -0)) hasNegativeZero = true;
+          return item;
+        }
         if (typeof item !== 'object') {
           editable = false;
           return `[${String(item)}]`;
@@ -292,6 +362,7 @@ export async function inspectVue(
         kind,
         text: text?.slice(0, 100000) || '',
         editable,
+        isLossless: editable && !hasNegativeZero,
         preview: text?.replace(/\s+/g, ' ').slice(0, 180) || 'undefined',
       };
     }
@@ -446,11 +517,57 @@ export async function inspectVue(
       };
     }
 
+    const getOwnedConsoleDescriptor = (): PropertyDescriptor | undefined => {
+      const descriptor = Object.getOwnPropertyDescriptor(page, '$vs0');
+      const reference = registry.consoleReference?.deref();
+      if (
+        descriptor &&
+        reference &&
+        Object.hasOwn(descriptor, 'value') &&
+        descriptor.value === reference &&
+        descriptor.writable === false &&
+        descriptor.enumerable === false &&
+        descriptor.configurable === true
+      )
+        return descriptor;
+      delete registry.consoleReference;
+      if (descriptor || '$vs0' in page)
+        throw new Error(
+          'This frame already has a window.$vs0 value owned by the page.',
+        );
+      return undefined;
+    };
+
+    if (request.op === 'releaseConsole') {
+      const descriptor = getOwnedConsoleDescriptor();
+      if (!descriptor) return { ok: true, released: false };
+      if (!Reflect.deleteProperty(page, '$vs0'))
+        throw new Error('The frame refused to release window.$vs0.');
+      delete registry.consoleReference;
+      return { ok: true, released: true };
+    }
+
     const vm = registry.instances.get(request.id);
     if (!vm || !alive(vm))
       throw new Error('Component was removed. Scan again.');
+    if (request.op === 'exposeConsole') {
+      getOwnedConsoleDescriptor();
+      const instance = isV2(vm) ? vm : vm.proxy;
+      if (!instance || typeof instance !== 'object')
+        throw new Error('This component has no public Vue instance.');
+      const name = String(componentName(vm));
+      const reference = new WeakRef(instance);
+      Object.defineProperty(page, '$vs0', {
+        value: instance,
+        configurable: true,
+      });
+      registry.consoleReference = reference;
+      return { ok: true, name };
+    }
     if (request.op === 'detail') return { ok: true, component: detail(vm) };
     if (request.op === 'attach') return { ok: true, attachment: attach(vm) };
+    if (request.op === 'bounds')
+      return { ok: true, rects: getComponentBounds(vm) };
     if (request.op !== 'set') throw new Error('Unknown operation.');
     assertKey(request.key);
     const state = scopes(vm)[request.scope];

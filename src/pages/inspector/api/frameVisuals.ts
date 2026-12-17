@@ -1,10 +1,11 @@
 import { browser } from 'wxt/browser';
-import type { InspectionFrame } from '../types';
+import type { ComponentRect, InspectionFrame } from '../types';
 
 type VisualRequest = {
   op: 'highlight' | 'clear' | 'pick' | 'renew' | 'stop';
   id: string;
   label?: string;
+  rects?: ComponentRect[];
   deadline?: number;
 };
 type VisualResult = 'picked' | 'cancelled' | 'done';
@@ -41,7 +42,7 @@ async function runFrameVisuals(request: VisualRequest): Promise<VisualResult> {
     delete registry.overlay;
   };
   const show = (): void => {
-    if (registry.overlay?.id === request.id) {
+    if (registry.overlay?.id === request.id && !request.rects) {
       clearTimeout(registry.overlay.timer);
       registry.overlay.timer = setTimeout(() => clear(request.id), 1500);
       return;
@@ -49,12 +50,26 @@ async function runFrameVisuals(request: VisualRequest): Promise<VisualResult> {
     if (registry.overlay) clear(registry.overlay.id);
     const element = document.createElement('div');
     element.setAttribute('aria-hidden', 'true');
+    const outline =
+      'box-sizing:border-box;border:3px solid #34d399;background:rgba(52,211,153,.06);';
     element.style.cssText =
-      'position:fixed;inset:0;box-sizing:border-box;border:3px solid #34d399;z-index:2147483647;pointer-events:none;background:rgba(52,211,153,.06);';
+      'position:fixed;inset:0;z-index:2147483647;pointer-events:none;';
+    if (request.rects) {
+      for (const { x, y, width, height } of request.rects) {
+        const box = document.createElement('div');
+        box.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${width}px;height:${height}px;pointer-events:none;${outline}`;
+        element.append(box);
+      }
+    } else element.style.cssText += outline;
     const label = document.createElement('div');
     label.textContent = request.label || 'VueSift · Select frame';
     label.style.cssText =
       'position:absolute;top:4px;left:4px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;border-radius:4px;background:#064e3b;color:#d1fae5;font:12px/1.4 system-ui,sans-serif;pointer-events:none;';
+    const firstRect = request.rects?.[0];
+    if (firstRect) {
+      const { x, y } = firstRect;
+      label.style.cssText += `left:${Math.max(4, x + 4)}px;top:${Math.max(4, y + 4)}px;`;
+    }
     element.append(label);
     document.documentElement.append(element);
     registry.overlay = {
@@ -65,24 +80,27 @@ async function runFrameVisuals(request: VisualRequest): Promise<VisualResult> {
   };
 
   if (request.op === 'highlight') {
+    if (
+      registry.picker ||
+      (registry.stopped.get(request.id) ?? 0) > Date.now() ||
+      (request.deadline ?? Infinity) <= Date.now()
+    )
+      return 'cancelled';
     show();
-    return 'done';
-  }
-  if (request.op === 'clear') {
-    clear(request.id);
     return 'done';
   }
   if (request.op === 'renew') {
     if (registry.picker?.id === request.id) registry.picker.renew();
     return 'done';
   }
-  if (request.op === 'stop') {
-    // A stop can arrive before a queued picker injection starts.
+  if (request.op === 'stop' || request.op === 'clear') {
+    // Cleanup can arrive before a queued injection starts.
     const now = Date.now();
     for (const [id, expires] of registry.stopped)
       if (expires <= now) registry.stopped.delete(id);
     registry.stopped.set(request.id, now + 35_000);
-    if (registry.picker?.id === request.id) registry.picker.stop();
+    if (request.op === 'stop' && registry.picker?.id === request.id)
+      registry.picker.stop();
     clear(request.id);
     return 'done';
   }
@@ -162,12 +180,16 @@ export const highlightFrame = async (
   tabId: number,
   frame: InspectionFrame,
   highlightId: string,
-): Promise<void> => {
-  await runVisual(tabId, frame, {
+  component?: { name: string; rects: ComponentRect[] },
+): Promise<boolean> => {
+  const [injection] = await runVisual(tabId, frame, {
     op: 'highlight',
     id: highlightId,
-    label: `VueSift · Frame ${frame.frameId}`,
+    label: `VueSift · ${component?.name ?? `Frame ${frame.frameId}`}`,
+    rects: component?.rects,
+    deadline: Date.now() + 1500,
   });
+  return injection?.result === 'done';
 };
 
 export const clearFrameHighlight = async (
