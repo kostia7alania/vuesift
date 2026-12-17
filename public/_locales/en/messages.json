@@ -20,6 +20,27 @@
   "noMatchingState": {
     "message": "No matching state fields."
   },
+  "copyStateValue": {
+    "message": "Copy value"
+  },
+  "copyStatePreview": {
+    "message": "Copy preview"
+  },
+  "copyStatePath": {
+    "message": "Copy state path"
+  },
+  "stateValueCopied": {
+    "message": "Value copied."
+  },
+  "statePreviewCopied": {
+    "message": "Preview copied."
+  },
+  "statePathCopied": {
+    "message": "State path copied."
+  },
+  "stateCopyFailed": {
+    "message": "Could not write to the clipboard."
+  },
   "refresh": {
     "message": "Refresh"
   },

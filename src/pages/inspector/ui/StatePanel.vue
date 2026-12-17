@@ -55,6 +55,18 @@
         </UTooltip>
       </div>
       <p
+        v-if="clipboardStatus"
+        role="status"
+        class="tw:mt-1 tw:px-1 tw:text-xs"
+        :class="
+          clipboardStatus === 'stateCopyFailed'
+            ? 'tw:text-error'
+            : 'tw:text-muted'
+        "
+      >
+        {{ t(clipboardStatus) }}
+      </p>
+      <p
         v-if="query && !visibleSections.length"
         role="status"
         class="tw:mt-2 tw:px-1 tw:text-xs tw:text-muted"
@@ -203,6 +215,39 @@
                       item.text
                     }}</span
                   >
+                  <span
+                    class="tw:ms-auto tw:inline-flex tw:shrink-0"
+                    data-state-action
+                  >
+                    <UTooltip :text="t(getCopyValueLabel(item))">
+                      <UButton
+                        type="button"
+                        color="neutral"
+                        variant="ghost"
+                        size="xs"
+                        icon="i-lucide-copy"
+                        class="tw:size-6 tw:justify-center tw:p-0"
+                        :ui="{ leadingIcon: 'tw:size-3.5' }"
+                        :aria-label="`${t(getCopyValueLabel(item))} ${item.path}`"
+                        @keydown.enter.space.stop
+                        @click.stop="copyItem(item, false)"
+                      />
+                    </UTooltip>
+                    <UTooltip :text="t('copyStatePath')">
+                      <UButton
+                        type="button"
+                        color="neutral"
+                        variant="ghost"
+                        size="xs"
+                        icon="i-lucide-link"
+                        class="tw:size-6 tw:justify-center tw:p-0"
+                        :ui="{ leadingIcon: 'tw:size-3.5' }"
+                        :aria-label="`${t('copyStatePath')} ${item.path}`"
+                        @keydown.enter.space.stop
+                        @click.stop="copyItem(item, true)"
+                      />
+                    </UTooltip>
+                  </span>
                   <UTooltip
                     v-if="item.field"
                     :text="
@@ -275,6 +320,7 @@ import {
 import { computed, reactive, ref, watch } from 'vue';
 import { t } from '@/shared/lib';
 import {
+  getClipboardValueText,
   getFieldItem,
   getFilteredStateItems,
   type StateTreeItem,
@@ -338,6 +384,46 @@ const componentIdentity = computed(() =>
         props.component.id,
       ])
     : null,
+);
+
+type ClipboardStatus =
+  | 'stateValueCopied'
+  | 'statePreviewCopied'
+  | 'statePathCopied'
+  | 'stateCopyFailed';
+
+const clipboardStatus = ref<ClipboardStatus | null>(null);
+let clipboardRevision = 0;
+
+const getCopyValueLabel = (item: StateTreeItem) =>
+  item.clipboardValue.isPreview ? 'copyStatePreview' : 'copyStateValue';
+
+const copyItem = async (item: StateTreeItem, isPath: boolean) => {
+  const revision = ++clipboardRevision;
+  clipboardStatus.value = null;
+  try {
+    await navigator.clipboard.writeText(
+      isPath ? item.path : getClipboardValueText(item),
+    );
+    if (clipboardRevision !== revision) return;
+    clipboardStatus.value = isPath
+      ? 'statePathCopied'
+      : item.clipboardValue.isPreview
+        ? 'statePreviewCopied'
+        : 'stateValueCopied';
+  } catch {
+    if (clipboardRevision === revision)
+      clipboardStatus.value = 'stateCopyFailed';
+  }
+};
+
+watch(
+  componentIdentity,
+  () => {
+    clipboardRevision += 1;
+    clipboardStatus.value = null;
+  },
+  { flush: 'sync' },
 );
 
 type SectionView = { isOpen?: boolean; expanded?: string[] };

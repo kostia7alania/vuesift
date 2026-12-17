@@ -5,10 +5,21 @@ export type StateTreeItem = {
   path: string;
   text: string;
   valueClass?: string;
+  clipboardValue: ClipboardValue;
   children?: StateTreeItem[];
   field?: StateField;
   booleanValue?: boolean;
 };
+
+type ClipboardValue = { isPreview: boolean } & (
+  | { snapshot: unknown }
+  | { text: string }
+);
+
+export const getClipboardValueText = ({ clipboardValue }: StateTreeItem) =>
+  'text' in clipboardValue
+    ? clipboardValue.text
+    : JSON.stringify(clipboardValue.snapshot);
 
 const valueClasses: Partial<Record<string, string>> = {
   string: 'tw:text-success',
@@ -27,11 +38,14 @@ const getValueItem = (
   label: string,
   path: string,
   value: unknown,
+  isPreview: boolean,
 ): StateTreeItem => {
+  const clipboardValue = { snapshot: value, isPreview };
   if (value === null || typeof value !== 'object') {
     return {
       label,
       path,
+      clipboardValue,
       text: JSON.stringify(value),
       valueClass: valueClasses[value === null ? 'literal' : typeof value],
       booleanValue: typeof value === 'boolean' ? value : undefined,
@@ -46,26 +60,37 @@ const getValueItem = (
     : entries.length
       ? `{…} (${entries.length})`
       : '{}';
-  if (!entries.length) return { label, path, text };
+  if (!entries.length) return { label, path, text, clipboardValue };
   return {
     label,
     path,
     text,
+    clipboardValue,
     children: entries.map(([key, child]) =>
-      getValueItem(key, getChildPath(path, key, Array.isArray(value)), child),
+      getValueItem(
+        key,
+        getChildPath(path, key, Array.isArray(value)),
+        child,
+        isPreview,
+      ),
     ),
   };
 };
 
 export const getFieldItem = (
   scope: StateScope,
-  field: StateField,
+  field: StateField & { isLossless?: boolean },
 ): StateTreeItem => {
   const path = getChildPath(scope, field.key);
   if (field.kind === 'json') {
     try {
       const value: unknown = JSON.parse(field.text);
-      return { ...getValueItem(field.key, path, value), field };
+      const isPreview = !(field.isLossless ?? field.editable);
+      return {
+        ...getValueItem(field.key, path, value, isPreview),
+        clipboardValue: { text: field.text, isPreview },
+        field,
+      };
     } catch {
       // Oversize snapshots can end mid-value. Keep their preview and read-only viewer.
     }
@@ -75,6 +100,10 @@ export const getFieldItem = (
     path,
     label: field.key,
     text: field.preview,
+    clipboardValue: {
+      text: field.preview,
+      isPreview: field.kind !== 'undefined',
+    },
     valueClass: field.kind === 'undefined' ? valueClasses.literal : undefined,
     field,
   };

@@ -20,6 +20,27 @@
   "noMatchingState": {
     "message": "Подходящих полей нет."
   },
+  "copyStateValue": {
+    "message": "Копировать значение"
+  },
+  "copyStatePreview": {
+    "message": "Копировать предпросмотр"
+  },
+  "copyStatePath": {
+    "message": "Копировать путь поля"
+  },
+  "stateValueCopied": {
+    "message": "Значение скопировано."
+  },
+  "statePreviewCopied": {
+    "message": "Предпросмотр скопирован."
+  },
+  "statePathCopied": {
+    "message": "Путь поля скопирован."
+  },
+  "stateCopyFailed": {
+    "message": "Не удалось записать в буфер обмена."
+  },
   "refresh": {
     "message": "Обновить"
   },
