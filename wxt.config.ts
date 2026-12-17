@@ -11,7 +11,8 @@ export default defineConfig({
       new URL('./node_modules/.nuxt-ui/ui', import.meta.url),
     ),
   },
-  vite: () => ({
+  vite: ({ command }) => ({
+    define: { 'import.meta.dev': command === 'serve' },
     plugins: [
       ui({
         root: fileURLToPath(new URL('.', import.meta.url)),
