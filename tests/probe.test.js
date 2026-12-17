@@ -510,3 +510,24 @@ test('only complete JSON and undefined snapshots are lossless, including read-on
   assert.equal(computed[0].editable, false);
   assert.equal(computed[0].isLossless, true);
 });
+
+test('a display:contents Vue root uses the bounds of its visible rendered children', async () => {
+  const f = fixture(vue2);
+  f.evaluate(`
+    document.documentElement = { clientWidth: 100, clientHeight: 100 };
+    globalThis.getComputedStyle = () => ({ display: 'contents' });
+    const element = {
+      nodeType: 1, ownerDocument: document, isConnected: true,
+      getClientRects: () => [{ left: 10, top: 15, right: 30, bottom: 40 }],
+    };
+    child.$el = {
+      nodeType: 1, ownerDocument: document, isConnected: true,
+      getClientRects: () => [], childNodes: [element],
+    };
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const result = await f.run({ op: 'bounds', id: components[1].id, token });
+  assert.deepEqual(structuredClone(result.rects), [
+    { x: 10, y: 15, width: 20, height: 25 },
+  ]);
+});

@@ -81,13 +81,24 @@ export async function inspectVue(
       const nodes = new Set<Node>();
       const vnodes = new Set<RuntimeObject>();
       const { clientWidth, clientHeight } = document.documentElement;
-      const addNode = (node: Node | undefined): boolean => {
-        if (!node?.isConnected || node.ownerDocument !== document) return false;
+      const addNode = (node: Node | undefined, depth = 0): boolean => {
+        if (
+          !node?.isConnected ||
+          node.ownerDocument !== document ||
+          depth > 100 ||
+          nodes.size >= 3000 ||
+          rects.length >= 80
+        )
+          return false;
         if (nodes.has(node)) return true;
         nodes.add(node);
         let boxes: DOMRectList;
-        if (node.nodeType === 1) boxes = (node as Element).getClientRects();
-        else if (node.nodeType === 3 && node.textContent) {
+        if (node.nodeType === 1) {
+          const element = node as Element;
+          boxes = element.getClientRects();
+          if (!boxes.length && getComputedStyle(element).display === 'contents')
+            for (const child of node.childNodes) addNode(child, depth + 1);
+        } else if (node.nodeType === 3 && node.textContent) {
           const range = document.createRange();
           range.selectNodeContents(node);
           boxes = range.getClientRects();
