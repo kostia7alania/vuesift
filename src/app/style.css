@@ -1,9 +1,11 @@
-@import "tailwindcss";
+@import "tailwindcss" prefix(tw);
 @import "@nuxt/ui";
 
 :root {
   color-scheme: dark;
-  font: 13px/1.45 system-ui, sans-serif;
+  font:
+    13px / 1.45 system-ui,
+    sans-serif;
   --ui-primary: #62e4b7;
   --ui-bg: #101820;
   --ui-bg-muted: #14212b;
@@ -12,5 +14,22 @@
   --ui-text: #edf4f2;
   --ui-text-muted: #95aab7;
 }
-body { margin: 0; width: 790px; height: 585px; color: var(--ui-text); background: var(--ui-bg); }
-#app { display: flex; flex-direction: column; min-height: 0; height: 100%; }
+body {
+  margin: 0;
+  width: 790px;
+  height: 585px;
+  color: var(--ui-text);
+  background: var(--ui-bg);
+}
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+}
+
+html.inspector-panel body {
+  width: 100%;
+  height: 100dvh;
+  min-width: 280px;
+}

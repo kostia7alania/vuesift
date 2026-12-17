@@ -51,13 +51,16 @@
     "message": "Extensions cannot access this page."
   },
   "summary": {
-    "message": "$COUNT$ components · $FRAMES$ frames",
+    "message": "$COUNT$ components · Vue in $VUEFRAMES$/$FRAMES$ frames",
     "placeholders": {
       "count": {
         "content": "$1"
       },
-      "frames": {
+      "vueframes": {
         "content": "$2"
+      },
+      "frames": {
+        "content": "$3"
       }
     }
   },
@@ -167,5 +170,74 @@
   },
   "jsonValueHint": {
     "message": "JSON strings need double quotes, for example \"hello\"."
+  },
+  "pickFrame": {
+    "message": "Pick frame"
+  },
+  "openFramePicker": {
+    "message": "Open the frame picker in the side panel"
+  },
+  "cancelFramePick": {
+    "message": "Cancel picker"
+  },
+  "pickingFrame": {
+    "message": "Click a frame on the page. Escape cancels. Only permitted frames can be picked."
+  },
+  "framePickerPanelOpened": {
+    "message": "Use Pick frame in the side panel, then click a frame on the page."
+  },
+  "framePickEnded": {
+    "message": "Frame picker closed."
+  },
+  "framePickChanged": {
+    "message": "The selected document changed. Pick the frame again."
+  },
+  "framePicked": {
+    "message": "Frame selected."
+  },
+  "frameHasNoComponents": {
+    "message": "This frame has no detected Vue components. Check its access below the frame heading."
+  },
+  "showAllFrames": {
+    "message": "Show all frames"
+  },
+  "autoDiscovery": {
+    "message": "Auto discovery"
+  },
+  "noVueFrames": {
+    "message": "No Vue frames yet. Show all frames to check access, or enable Auto discovery."
+  },
+  "noMatchingComponents": {
+    "message": "No matching components."
+  },
+  "reloadExtensionForPanel": {
+    "message": "VueSift needs a restart to enable the side panel. Restart the extension, then open it again. The site will stay open."
+  },
+  "selectComponentForDevtools": {
+    "message": "Select a Vue component to connect Devtools"
+  },
+  "tabChangedRefresh": {
+    "message": "The active page changed. Refresh to inspect it, or enable Auto discovery."
+  },
+  "openInspector": {
+    "message": "Open inspector"
+  },
+  "openSelectedInspector": {
+    "message": "Open this frame and component in the side panel"
+  },
+  "inspectorTargetChanged": {
+    "message": "The selected frame or component changed. Select it again in the popup."
+  },
+  "inspectorTargetSelected": {
+    "message": "Opened the selected frame and component."
+  },
+  "autoScan": {
+    "message": "Keep searching for Vue"
+  },
+  "autoScanHint": {
+    "message": "Scan all accessible frames every 2 seconds while idle, including frames where Vue loads later."
+  },
+  "reloadExtension": {
+    "message": "Restart VueSift"
   }
 }

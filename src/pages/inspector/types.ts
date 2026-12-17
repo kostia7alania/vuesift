@@ -51,11 +51,24 @@ export type ComponentSelection = {
   id: string;
 };
 
+export type InspectorTarget = {
+  requestId: string;
+  tabId: number;
+  windowId: number;
+  frameId: number;
+  documentId: string;
+  componentId?: string;
+  token?: string;
+};
+
+export type EditPresentation = 'inline' | 'modal' | 'quick';
+
 export type EditTarget = {
   frame: InspectionFrame;
   id: string;
   scope: StateScope;
   field: StateField;
+  presentation: EditPresentation;
 };
 
 export type UndoChange = {
@@ -91,11 +104,26 @@ export type InspectionRequests = {
 };
 
 export type InspectionResults = {
-  scan: { ok: true; token: string; url: string; components: ComponentSummary[]; truncated: boolean };
+  scan: {
+    ok: true;
+    token: string;
+    url: string;
+    components: ComponentSummary[];
+    truncated: boolean;
+  };
   detail: { ok: true; component: ComponentDetail };
   attach: { ok: true; attachment: DevtoolsAttachment };
-  set: { ok: true; applied: boolean; before: StateValue; after: StateValue; component: ComponentDetail };
+  set: {
+    ok: true;
+    applied: boolean;
+    before: StateValue;
+    after: StateValue;
+    component: ComponentDetail;
+  };
 };
 
-export type InspectionRequest = InspectionRequests[keyof InspectionRequests] & { token?: string };
-export type InspectionResult = InspectionResults[keyof InspectionResults] | { ok: false; error: string };
+export type InspectionRequest = InspectionRequests[keyof InspectionRequests] & {
+  token?: string;
+};
+export type InspectionResult =
+  InspectionResults[keyof InspectionResults] | { ok: false; error: string };

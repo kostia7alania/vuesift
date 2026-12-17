@@ -6,6 +6,8 @@ import { t } from '@/shared/lib';
 import { browser } from 'wxt/browser';
 
 document.documentElement.classList.add('dark');
+if (location.pathname.endsWith('/sidepanel.html'))
+  document.documentElement.classList.add('inspector-panel');
 document.title = t('actionTitle');
 document.documentElement.lang = browser.i18n.getUILanguage();
 

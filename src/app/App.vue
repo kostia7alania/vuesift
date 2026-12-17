@@ -5,10 +5,10 @@
 </template>
 
 <script setup lang="ts">
-import UApp from '@nuxt/ui/components/App.vue';
+import { UApp } from '@/shared/ui';
 import { en, ru } from '@nuxt/ui/locale';
-import { browser } from 'wxt/browser';
+import { getIsRussianLocale } from '@/shared/lib';
 import { InspectorPage } from '@/pages/inspector';
 
-const locale = browser.i18n.getUILanguage().startsWith('ru') ? ru : en;
+const locale = getIsRussianLocale() ? ru : en;
 </script>

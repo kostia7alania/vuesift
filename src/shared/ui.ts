@@ -1,0 +1,11 @@
+export { default as UApp } from '@nuxt/ui/components/App.vue';
+export { default as UButton } from '@nuxt/ui/components/Button.vue';
+export { default as UCheckbox } from '@nuxt/ui/components/Checkbox.vue';
+export { default as UCollapsible } from '@nuxt/ui/components/Collapsible.vue';
+export { default as UFormField } from '@nuxt/ui/components/FormField.vue';
+export { default as UIcon } from '@nuxt/ui/components/Icon.vue';
+export { default as UInput } from '@nuxt/ui/components/Input.vue';
+export { default as UModal } from '@nuxt/ui/components/Modal.vue';
+export { default as USelect } from '@nuxt/ui/components/Select.vue';
+export { default as UTextarea } from '@nuxt/ui/components/Textarea.vue';
+export { default as UTree } from '@nuxt/ui/components/Tree.vue';

@@ -51,13 +51,16 @@
     "message": "Эта страница недоступна для расширений."
   },
   "summary": {
-    "message": "$COUNT$ компонентов · $FRAMES$ фреймов",
+    "message": "$COUNT$ компонентов · Vue в $VUEFRAMES$/$FRAMES$ фреймах",
     "placeholders": {
       "count": {
         "content": "$1"
       },
-      "frames": {
+      "vueframes": {
         "content": "$2"
+      },
+      "frames": {
+        "content": "$3"
       }
     }
   },
@@ -167,5 +170,74 @@
   },
   "jsonValueHint": {
     "message": "Строки в JSON нужны в двойных кавычках, например \"привет\"."
+  },
+  "pickFrame": {
+    "message": "Выбрать фрейм"
+  },
+  "openFramePicker": {
+    "message": "Открыть выбор фрейма в боковой панели"
+  },
+  "cancelFramePick": {
+    "message": "Отменить выбор"
+  },
+  "pickingFrame": {
+    "message": "Нажми на фрейм на странице. Escape отменяет выбор. Доступны только разрешённые фреймы."
+  },
+  "framePickerPanelOpened": {
+    "message": "Нажми Выбрать фрейм в боковой панели, затем нажми на фрейм на странице."
+  },
+  "framePickEnded": {
+    "message": "Выбор фрейма завершён."
+  },
+  "framePickChanged": {
+    "message": "Выбранный документ изменился. Выбери фрейм ещё раз."
+  },
+  "framePicked": {
+    "message": "Фрейм выбран."
+  },
+  "frameHasNoComponents": {
+    "message": "В этом фрейме Vue-компоненты не найдены. Проверь доступ под заголовком фрейма."
+  },
+  "showAllFrames": {
+    "message": "Показать все фреймы"
+  },
+  "autoDiscovery": {
+    "message": "Автопоиск"
+  },
+  "noVueFrames": {
+    "message": "Фреймы с Vue пока не найдены. Покажи все фреймы для проверки доступа или включи автопоиск."
+  },
+  "noMatchingComponents": {
+    "message": "Подходящих компонентов нет."
+  },
+  "reloadExtensionForPanel": {
+    "message": "Для боковой панели нужно перезапустить VueSift. Нажми кнопку перезапуска и открой расширение снова. Вкладка сайта останется открытой."
+  },
+  "selectComponentForDevtools": {
+    "message": "Выбери Vue-компонент для подключения Devtools"
+  },
+  "tabChangedRefresh": {
+    "message": "Активная страница изменилась. Нажми Обновить или включи автопоиск."
+  },
+  "openInspector": {
+    "message": "Открыть инспектор"
+  },
+  "openSelectedInspector": {
+    "message": "Открыть этот фрейм и компонент в боковой панели"
+  },
+  "inspectorTargetChanged": {
+    "message": "Выбранный фрейм или компонент изменился. Выбери его ещё раз в popup."
+  },
+  "inspectorTargetSelected": {
+    "message": "Открыт выбранный фрейм и компонент."
+  },
+  "autoScan": {
+    "message": "Искать Vue автоматически"
+  },
+  "autoScanHint": {
+    "message": "Повторять поиск во всех доступных фреймах каждые 2 секунды, когда инспектор свободен. Находит и Vue, загруженный позже."
+  },
+  "reloadExtension": {
+    "message": "Перезапустить VueSift"
   }
 }
