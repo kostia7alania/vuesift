@@ -6,6 +6,8 @@ The first VueTweak release includes the five inspector features from [PR #9](htt
 
 The renamed candidate displayed both localized popup headers at 790 × 585. The nested production Vue fixture exercised field search, copy, pin, component outline, Console exposure and release, and edit/undo in Vue 2 and 3. The local v0.5.1 archive and this candidate differ only in the manifest version. Chrome extension transport and clipboard were simulated. These checks do not establish cross-origin access or store approval.
 
+The published [v0.5.1 ZIP](https://github.com/kostia7alania/vuetweak/releases/tag/v0.5.1) and the previous download URL both returned the same 247836 bytes as the local package (SHA-256 `450088669d71f82b2c8430f9663c5aba91afe9deb600c9c9746207ebb165778b`). All seven icon files matched across the source directory and local development and production builds.
+
 ## v0.5.0
 
 | Area | Actual evidence |
@@ -30,7 +32,7 @@ The browser used real production Vue 2.7.16 and Vue 3.5.47 with a mock Chrome tr
 | Actual production Vue | Official Vue 2.7.16 `vue.min.js` and Vue 3.5.47 `vue.global.prod.js` in nested frames: 4 components found, Vue 2 Boolean changed and undone, Vue 3 setup count 2 → 7 → Undo 2; actual target DOM changed |
 | Distribution | Version 0.4.1 is built by the tag-triggered GitHub workflow; see the release and run for publication status |
 
-The earlier real-Vue fixture used **development Vue runtimes** with a **production VueSift bundle**. The production-runtime check above is a separate later test. Vue 2 came from the official npm tarball with verified SHA-512; its runtime SHA-256 was `3c1d4b0c549e8de9d4a9bafb12ab70b6a1ac747d07293b98c5b25b6632999afd`. Vue 3 came from the installed package; its production runtime SHA-256 was `1b419f3d6630a59dedf1151e1f391cdb368fbf54eb1e0d6fac6a7261e948e96f`. The Chrome transport was mocked, so this is not proof of installed cross-origin permissions or official Devtools frontend integration.
+The earlier real-Vue fixture used **development Vue runtimes** with a **production extension bundle**. The production-runtime check above is a separate later test. Vue 2 came from the official npm tarball with verified SHA-512; its runtime SHA-256 was `3c1d4b0c549e8de9d4a9bafb12ab70b6a1ac747d07293b98c5b25b6632999afd`. Vue 3 came from the installed package; its production runtime SHA-256 was `1b419f3d6630a59dedf1151e1f391cdb368fbf54eb1e0d6fac6a7261e948e96f`. The Chrome transport was mocked, so this is not proof of installed cross-origin permissions or official Devtools frontend integration.
 
 ## v0.4.0
 
