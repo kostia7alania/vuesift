@@ -69,3 +69,5 @@ The native check, Nuxt UI build and browser fixture smoke test passed locally. R
 The `packageManager` field pins pnpm **12.29.0**. [Install pnpm](https://pnpm.io/installation) so the native executable is on your PATH. Both local development and CI install from `pnpm-lock.yaml`.
 
 `devEngines.runtime` pins Node **26.15.0** and downloads it during installation. Run commands through pnpm to use that runtime. For example, `pnpm exec node --version` should print `v26.15.0`. NVM and IDEs can use the same version from `.nvmrc`. [pnpm runtime configuration](https://pnpm.io/package_json#devenginesruntime).
+
+The locked Nuxt UI and Vue mapper releases were newer than pnpm’s default 24-hour minimum age during setup. `pnpm-workspace.yaml` records exact-version exceptions after registry tarball SHA-512 values were verified against the lockfile; the default age policy remains for other packages.

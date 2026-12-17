@@ -1,3 +1,8 @@
 allowBuilds:
   # The package ships the same Vue 3 files its postinstall would copy.
   vue-demi@0.14.10: false
+
+minimumReleaseAgeExclude:
+  # The pinned Nuxt UI release and native TypeScript 7 Vue mapper were inside the 24-hour window.
+  - '@nuxt/ui@4.13.3'
+  - '@vue/content-mapper@4.0.0-alpha.13'
