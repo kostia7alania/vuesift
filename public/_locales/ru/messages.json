@@ -323,6 +323,9 @@
       }
     }
   },
+  "frameNavigatedRefresh": {
+    "message": "Выбранный фрейм изменился. Обновите список, чтобы снова его проверить."
+  },
   "reloadExtension": {
     "message": "Перезапустить VueSift"
   },

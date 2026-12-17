@@ -323,6 +323,9 @@
       }
     }
   },
+  "frameNavigatedRefresh": {
+    "message": "The selected frame changed. Refresh to inspect it again."
+  },
   "reloadExtension": {
     "message": "Restart VueSift"
   },

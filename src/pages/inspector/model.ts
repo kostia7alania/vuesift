@@ -47,6 +47,22 @@ const getFieldEditorPresentation = (field: StateField): EditPresentation => {
   return 'modal';
 };
 
+const getFrameBranchIds = (
+  frames: InspectionFrame[],
+  roots: Iterable<number>,
+) => {
+  const children = new Map<number, number[]>();
+  for (const frame of frames) {
+    const siblings = children.get(frame.parentFrameId) ?? [];
+    siblings.push(frame.frameId);
+    children.set(frame.parentFrameId, siblings);
+  }
+  const branch = new Set(roots);
+  for (const frameId of branch)
+    for (const child of children.get(frameId) ?? []) branch.add(child);
+  return branch;
+};
+
 export const useInspector = () => {
   const frames = shallowRef<InspectionFrame[]>([]);
   const selected = shallowRef<ComponentSelection | null>(null);
@@ -71,6 +87,10 @@ export const useInspector = () => {
   let revision = 0;
   let isDisposed = false;
   let isDiscoveringFrames = false;
+  const pendingFrameSnapshots = new Set<{
+    tabId: number;
+    navigatedFrames: Set<number>;
+  }>();
   let autoScanTimer: ReturnType<typeof setInterval> | null = null;
   let pickerController: AbortController | null = null;
   let pendingInspectorTarget: InspectorTarget | null = null;
@@ -156,28 +176,42 @@ export const useInspector = () => {
     });
     if (tab?.id === undefined) throw new Error(t('noActiveTab'));
     const snapshotTabId = tab.id;
-    const discovered = await browser.webNavigation.getAllFrames({
+    const pending = {
       tabId: snapshotTabId,
-    });
-    if (!discovered?.length) throw new Error(t('restrictedPage'));
-    const snapshotFrames = await Promise.all(
-      discovered.map(async (discoveredFrame) => {
-        const frame: InspectionFrame = { ...discoveredFrame, components: [] };
-        try {
-          const result = await inspectFrame<'scan'>(snapshotTabId, frame, {
-            op: 'scan',
-          });
-          return { ...frame, ...result };
-        } catch (error) {
-          return { ...frame, error: getErrorText(error) };
-        }
-      }),
-    );
-    return {
-      tabId: snapshotTabId,
-      windowId: tab.windowId,
-      frames: snapshotFrames,
+      navigatedFrames: new Set<number>(),
     };
+    pendingFrameSnapshots.add(pending);
+    try {
+      const discovered = await browser.webNavigation.getAllFrames({
+        tabId: snapshotTabId,
+      });
+      if (!discovered?.length) throw new Error(t('restrictedPage'));
+      const snapshotFrames = await Promise.all(
+        discovered.map(async (discoveredFrame) => {
+          const frame: InspectionFrame = { ...discoveredFrame, components: [] };
+          try {
+            const result = await inspectFrame<'scan'>(snapshotTabId, frame, {
+              op: 'scan',
+            });
+            return { ...frame, ...result };
+          } catch (error) {
+            return { ...frame, error: getErrorText(error) };
+          }
+        }),
+      );
+      const invalidated = pending.navigatedFrames.size
+        ? getFrameBranchIds(snapshotFrames, pending.navigatedFrames)
+        : pending.navigatedFrames;
+      return {
+        tabId: snapshotTabId,
+        windowId: tab.windowId,
+        frames: snapshotFrames.filter(
+          (frame) => !invalidated.has(frame.frameId),
+        ),
+      };
+    } finally {
+      pendingFrameSnapshots.delete(pending);
+    }
   };
 
   const clearHighlight = () => {
@@ -800,11 +834,55 @@ export const useInspector = () => {
   const handleNavigationCommitted = (navigation: {
     tabId: number;
     frameId: number;
+    documentId?: string;
   }) => {
+    if (
+      navigation.tabId === tabId &&
+      navigation.frameId !== 0 &&
+      navigation.documentId &&
+      frames.value.some(
+        (frame) =>
+          frame.frameId === navigation.frameId &&
+          frame.documentId === navigation.documentId,
+      )
+    )
+      return;
+    for (const snapshot of pendingFrameSnapshots)
+      if (snapshot.tabId === navigation.tabId)
+        snapshot.navigatedFrames.add(navigation.frameId);
     if (navigation.tabId !== tabId) return;
-    if (navigation.frameId === 0) resetActivePage();
-    else if (navigation.frameId === activeHighlight?.frame.frameId)
+    if (navigation.frameId === 0) {
+      resetActivePage();
+      return;
+    }
+    const invalidated = getFrameBranchIds(frames.value, [navigation.frameId]);
+    if (activeHighlight && invalidated.has(activeHighlight.frame.frameId))
       clearHighlight();
+    const remaining = frames.value.filter(
+      (frame) => !invalidated.has(frame.frameId),
+    );
+    if (remaining.length !== frames.value.length) {
+      frames.value = remaining;
+      summary.value = getSummaryText();
+    }
+    undo.value = undo.value.filter(
+      (change) => !invalidated.has(change.frame.frameId),
+    );
+    if (
+      selectedFrameId.value === null ||
+      !invalidated.has(selectedFrameId.value)
+    )
+      return;
+    revision += 1;
+    if (!isPickingFrame.value) isBusy.value = false;
+    isReadingState.value = false;
+    selected.value = null;
+    selectedFrameId.value = null;
+    detail.value = null;
+    detailFrame.value = null;
+    edit.value = null;
+    editError.value = '';
+    if (!isPickingFrame.value) setStatus(t('frameNavigatedRefresh'));
   };
   document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('pagehide', stopFrameInteractions);
