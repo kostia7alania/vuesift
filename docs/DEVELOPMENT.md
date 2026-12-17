@@ -14,7 +14,7 @@ flowchart LR
   P[Inspected application page] --- K[Keep session; do not reload manually]
 ```
 
-`webExt.disabled: true` prevents WXT from launching a separate browser/profile. This project registers no content-script entrypoint: the probe runs via `executeScript`, avoiding the content-script update path that can reload tabs. Installed-Chrome behavior has not yet been verified for this migration. Do not promise state-preserving HMR for every change; extension reload can close the popup and reset its unsaved inputs/undo history. Application reactive edits can still trigger their own effects.
+`webExt.disabled: true` prevents WXT from launching a separate browser/profile. This project registers no content-script entrypoint: the probe runs via `executeScript`, avoiding the content-script update path that can reload tabs. Installed Chrome showed updated popup controls and side-panel recovery; exact observations and remaining checks are in [VALIDATION.md](../VALIDATION.md). Do not promise state-preserving HMR for every change; extension reload can close the popup and reset its unsaved inputs/undo history. Application reactive edits can still trigger their own effects.
 
 ## Stack and commands
 

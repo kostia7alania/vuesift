@@ -1,5 +1,18 @@
 # Validation status
 
+## v0.4.1
+
+| Area | Actual evidence |
+| --- | --- |
+| Automated checks | 27 passing tests: probe, frame visuals, locale fallback and manual-scan async lifecycle; Biome, Steiger, native TypeScript and package validation pass |
+| Refresh feedback | Nuxt UI loading-auto owns the spinner. Browser fixture with a visible 800 ms mock-transport switch showed disabled Refresh, computed animation `spin` and scanning status; completion restored the button, animation `none`, timestamp and result |
+| Contextual help | Nuxt UI tooltips use a 200 ms provider delay, bounded width and overlay layering. Refresh and modal Save help observed in the browser; modal Escape dismissed the editor with help open. Type-menu help is forced closed: one Escape closes the menu and leaves inline editing active; the next Escape cancels the draft |
+| Checkbox cursor | Computed cursor was `pointer` on both the Boolean control and its label |
+| Actual production Vue | Official Vue 2.7.16 `vue.min.js` and Vue 3.5.47 `vue.global.prod.js` in nested frames: 4 components found, Vue 2 Boolean changed and undone, Vue 3 setup count 2 → 7 → Undo 2; actual target DOM changed |
+| Distribution | Version 0.4.1 is built by the tag-triggered GitHub workflow; see the release and run for publication status |
+
+The earlier real-Vue fixture used **development Vue runtimes** with a **production VueSift bundle**. The production-runtime check above is a separate later test. Vue 2 came from the official npm tarball with verified SHA-512; its runtime SHA-256 was `3c1d4b0c549e8de9d4a9bafb12ab70b6a1ac747d07293b98c5b25b6632999afd`. Vue 3 came from the installed package; its production runtime SHA-256 was `1b419f3d6630a59dedf1151e1f391cdb368fbf54eb1e0d6fac6a7261e948e96f`. The Chrome transport was mocked, so this is not proof of installed cross-origin permissions or official Devtools frontend integration.
+
 ## v0.4.0
 
 | Area | Actual evidence |
