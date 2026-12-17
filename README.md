@@ -21,9 +21,9 @@ Unzip the download. In Chrome 116+, open `chrome://extensions`, enable **Develop
 
 Hover over a component to highlight it on the page. Filter state by key, path or value. Copy a value or its path, or pin a field to keep it in view. Pins survive reopening the popup and reloading the same page when its frame and component tree path can be identified. They keep field paths, not values or edits. Browser restart and extension reload or update clear them. For a closer look, use **Expose in Console** and inspect `window.$vs0` in the matching frame. Choose **Release Console reference** when finished.
 
-**Auto scan** looks for new components every two seconds while idle. Use **Refresh** to read the selected component’s state again.
+**Refresh** rereads the selected component. Optional **Auto scan**, under **Additional actions** (⋯), looks for new components every two seconds while idle and starts off. Use the globe menu to choose **Auto (browser)**, **Русский** or **English**; the preference is saved locally.
 
-**Put on page** adds a field to a compact floating panel that stays usable after the popup closes. Toggle booleans or numeric `0 ↔ 1`, edit JSON inline and undo the last accepted change. The panel reads fresh values and returns after a matching page reload. Its header button in the inspector lists all configured controls, including unavailable ones, for removal.
+**Put on page** adds a field to a compact floating panel that stays usable after the popup closes. Toggle booleans or numeric `0 ↔ 1`, edit JSON inline and undo the last accepted change. The panel reads fresh values and returns after a matching page reload. Drag the floating panel by its title and resize it using the lower-left grip. Arrow keys on either handle work too. Its header button in the inspector lists all configured controls, including unavailable ones, for removal.
 
 Inspection and editing run locally without a backend or telemetry. Parent renders can overwrite props. Edits may trigger app requests that Undo cannot reverse. Production builds must retain references to Vue component instances. Closed shadow roots can limit discovery.
 
