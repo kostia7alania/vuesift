@@ -4,6 +4,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
 import { computed, ref, shallowReactive, shallowRef } from 'vue';
+import { getQuickStateValue } from '../src/pages/inspector/lib.ts';
 
 const source = stripTypeScriptTypes(
   readFileSync(
@@ -14,7 +15,7 @@ const source = stripTypeScriptTypes(
   .replace(/^import [\s\S]*? from ['"][^'"\n]+['"];\n/gm, '')
   .replace(/^export const /gm, 'const ');
 const script = new Script(
-  `${source}\n({ getPageControlQuickValue, getPageControlDraftValue, getCanUndoPageControl, usePageWidget })`,
+  `${source}\n({ getPageControlDraftValue, getCanUndoPageControl, usePageWidget })`,
 );
 
 const binding = {
@@ -38,13 +39,12 @@ const snapshot = (text, currentBinding = binding) => ({
 const getValue = (text) => ({ kind: 'json', text });
 
 test('quick controls distinguish booleans and numeric 0 and 1 from strings', () => {
-  const { getPageControlQuickValue } = script.runInNewContext();
-  assert.equal(getPageControlQuickValue(field('true')), true);
-  assert.equal(getPageControlQuickValue(field('false')), false);
-  assert.equal(getPageControlQuickValue(field('0')), 0);
-  assert.equal(getPageControlQuickValue(field('1')), 1);
+  assert.equal(getQuickStateValue(field('true')), true);
+  assert.equal(getQuickStateValue(field('false')), false);
+  assert.equal(getQuickStateValue(field('0')), 0);
+  assert.equal(getQuickStateValue(field('1')), 1);
   for (const text of ['"true"', '"0"', '"1"', '2', '{}', 'null'])
-    assert.equal(getPageControlQuickValue(field(text)), null);
+    assert.equal(getQuickStateValue(field(text)), null);
 });
 
 test('inline drafts preserve JSON type and distinguish literal undefined', () => {

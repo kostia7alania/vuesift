@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
-import { getStateFieldPath } from '../src/pages/inspector/lib.ts';
+import {
+  getQuickStateValue,
+  getStateFieldPath,
+} from '../src/pages/inspector/lib.ts';
 import {
   computed,
   effectScope,
@@ -106,6 +109,7 @@ const fixture = (
       shallowRef,
       watch,
       isPageControlsFixture,
+      getQuickStateValue,
       getStateFieldPath,
       getEmptyPageControls: () => ({
         definitions: ref([]),
@@ -999,4 +1003,56 @@ test('auto scan restores the selected bookmark after the inspected page reloads'
   popup.navigate('page-2');
   await restored.promise;
   assert.deepEqual([...popup.model.pinnedPaths.value], ['data.counter']);
+});
+
+test('numeric quick toggle writes the displayed JSON number and uses guarded undo', async (context) => {
+  const requests = [];
+  let text = '0';
+  const getField = () => ({
+    key: 'flag',
+    kind: 'json',
+    text,
+    preview: text,
+    editable: true,
+  });
+  const getDetail = () => ({
+    id: 'current',
+    name: 'Widget',
+    sections: [{ name: 'data', fields: [getField()] }],
+  });
+  const { model } = fixture(context, {
+    inspectFrame(_tabId, _frame, request) {
+      if (request.op === 'scan')
+        return { token: 'token', components: [{ id: 'current' }] };
+      if (request.op === 'detail') return { component: getDetail() };
+      requests.push(request);
+      const before = { kind: 'json', text };
+      text = request.text;
+      return {
+        before,
+        after: { kind: 'json', text },
+        component: getDetail(),
+        applied: true,
+      };
+    },
+  });
+  await model.scan();
+  await model.selectComponent(model.frames.value[0], 'current');
+  const field = model.detail.value.sections[0].fields[0];
+  await model.setQuickValue('data', { ...field, text: '"0"' }, 1);
+  await model.setQuickValue('data', { ...field, editable: false }, 1);
+  await model.setQuickValue('data', field, true);
+  await model.setQuickValue('data', field, 2);
+  assert.equal(requests.length, 0);
+
+  await model.setQuickValue('data', field, 1);
+  assert.equal(requests[0].expected.kind, 'json');
+  assert.equal(requests[0].expected.text, '0');
+  assert.equal(requests[0].text, '1');
+  assert.equal(model.detail.value.sections[0].fields[0].text, '1');
+
+  await model.undoLast();
+  assert.equal(requests[1].expected.text, '1');
+  assert.equal(requests[1].text, '0');
+  assert.equal(model.detail.value.sections[0].fields[0].text, '0');
 });

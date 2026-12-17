@@ -39,24 +39,14 @@
           }"
           @update:model-value="(value) => emit('quick-write', value)"
         />
-        <UTooltip
+        <NumberToggle
           v-else-if="typeof quickValue === 'number' && row.field.editable"
-          :text="t('pageControlToggleNumber')"
-        >
-          <UButton
-            type="button"
-            color="primary"
-            variant="soft"
-            size="xs"
-            class="tw:min-h-[24px] tw:px-[5px] tw:py-0 tw:font-(family-name:--vt-mono) tw:text-[11px]"
-            :aria-label="`${t('pageControlToggleNumber')} ${path}`"
-            :disabled="isDisabled"
-            :loading="isPending"
-            @click="emit('quick-write', quickValue === 0 ? 1 : 0)"
-          >
-            {{ quickValue }} → {{ quickValue === 0 ? 1 : 0 }}
-          </UButton>
-        </UTooltip>
+          :value="quickValue"
+          :path="path"
+          :is-disabled="isDisabled"
+          :is-pending="isPending"
+          @toggle="emit('quick-write', $event)"
+        />
         <UTooltip
           v-if="row.field.editable && row.field.kind"
           :text="t('pageControlEditValue')"
@@ -208,13 +198,10 @@ import {
   UTextarea,
   UTooltip,
 } from '@/shared/ui';
-import { getStateFieldPath } from '../lib';
+import { getQuickStateValue, getStateFieldPath } from '../lib';
 import type { PageControlSnapshot } from '../pageControlTypes';
-import {
-  getPageControlQuickValue,
-  type PageControlDraft,
-  type PageControlNotice,
-} from '../pageWidget';
+import type { PageControlDraft, PageControlNotice } from '../pageWidget';
+import NumberToggle from './NumberToggle.vue';
 
 const props = defineProps<{
   row: PageControlSnapshot;
@@ -239,7 +226,7 @@ const emit = defineEmits<{
 const path = computed(() =>
   getStateFieldPath(props.row.control.scope, props.row.control.key),
 );
-const quickValue = computed(() => getPageControlQuickValue(props.row.field));
+const quickValue = computed(() => getQuickStateValue(props.row.field));
 const isStructured = computed(() =>
   /^[{[]/.test(props.draft?.expected.text ?? ''),
 );

@@ -56,22 +56,6 @@ export const getPageControlValue = ({
   text,
 }: StateField): StateValue | null => (kind ? { kind, text } : null);
 
-export const getPageControlQuickValue = (field: StateField) => {
-  if (field.kind !== 'json') return null;
-  switch (field.text) {
-    case 'true':
-      return true;
-    case 'false':
-      return false;
-    case '0':
-      return 0;
-    case '1':
-      return 1;
-    default:
-      return null;
-  }
-};
-
 export const getPageControlDraftValue = (text: string): StateValue | null => {
   if (text.trim() === 'undefined')
     return { kind: 'undefined', text: 'undefined' };
