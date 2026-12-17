@@ -21,7 +21,7 @@ const worker = new Script(
     'api/frameBridge',
     'api/probe',
     'api/pageControls',
-    'api/pageControlRuntime',
+    'pageControlRuntime',
   ]
     .map(source)
     .join('\n'),

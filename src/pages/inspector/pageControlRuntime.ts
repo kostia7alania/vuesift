@@ -7,14 +7,14 @@ import {
   type PageControlMessage,
   type PageControlResult,
   type PageControlSnapshot,
-} from '../pageControlTypes';
+} from './pageControlTypes';
 import {
   getExactStatePinTarget,
   getFramePinRoutes,
   getStatePinMatch,
-} from '../pinTargets';
-import type { ComponentDetail, InspectionFrame, StateValue } from '../types';
-import { inspectFrame } from './frameBridge';
+} from './pinTargets';
+import type { ComponentDetail, InspectionFrame, StateValue } from './types';
+import { inspectFrame } from './api/frameBridge';
 import {
   ensurePageWidget,
   getIsPageControlBinding,
@@ -26,7 +26,7 @@ import {
   PAGE_CONTROL_INSPECTOR_CHANNEL,
   PAGE_CONTROLS_STORAGE_PREFIX,
   type PageControlInspectorRequest,
-} from './pageControls';
+} from './api/pageControls';
 
 const MAX_CONTROLS = 12;
 const BLOCKED_KEYS = new Set(['constructor', 'prototype', '__proto__']);
