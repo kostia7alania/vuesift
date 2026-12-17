@@ -239,5 +239,37 @@
   },
   "reloadExtension": {
     "message": "Перезапустить VueSift"
+  },
+  "selectFrameHint": {
+    "message": "Выбрать фрейм: $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "selectComponentHint": {
+    "message": "Выбрать компонент: $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "expandItem": {
+    "message": "Развернуть $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "collapseItem": {
+    "message": "Свернуть $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -34,11 +34,12 @@
           <UButton
             type="button"
             color="neutral"
-            variant="ghost"
+            variant="soft"
             size="xs"
             :icon="open ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
-            class="tw:min-h-5 tw:w-full tw:px-1 tw:py-0 tw:font-mono tw:text-xs/5 tw:font-semibold tw:text-primary"
-            :ui="{ leadingIcon: 'tw:size-3' }"
+            class="tw:min-h-6 tw:w-full tw:px-1 tw:py-0 tw:font-mono tw:text-xs/6 tw:font-semibold tw:text-primary"
+            :ui="{ leadingIcon: 'tw:size-3.5' }"
+            :title="t(open ? 'collapseItem' : 'expandItem', [section.name])"
           >
             {{ section.name }}
             <span class="tw:text-muted">{{ section.items.length }}</span>
@@ -57,9 +58,18 @@
             <template #item-wrapper="{ item, expanded, handleToggle }">
               <!-- biome-ignore lint/a11y/useFocusableInteractive: Reka TreeItem supplies roving tabindex through as-child. -->
               <div
-                class="tw:group tw:flex tw:min-h-5 tw:items-center tw:gap-1 tw:rounded-sm tw:px-1 tw:font-mono tw:text-xs/5 tw:hover:bg-elevated tw:focus-within:bg-elevated tw:focus-visible:outline tw:focus-visible:-outline-offset-1 tw:focus-visible:outline-primary"
+                class="tw:flex tw:min-h-6 tw:items-center tw:gap-1 tw:rounded-sm tw:px-1 tw:font-mono tw:text-xs/6 tw:focus-within:bg-elevated tw:focus-visible:outline tw:focus-visible:-outline-offset-1 tw:focus-visible:outline-primary"
                 role="treeitem"
-                :class="{ 'tw:cursor-pointer': item.children?.length }"
+                :class="{
+                  'tw:cursor-pointer tw:hover:bg-accented':
+                    item.children?.length,
+                  'tw:hover:bg-elevated': item.field && !item.children?.length,
+                }"
+                :title="
+                  item.children?.length
+                    ? t(expanded ? 'collapseItem' : 'expandItem', [item.label])
+                    : undefined
+                "
                 @keydown.enter.space.self="
                   item.children?.length && handleToggle()
                 "
@@ -71,12 +81,16 @@
                       ? 'i-lucide-chevron-down'
                       : 'i-lucide-chevron-right'
                   "
-                  class="tw:size-3 tw:shrink-0 tw:text-muted"
+                  class="tw:size-3.5 tw:shrink-0 tw:text-primary"
                 />
-                <span v-else class="tw:size-3 tw:shrink-0" aria-hidden="true" />
+                <span
+                  v-else
+                  class="tw:size-3.5 tw:shrink-0"
+                  aria-hidden="true"
+                />
                 <span
                   class="tw:max-w-1/2 tw:shrink-0 tw:overflow-hidden tw:text-ellipsis tw:whitespace-pre"
-                  :title="item.label"
+                  :title="item.children?.length ? undefined : item.label"
                   >{{ item.label || '""' }}:</span
                 >
                 <ValueEditor
@@ -101,8 +115,9 @@
                     :disabled="isBusy || !item.field.editable"
                     :ui="{
                       root: 'tw:shrink-0',
-                      label: 'tw:font-mono tw:text-xs tw:text-warning',
-                      base: 'tw:size-3.5',
+                      container: 'tw:h-6',
+                      label: 'tw:font-mono tw:text-xs/6 tw:text-warning',
+                      base: 'tw:size-3.5 tw:focus-visible:ring-2 tw:focus-visible:ring-primary',
                     }"
                     @click.stop
                     @keydown.stop
@@ -114,7 +129,7 @@
                     v-else
                     class="tw:min-w-0 tw:overflow-hidden tw:text-ellipsis tw:whitespace-pre"
                     :class="item.valueClass ?? 'tw:text-muted'"
-                    :title="item.text"
+                    :title="item.children?.length ? undefined : item.text"
                     >{{
                       item.text
                     }}</span
@@ -123,15 +138,15 @@
                     v-if="item.field"
                     type="button"
                     color="neutral"
-                    variant="ghost"
+                    variant="soft"
                     size="xs"
                     :icon="
                       item.field.editable ? 'i-lucide-pencil' : 'i-lucide-eye'
                     "
-                    class="tw:size-4.5 tw:shrink-0 tw:p-0.75"
-                    :ui="{ leadingIcon: 'tw:size-3' }"
+                    class="tw:size-6 tw:shrink-0 tw:justify-center tw:p-0"
+                    :ui="{ leadingIcon: 'tw:size-3.5' }"
                     :aria-label="`${t(item.field.editable ? 'edit' : 'view')} ${item.label}`"
-                    :title="t(item.field.editable ? 'edit' : 'view')"
+                    :title="`${t(item.field.editable ? 'edit' : 'view')} ${item.label}`"
                     :disabled="isBusy"
                     @click.stop="emit('edit', section.name, item.field)"
                   />

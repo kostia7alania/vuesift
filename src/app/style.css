@@ -4,7 +4,7 @@
 :root {
   color-scheme: dark;
   font:
-    13px / 1.45 system-ui,
+    16px / 1.45 system-ui,
     sans-serif;
   --ui-primary: #62e4b7;
   --ui-bg: #101820;
@@ -16,6 +16,7 @@
 }
 body {
   margin: 0;
+  font-size: 13px;
   width: 790px;
   height: 585px;
   color: var(--ui-text);

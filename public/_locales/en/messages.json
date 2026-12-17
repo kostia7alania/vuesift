@@ -239,5 +239,37 @@
   },
   "reloadExtension": {
     "message": "Restart VueSift"
+  },
+  "selectFrameHint": {
+    "message": "Select frame: $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "selectComponentHint": {
+    "message": "Select component: $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "expandItem": {
+    "message": "Expand $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "collapseItem": {
+    "message": "Collapse $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
   }
 }

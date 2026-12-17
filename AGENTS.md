@@ -74,3 +74,5 @@ Node is pinned in `.nvmrc`; synchronize `engines`, `devEngines` and CI when chan
 UI-kit components are exported through the flat public `shared/ui.ts` facade. Import them from that module in screens; keep real global plugin/locale setup in `app`. Use Tailwind utilities for straightforward layout and spacing; reserve scoped CSS for component-specific styling or interactions.
 
 Quality commands: `pnpm check` runs Biome, Steiger, native TypeScript and metadata validation. `pnpm format` applies formatting. Keep Vue template/script/style order, `type` aliases and no `v-html`. `.vscode` recommends the matching tools and exposes dev/check/test/build/ZIP tasks.
+
+Interactive controls need an obvious pointer cursor, hover and keyboard focus state, an accessible action name and a practical hit target (at least 24 × 24 CSS px for standalone controls). Keep selection and disclosure as separate actions in the frame/component tree. Use Nuxt UI theme slots for common affordances. Keep the root rem at 16px; set body text separately so Tailwind sizes keep their expected CSS dimensions. [Target size guidance](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum).

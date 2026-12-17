@@ -14,6 +14,7 @@
           type="search"
           :placeholder="t('findComponent')"
           class="tw:w-full"
+          :ui="{ base: 'tw:cursor-text' }"
         />
       </UFormField>
       <UCheckbox
@@ -42,13 +43,23 @@
       >
         <UButton
           type="button"
-          class="tw:col-start-2 tw:row-start-1 tw:min-w-0 tw:justify-start tw:px-1 tw:py-0.5 tw:text-left tw:font-mono tw:text-xs/5"
+          class="tw:col-start-2 tw:row-start-1 tw:min-h-6 tw:min-w-0 tw:justify-start tw:px-1 tw:py-0.5 tw:text-left tw:font-mono tw:text-xs/5 tw:enabled:hover:bg-primary/15"
           color="neutral"
           variant="ghost"
+          :active="selectedFrameId === frame.frameId"
+          active-color="primary"
+          active-variant="soft"
           size="xs"
           :data-frame-id="frame.frameId"
           :aria-pressed="selectedFrameId === frame.frameId"
-          :title="frame.error ?? frame.url"
+          :aria-label="
+            t('selectFrameHint', [`${getFrameLabel(frame)} · ${frame.url}`])
+          "
+          :title="
+            frame.error
+              ? `${t('selectFrameHint', [frame.url])}\n${frame.error}`
+              : t('selectFrameHint', [frame.url])
+          "
           :disabled="isBusy"
           @click="selectFrame(frame, key)"
         >
@@ -66,13 +77,18 @@
           <template #default="{ open }">
             <UButton
               type="button"
-              class="tw:col-start-1 tw:row-start-1 tw:size-5 tw:p-1"
+              class="tw:col-start-1 tw:row-start-1 tw:me-1 tw:size-6 tw:justify-center tw:p-0"
               color="neutral"
-              variant="ghost"
+              variant="soft"
               size="xs"
               :icon="open ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
-              :ui="{ leadingIcon: 'tw:size-3' }"
-              :aria-label="`${getFrameLabel(frame)} · ${frame.url}`"
+              :ui="{ leadingIcon: 'tw:size-3.5' }"
+              :aria-label="
+                t(open ? 'collapseItem' : 'expandItem', [getFrameLabel(frame)])
+              "
+              :title="
+                t(open ? 'collapseItem' : 'expandItem', [getFrameLabel(frame)])
+              "
             />
           </template>
           <template #content>
@@ -85,7 +101,7 @@
               :aria-label="getFrameLabel(frame)"
               :disabled="isBusy"
               :ui="{
-                link: 'tw:h-6 tw:gap-1 tw:px-1 tw:py-0 tw:font-mono tw:text-xs/6',
+                link: 'tw:h-6 tw:gap-1 tw:px-1 tw:py-0 tw:font-mono tw:text-xs/6 tw:enabled:cursor-pointer tw:enabled:hover:before:bg-accented tw:aria-selected:before:bg-primary/20 tw:aria-selected:font-semibold tw:focus-visible:before:outline-primary',
                 listWithChildren: 'tw:ms-2',
                 itemWithChildren: 'tw:ps-2',
               }"
@@ -99,8 +115,19 @@
             >
               <template #item="{ item, expanded }">
                 <span
-                  class="tw:flex tw:size-4 tw:shrink-0 tw:items-center tw:justify-center"
+                  class="tw:flex tw:size-6 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-sm"
+                  :class="{
+                    'tw:bg-elevated tw:hover:bg-accented':
+                      item.children?.length,
+                  }"
                   :data-tree-toggle="item.children?.length ? '' : undefined"
+                  :title="
+                    item.children?.length
+                      ? t(expanded ? 'collapseItem' : 'expandItem', [
+                          item.label,
+                        ])
+                      : undefined
+                  "
                 >
                   <UIcon
                     v-if="item.children?.length"
@@ -109,15 +136,18 @@
                         ? 'i-lucide-chevron-down'
                         : 'i-lucide-chevron-right'
                     "
-                    class="tw:size-4 tw:p-0.5"
+                    class="tw:size-3.5 tw:text-primary"
                   />
                 </span>
-                <span class="tw:min-w-0 tw:truncate" :title="item.label">{{
-                  item.label
-                }}</span>
-                <span class="tw:ms-auto tw:shrink-0 tw:text-muted">
-                  v{{ item.version }} #{{ item.id }}</span
+                <span
+                  class="tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:justify-between tw:gap-1"
+                  :title="t('selectComponentHint', [item.label])"
                 >
+                  <span class="tw:min-w-0 tw:truncate">{{ item.label }}</span>
+                  <span class="tw:shrink-0 tw:text-muted"
+                    >v{{ item.version }} #{{ item.id }}</span
+                  >
+                </span>
               </template>
             </UTree>
             <template v-if="frame.error">

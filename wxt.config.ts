@@ -21,7 +21,28 @@ export default defineConfig({
         components: false,
         dts: false,
         theme: { prefix: 'tw' },
-        ui: { colors: { primary: 'emerald', neutral: 'slate' } },
+        ui: {
+          colors: { primary: 'emerald', neutral: 'slate' },
+          button: {
+            slots: {
+              base: 'tw:min-h-6 tw:min-w-6 tw:cursor-pointer tw:focus-visible:outline-2 tw:focus-visible:outline-offset-2 tw:focus-visible:outline-primary',
+            },
+          },
+          checkbox: {
+            slots: {
+              root: 'tw:min-h-6 tw:cursor-pointer tw:items-center tw:has-disabled:cursor-not-allowed',
+              base: 'tw:min-h-6 tw:min-w-6 tw:cursor-pointer tw:disabled:cursor-not-allowed',
+            },
+          },
+          input: { slots: { base: 'tw:cursor-text' } },
+          textarea: { slots: { base: 'tw:cursor-text' } },
+          select: {
+            slots: {
+              base: 'tw:min-h-6 tw:cursor-pointer',
+              item: 'tw:cursor-pointer tw:data-disabled:cursor-not-allowed',
+            },
+          },
+        },
         icon: { clientBundle: { scan: true } },
       }),
     ],
