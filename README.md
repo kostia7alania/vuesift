@@ -28,6 +28,14 @@ Props can be overwritten by the parent. Changes affect the running instance and 
 
 ## Develop
 
+```text
+source edit → local watcher → extension reload
+                             page stays open
+```
+
+`npm run dev` builds `dist/dev` and watches the source. Load **dist/dev** once in Chrome. Later runtime edits reload the dev extension automatically; open popup state is reset. Production ZIPs contain no reload client or localhost permission. [Development guide](docs/DEVELOPMENT.md).
+
+
 ```sh
 npm run check
 npm test

@@ -10,6 +10,7 @@ Read `README.md`, `docs/architecture.md`, then the owning source before editing.
 | Popup, async state, undo | `popup.js`, `popup.html`, `popup.css` |
 | Permissions, entrypoints, locales | `manifest.json`, `_locales/` when present |
 | Package | `scripts/package.py` |
+| Local dev reload | `scripts/dev.py`, `dev/reload.js`, `tests/dev_test.py` |
 | Store copy and evidence | `store/`, `VALIDATION.md` |
 
 ## Non-negotiable contracts
@@ -18,7 +19,7 @@ Read `README.md`, `docs/architecture.md`, then the owning source before editing.
 - Frame identity is `documentId` plus the probe's document token. Component IDs are scoped to that document. Never write to a replacement document after navigation.
 - A write/undo requires the expected old value and type. Never retry or replay a rejected mutation automatically. Report actual post-write state, not attempted state.
 - JSON cannot preserve every JavaScript value. Keep cycles, sparse/custom arrays and unsupported values read-only; reject prototype-related property names. Computed remains read-only.
-- No `eval`, remote scripts, telemetry, background mutation, or stored credentials. Render page-origin strings with `textContent`.
+- No `eval`, remote scripts, telemetry, background app-state mutation, or stored credentials. Render page-origin strings with `textContent`. Dev-only localhost revision messages may reload the extension, never tabs. Keep the dev worker and localhost permission out of production ZIPs.
 - Keep host access optional and requested per origin by the user. Do not add permissions or dependencies without explaining the concrete need.
 - Update existing locale keys together. Never present an unimplemented feature or unmeasured search volume as a fact.
 

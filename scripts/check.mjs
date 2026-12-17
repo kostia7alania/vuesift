@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url));
 const json = path => JSON.parse(read(path));
-for (const filename of ["probe.js", "popup.js"]) {
+for (const filename of ["probe.js", "popup.js", "dev/reload.js"]) {
   const result = spawnSync(process.execPath, ["--check", new URL(`../${filename}`, import.meta.url).pathname], { stdio: "inherit" });
   assert.equal(result.status, 0, `${filename}: syntax`);
 }

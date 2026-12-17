@@ -4,8 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/probe.test.js",
+    "test": "node --test tests/probe.test.js && python3 -m unittest discover -s tests -p \"*_test.py\"",
     "check": "node scripts/check.mjs",
-    "package": "python3 scripts/package.py"
+    "package": "python3 scripts/package.py",
+    "dev": "python3 scripts/dev.py",
+    "dev:build": "python3 scripts/dev.py --once"
   }
 }
