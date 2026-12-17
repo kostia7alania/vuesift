@@ -79,7 +79,7 @@ const getValueItem = (
 
 export const getFieldItem = (
   scope: StateScope,
-  field: StateField & { isLossless?: boolean },
+  field: StateField,
 ): StateTreeItem => {
   const path = getChildPath(scope, field.key);
   if (field.kind === 'json') {
