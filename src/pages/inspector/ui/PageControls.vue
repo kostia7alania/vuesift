@@ -136,12 +136,22 @@
             color="neutral"
             variant="ghost"
             size="xs"
-            icon="i-lucide-arrow-left-right"
-            class="tw:size-[24px] tw:cursor-ew-resize tw:touch-none tw:select-none tw:justify-center tw:p-0 tw:text-muted"
-            :ui="headerButtonUi"
+            class="tw:size-[24px] tw:cursor-ew-resize tw:touch-none tw:select-none tw:justify-center tw:p-0 tw:text-muted tw:hover:text-default"
             :aria-label="t('pageControlsResize')"
             v-on="resizeEvents"
-          />
+          >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              aria-hidden="true"
+              class="tw:size-[12px]"
+            >
+              <path d="M3 3 13 13M3 8 8 13M3 13h.01" />
+            </svg>
+          </UButton>
         </UTooltip>
       </footer>
     </template>
