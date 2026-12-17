@@ -50,9 +50,14 @@ export const mountPageWidgetDevHost = () => {
   host.popover = 'manual';
   const shadow = host.attachShadow({ mode: 'closed' });
   const sheet = new CSSStyleSheet();
+  // A blanket reset on the popover host blocks iframe hit testing in Chrome.
   sheet.replaceSync(`
     :host {
-      all: initial !important;
+      box-sizing: border-box !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
       position: fixed !important;
       inset: var(--vt-widget-inset, auto 12px 12px auto) !important;
       width: var(--vt-widget-width, 288px) !important;
