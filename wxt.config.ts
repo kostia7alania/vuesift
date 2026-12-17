@@ -32,6 +32,7 @@ export default defineConfig({
             slots: {
               root: 'tw:min-h-6 tw:cursor-pointer tw:items-center tw:has-disabled:cursor-not-allowed',
               base: 'tw:min-h-6 tw:min-w-6 tw:cursor-pointer tw:disabled:cursor-not-allowed',
+              label: 'tw:cursor-pointer',
             },
           },
           input: { slots: { base: 'tw:cursor-text' } },
@@ -40,6 +41,12 @@ export default defineConfig({
             slots: {
               base: 'tw:min-h-6 tw:cursor-pointer',
               item: 'tw:cursor-pointer tw:data-disabled:cursor-not-allowed',
+            },
+          },
+          tooltip: {
+            slots: {
+              content:
+                'tw:z-[110] tw:max-w-80 tw:h-auto tw:whitespace-normal tw:wrap-anywhere tw:text-xs',
             },
           },
         },

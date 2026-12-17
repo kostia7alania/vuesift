@@ -3,7 +3,7 @@
     "message": "VueSift: Vue Inspector & State Editor"
   },
   "appDescription": {
-    "message": "Inspect Vue 2 and Vue 3 components across frames. Edit props and reactive state with JSON, then undo local changes."
+    "message": "Find Vue 2/3 components in iframes and compatible production builds. Edit live state and undo."
   },
   "actionTitle": {
     "message": "Open VueSift"
@@ -280,5 +280,70 @@
   },
   "devtoolsLabel": {
     "message": "Vue Devtools"
+  },
+  "helpSearch": {
+    "message": "Filter by component name or frame URL."
+  },
+  "helpShowAll": {
+    "message": "Also show frames without detected Vue and their access status."
+  },
+  "helpUndo": {
+    "message": "Restore the previous value if it has not changed."
+  },
+  "helpSave": {
+    "message": "Save this local change."
+  },
+  "helpCancel": {
+    "message": "Close the editor and discard the unsaved draft."
+  },
+  "helpValueType": {
+    "message": "Choose JSON or the JavaScript value undefined."
+  },
+  "helpJson": {
+    "message": "Enter JSON: strings in double quotes, numbers without quotes."
+  },
+  "helpBusy": {
+    "message": "Wait for the current action to finish."
+  },
+  "helpRefresh": {
+    "message": "Search this page and permitted frames for Vue again without reloading the site."
+  },
+  "helpConnectDevtools": {
+    "message": "Register the selected app with a compatible installed Vue Devtools hook."
+  },
+  "helpBoolean": {
+    "message": "Switch $ITEM$ between true and false.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "helpEdit": {
+    "message": "Edit $ITEM$ locally. Parent renders may overwrite props.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "helpView": {
+    "message": "View $ITEM$. This value is read-only.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCompleted": {
+    "message": "Updated at $TIME$ · $RESULT$",
+    "placeholders": {
+      "result": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
   }
 }

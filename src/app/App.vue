@@ -1,5 +1,5 @@
 <template>
-  <UApp :locale="locale" :toaster="null">
+  <UApp :locale="locale" :toaster="null" :tooltip="{ delayDuration: 200 }">
     <InspectorPage />
   </UApp>
 </template>

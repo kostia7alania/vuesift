@@ -3,7 +3,7 @@
     "message": "VueSift: инспектор компонентов Vue"
   },
   "appDescription": {
-    "message": "Находите компоненты Vue 2 и Vue 3 во фреймах. Редактируйте props и state через JSON с отменой изменений."
+    "message": "Находите компоненты Vue 2/3 в iframe и совместимых production-сборках. Меняйте состояние с отменой."
   },
   "actionTitle": {
     "message": "Открыть VueSift"
@@ -280,5 +280,70 @@
   },
   "devtoolsLabel": {
     "message": "Vue Devtools"
+  },
+  "helpSearch": {
+    "message": "Фильтр по имени компонента или адресу фрейма."
+  },
+  "helpShowAll": {
+    "message": "Показать также фреймы без Vue и состояние доступа к ним."
+  },
+  "helpUndo": {
+    "message": "Восстановить предыдущее значение, если текущее ещё не изменилось."
+  },
+  "helpSave": {
+    "message": "Сохранить локальное изменение."
+  },
+  "helpCancel": {
+    "message": "Закрыть редактор и отбросить несохранённый черновик."
+  },
+  "helpValueType": {
+    "message": "Выбрать JSON или значение JavaScript undefined."
+  },
+  "helpJson": {
+    "message": "Введи JSON: строки в двойных кавычках, числа без кавычек."
+  },
+  "helpBusy": {
+    "message": "Подожди завершения текущего действия."
+  },
+  "helpRefresh": {
+    "message": "Повторить поиск Vue на странице и в доступных фреймах без перезагрузки сайта."
+  },
+  "helpConnectDevtools": {
+    "message": "Подключить выбранное приложение к совместимому установленному Vue Devtools."
+  },
+  "helpBoolean": {
+    "message": "Переключить $ITEM$ между true и false.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "helpEdit": {
+    "message": "Изменить $ITEM$ локально. Родитель может перезаписать props.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "helpView": {
+    "message": "Посмотреть $ITEM$. Значение доступно только для чтения.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "scanCompleted": {
+    "message": "Обновлено в $TIME$ · $RESULT$",
+    "placeholders": {
+      "result": {
+        "content": "$1"
+      },
+      "time": {
+        "content": "$2"
+      }
+    }
   }
 }

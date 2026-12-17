@@ -23,73 +23,90 @@
       </div>
     </div>
     <div class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:gap-1.5">
-      <UCheckbox
-        v-model="isAutoScanEnabled"
-        :label="t('autoScanLabel')"
-        :aria-label="t('autoScan')"
-        :ui="{ label: 'tw:text-xs' }"
-        :title="t('autoScanHint')"
-      />
-      <UButton
+      <UTooltip :text="t('autoScanHint')">
+        <UCheckbox
+          v-model="isAutoScanEnabled"
+          :label="t('autoScanLabel')"
+          :aria-label="t('autoScan')"
+          :ui="{ label: 'tw:text-xs' }"
+        />
+      </UTooltip>
+      <UTooltip
         v-if="isPickingFrame"
-        type="button"
-        color="neutral"
-        variant="soft"
-        size="xs"
-        @click="cancelFramePicker"
-        >{{
-          t('cancelFramePick')
-        }}</UButton
+        :text="t('cancelFramePick')"
+        :kbds="['Escape']"
       >
-      <UButton
-        v-else
-        id="pick-frame"
-        type="button"
-        :icon="isSidePanel ? 'i-lucide-scan' : 'i-lucide-panel-right-open'"
-        color="neutral"
-        variant="soft"
-        size="xs"
-        :disabled="isBusy"
-        :title="
-          t(
-            isSidePanel
-              ? 'pickFrame'
-              : selectedFrameId !== null
-                ? 'openSelectedInspector'
-                : 'openFramePicker',
-          )
+        <UButton
+          type="button"
+          color="neutral"
+          variant="soft"
+          size="xs"
+          @click="cancelFramePicker"
+        >
+          {{ t('cancelFramePick') }}
+        </UButton>
+      </UTooltip>
+      <UTooltip v-else :text="isBusy ? t('helpBusy') : frameActionHint">
+        <span class="tw:inline-flex">
+          <UButton
+            id="pick-frame"
+            type="button"
+            :icon="isSidePanel ? 'i-lucide-scan' : 'i-lucide-panel-right-open'"
+            color="neutral"
+            variant="soft"
+            size="xs"
+            loading-auto
+            :disabled="isBusy"
+            @click="startFramePicker"
+            >{{
+              t(isSidePanel ? 'pickFrame' : 'inspectorLabel')
+            }}</UButton
+          >
+        </span>
+      </UTooltip>
+      <UTooltip
+        :text="
+          isBusy
+            ? t('helpBusy')
+            : t(detail ? 'helpConnectDevtools' : 'selectComponentForDevtools')
         "
-        @click="startFramePicker"
-        >{{
-          t(isSidePanel ? 'pickFrame' : 'inspectorLabel')
-        }}</UButton
       >
-      <UButton
-        id="connect-devtools"
-        type="button"
-        icon="i-lucide-plug"
-        color="neutral"
-        variant="soft"
-        size="xs"
-        :disabled="!detail || isBusy"
-        :title="t(detail ? 'connectDevtools' : 'selectComponentForDevtools')"
-        @click="attachDevtools"
-        >{{
-          t('devtoolsLabel')
-        }}</UButton
-      >
-      <UButton
-        id="scan"
-        type="button"
-        icon="i-lucide-refresh-cw"
-        color="primary"
-        size="xs"
-        :disabled="isBusy"
-        @click="scan"
-        >{{
-          t('refresh')
-        }}</UButton
-      >
+        <span class="tw:inline-flex">
+          <UButton
+            id="connect-devtools"
+            type="button"
+            icon="i-lucide-plug"
+            color="neutral"
+            variant="soft"
+            size="xs"
+            loading-auto
+            :disabled="!detail || isBusy"
+            @click="attachDevtools"
+            >{{
+              t('devtoolsLabel')
+            }}</UButton
+          >
+        </span>
+      </UTooltip>
+      <UTooltip :text="isBusy ? t('helpBusy') : t('helpRefresh')">
+        <span class="tw:inline-flex">
+          <UButton
+            id="scan"
+            type="button"
+            icon="i-lucide-refresh-cw"
+            loading-icon="i-lucide-refresh-cw"
+            loading-auto
+            :ui="{ leadingIcon: 'tw:motion-reduce:animate-none' }"
+            color="primary"
+            size="xs"
+            :disabled="isBusy"
+            @click="scan"
+            >{{
+              t('refresh')
+            }}</UButton
+          >
+        </span>
+      </UTooltip>
     </div>
   </header>
   <div
@@ -164,8 +181,8 @@
 </template>
 
 <script setup lang="ts">
-import { UButton, UCheckbox } from '@/shared/ui';
-import { onMounted } from 'vue';
+import { UButton, UCheckbox, UTooltip } from '@/shared/ui';
+import { computed, onMounted } from 'vue';
 import { t } from '@/shared/lib';
 import { useInspector } from '../model';
 import FrameList from './FrameList.vue';
@@ -208,6 +225,16 @@ const {
   cancelFramePicker,
   reloadExtension,
 } = useInspector();
+
+const frameActionHint = computed(() =>
+  t(
+    isSidePanel
+      ? 'pickFrame'
+      : selectedFrameId.value !== null
+        ? 'openSelectedInspector'
+        : 'openFramePicker',
+  ),
+);
 
 onMounted(scan);
 </script>
