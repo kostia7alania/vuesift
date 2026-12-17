@@ -13,6 +13,8 @@ import {
   setInspectorTarget,
   subscribeInspectorTarget,
 } from './api/inspectorTarget';
+import { getStatePinTarget } from './api/statePins';
+import { useStatePins } from './statePins';
 import type {
   ComponentDetail,
   ComponentSelection,
@@ -106,7 +108,20 @@ export const useInspector = () => {
     timer?: ReturnType<typeof setInterval>;
   };
   let activeHighlight: ActiveHighlight | null = null;
+  const statePins = useStatePins();
   const isSidePanel = location.pathname.endsWith('/sidepanel.html');
+
+  const pinTarget = computed(() =>
+    getStatePinTarget(tabId, detailFrame.value, detail.value?.id),
+  );
+  const pinnedPaths = computed(() => statePins.getPaths(pinTarget.value));
+  const pendingPinPaths = computed(() =>
+    statePins.getPendingPaths(pinTarget.value),
+  );
+  const togglePin = async (path: string) => {
+    if (tabId !== null && pinTarget.value)
+      await statePins.toggle(tabId, pinTarget.value, path);
+  };
 
   const componentCount = computed(() =>
     frames.value.reduce((sum, frame) => sum + frame.components.length, 0),
@@ -577,6 +592,18 @@ export const useInspector = () => {
     };
   };
 
+  const getInspectorTargetFrame = (target: InspectorTarget) =>
+    tabId === target.tabId
+      ? frames.value.find(
+          (frame) =>
+            frame.frameId === target.frameId &&
+            frame.documentId === target.documentId &&
+            (target.token === undefined || frame.token === target.token) &&
+            (target.componentId === undefined ||
+              frame.components.some(({ id }) => id === target.componentId)),
+        )
+      : undefined;
+
   const applyPendingInspectorTarget = async () => {
     if (
       !isSidePanel ||
@@ -607,23 +634,8 @@ export const useInspector = () => {
         return;
       }
       if (windowId !== target.windowId) return;
-      const frame =
-        tabId === target.tabId
-          ? frames.value.find(
-              (candidate) =>
-                candidate.frameId === target.frameId &&
-                candidate.documentId === target.documentId &&
-                (target.token === undefined ||
-                  candidate.token === target.token),
-            )
-          : undefined;
-      if (
-        !frame ||
-        (target.componentId !== undefined &&
-          !frame.components.some(
-            (component) => component.id === target.componentId,
-          ))
-      ) {
+      const frame = getInspectorTargetFrame(target);
+      if (!frame) {
         setStatus(t('inspectorTargetChanged'), true);
         return;
       }
@@ -659,25 +671,64 @@ export const useInspector = () => {
     if (target) void applyPendingInspectorTarget();
   };
 
+  let initialInspectorTarget = Promise.resolve<InspectorTarget | null>(null);
   if (isSidePanel) {
     try {
       stopInspectorTargetSubscription =
         subscribeInspectorTarget(queueInspectorTarget);
       const initialTargetRevision = inspectorTargetRevision;
-      void getInspectorTarget()
-        .then((target) => {
-          if (!isDisposed && initialTargetRevision === inspectorTargetRevision)
-            queueInspectorTarget(target);
-        })
+      initialInspectorTarget = getInspectorTarget()
+        .then((target) =>
+          !isDisposed && initialTargetRevision === inspectorTargetRevision
+            ? target
+            : null,
+        )
         .catch((error) => {
           if (!isDisposed && initialTargetRevision === inspectorTargetRevision)
             setStatus(getErrorText(error), true);
+          return null;
         });
     } catch (error) {
       if (!getIsInspectorTargetAvailable()) isPanelReloadRequired.value = true;
       setStatus(getErrorText(error), true);
     }
   }
+
+  const initialize = async () => {
+    const expectedRevision = revision + 1;
+    if (!(await scan())) return;
+    const canRestore = () =>
+      !isDisposed &&
+      expectedRevision === revision &&
+      !pendingInspectorTarget &&
+      !isApplyingInspectorTarget &&
+      !selected.value;
+
+    const initialTarget = await initialInspectorTarget;
+    if (!canRestore()) return;
+    if (
+      initialTarget &&
+      windowId === initialTarget.windowId &&
+      getInspectorTargetFrame(initialTarget)
+    ) {
+      queueInspectorTarget(initialTarget);
+      return;
+    }
+
+    await statePins.loaded;
+    if (!canRestore() || tabId === null) return;
+    const lastTarget = statePins.getLastTarget(tabId);
+    if (!lastTarget) return;
+    for (const frame of frames.value) {
+      const component = frame.components.find(
+        ({ id }) => getStatePinTarget(tabId, frame, id) === lastTarget,
+      );
+      if (component) {
+        await select(frame, component.id);
+        return;
+      }
+    }
+  };
 
   watch([isBusy, isReadingState, edit, isPickingFrame], () => {
     void applyPendingInspectorTarget();
@@ -1135,6 +1186,12 @@ export const useInspector = () => {
     editError,
     emptyMessage,
     lastUndo,
+    pinnedPaths,
+    pendingPinPaths,
+    isLoadingPins: statePins.isLoading,
+    pinError: statePins.error,
+    togglePin,
+    initialize,
     scan,
     selectComponent,
     allowFrame,

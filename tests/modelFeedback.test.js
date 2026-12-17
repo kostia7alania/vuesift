@@ -8,23 +8,74 @@ import {
   effectScope,
   onScopeDispose,
   ref,
+  shallowReactive,
   shallowRef,
   watch,
 } from 'vue';
 
-const source = stripTypeScriptTypes(
-  readFileSync(
-    new URL('../src/pages/inspector/model.ts', import.meta.url),
-    'utf8',
-  ),
-)
-  .replace(/^import [\s\S]*? from ['"][^'"\n]+['"];\n/gm, '')
-  .replace('export const useInspector', 'const useInspector');
+const source = [
+  'api/inspectorTarget.ts',
+  'api/statePins.ts',
+  'statePins.ts',
+  'model.ts',
+]
+  .map((name) =>
+    stripTypeScriptTypes(
+      readFileSync(
+        new URL(`../src/pages/inspector/${name}`, import.meta.url),
+        'utf8',
+      ),
+    )
+      .replace(/^import [\s\S]*? from ['"][^'"\n]+['"];\n/gm, '')
+      .replace(/^export const /gm, 'const '),
+  )
+  .join('\n');
 const script = new Script(`${source}\nuseInspector();`);
+
+const createStorage = () => {
+  const entries = {};
+  const listeners = new Set();
+  const publish = (changes) => {
+    for (const listener of listeners) listener(changes, 'session');
+  };
+  return {
+    session: {
+      async get(key) {
+        return key === null ? { ...entries } : { [key]: entries[key] };
+      },
+      async set(values) {
+        Object.assign(entries, values);
+        publish(
+          Object.fromEntries(
+            Object.entries(values).map(([key, newValue]) => [
+              key,
+              { newValue },
+            ]),
+          ),
+        );
+      },
+      async remove(key) {
+        delete entries[key];
+        publish({ [key]: {} });
+      },
+    },
+    onChanged: {
+      addListener: (listener) => listeners.add(listener),
+      removeListener: (listener) => listeners.delete(listener),
+    },
+  };
+};
 
 const fixture = (
   testContext,
-  { inspectFrame, discoverFrames, highlightFrame, clearFrameHighlight } = {},
+  {
+    inspectFrame,
+    discoverFrames,
+    highlightFrame,
+    clearFrameHighlight,
+    storage = createStorage(),
+    isSidePanel = false,
+  } = {},
 ) => {
   const scope = effectScope();
   testContext.after(() => scope.stop());
@@ -35,11 +86,14 @@ const fixture = (
       computed,
       onScopeDispose,
       ref,
+      shallowReactive,
       shallowRef,
       watch,
       Error,
-      location: { pathname: '/popup.html' },
-      document: new EventTarget(),
+      location: { pathname: isSidePanel ? '/sidepanel.html' : '/popup.html' },
+      document: Object.assign(new EventTarget(), {
+        visibilityState: 'visible',
+      }),
       window: new EventTarget(),
       t: (key, substitutions = []) => [key, ...substitutions].join(':'),
       inspectFrame,
@@ -49,6 +103,7 @@ const fixture = (
       setInterval,
       clearInterval,
       browser: {
+        storage,
         tabs: {
           query: async () => [{ id: 7, windowId: 1 }],
           onActivated: { addListener() {}, removeListener() {} },
@@ -66,6 +121,7 @@ const fixture = (
   );
   return {
     model,
+    close: () => scope.stop(),
     navigate(nextDocumentId, frameId = 0) {
       if (frameId === 0) documentId = nextDocumentId;
       for (const listener of navigationListeners)
@@ -289,4 +345,191 @@ test('a scan in flight cannot bring back a navigated child frame', async (contex
     Array.from(model.frames.value, (frame) => frame.documentId),
     ['root'],
   );
+});
+
+const inspectPinFixture = (_tabId, frame, request) =>
+  request.op === 'scan'
+    ? { token: 'token', components: [{ id: 'first' }, { id: 'second' }] }
+    : { component: { id: request.id, sections: [], name: frame.documentId } };
+
+const pinField = async (model, id, path) => {
+  await model.selectComponent(model.frames.value[0], id);
+  await model.togglePin(path);
+};
+
+test('reopening restores the last pinned component and retains independent pin sets', async (context) => {
+  const storage = createStorage();
+  const options = { storage, inspectFrame: inspectPinFixture };
+  const firstPopup = fixture(context, options);
+  await firstPopup.model.initialize();
+  await pinField(firstPopup.model, 'first', 'data.counter');
+  await pinField(firstPopup.model, 'second', 'setup.items[0]');
+  firstPopup.close();
+
+  const { model } = fixture(context, options);
+  await model.initialize();
+  assert.equal(model.detail.value.id, 'second');
+  assert.deepEqual([...model.pinnedPaths.value], ['setup.items[0]']);
+  await model.selectComponent(model.frames.value[0], 'first');
+  assert.deepEqual([...model.pinnedPaths.value], ['data.counter']);
+});
+
+test('different documents or tokens never restore a matching component ID', async (context) => {
+  const storage = createStorage();
+  const options = { storage, inspectFrame: inspectPinFixture };
+  const { model } = fixture(context, options);
+  await model.initialize();
+  await pinField(model, 'first', 'data.counter');
+
+  const nextDocument = fixture(context, {
+    ...options,
+    discoverFrames: async () => [{ frameId: 0, documentId: 'replacement' }],
+  });
+  const nextToken = fixture(context, {
+    storage,
+    inspectFrame(...args) {
+      const result = inspectPinFixture(...args);
+      return args[2].op === 'scan'
+        ? { ...result, token: 'replacement' }
+        : result;
+    },
+  });
+  for (const next of [nextDocument, nextToken]) {
+    await next.model.initialize();
+    assert.equal(next.model.detail.value, null);
+    await next.model.selectComponent(next.model.frames.value[0], 'first');
+    assert.deepEqual([...next.model.pinnedPaths.value], []);
+  }
+});
+
+test('late pin hydration keeps storage changes and respects a newer selection', async (context) => {
+  const storage = createStorage();
+  const options = { storage, inspectFrame: inspectPinFixture };
+  const first = fixture(context, options);
+  await first.model.initialize();
+  await pinField(first.model, 'first', 'data.removed');
+  const staleSnapshot = await storage.session.get(null);
+
+  const read = Promise.withResolvers();
+  const later = fixture(context, {
+    ...options,
+    storage: {
+      ...storage,
+      session: { ...storage.session, get: () => read.promise },
+    },
+  });
+  const initialized = later.model.initialize();
+  await new Promise(setImmediate);
+  assert.equal(later.model.isLoadingPins.value, true);
+  await later.model.selectComponent(later.model.frames.value[0], 'second');
+  await first.model.togglePin('data.removed');
+  await first.model.togglePin('data.added');
+  read.resolve(staleSnapshot);
+  await initialized;
+
+  assert.equal(later.model.detail.value.id, 'second');
+  await later.model.selectComponent(later.model.frames.value[0], 'first');
+  assert.deepEqual([...later.model.pinnedPaths.value], ['data.added']);
+});
+
+test('concurrent view updates preserve different paths and remove the last pin', async (context) => {
+  const storage = createStorage();
+  const options = { storage, inspectFrame: inspectPinFixture };
+  const first = fixture(context, options);
+  const second = fixture(context, options);
+  for (const { model } of [first, second]) {
+    await model.initialize();
+    await model.selectComponent(model.frames.value[0], 'first');
+  }
+  await Promise.all([
+    first.model.togglePin('data.one'),
+    second.model.togglePin('data.two'),
+  ]);
+  for (const { model } of [first, second]) {
+    assert.deepEqual([...model.pinnedPaths.value], ['data.one', 'data.two']);
+  }
+  await Promise.all([
+    second.model.togglePin('data.one'),
+    first.model.togglePin('data.two'),
+  ]);
+  const { model } = fixture(context, options);
+  await model.initialize();
+  assert.equal(model.detail.value, null);
+  assert.deepEqual([...model.pinnedPaths.value], []);
+  assert.equal(
+    Object.values(await storage.session.get(null)).includes(true),
+    false,
+  );
+});
+
+test('an explicit side-panel handoff takes precedence over stored pins', async (context) => {
+  const storage = createStorage();
+  const options = { storage, inspectFrame: inspectPinFixture };
+  const { model } = fixture(context, options);
+  await model.initialize();
+  await pinField(model, 'first', 'data.counter');
+  await storage.session.set({
+    'vuesift.inspectorTarget.v1': {
+      requestId: 'explicit',
+      tabId: 7,
+      windowId: 1,
+      frameId: 0,
+      documentId: 'initial',
+      token: 'token',
+      componentId: 'second',
+    },
+  });
+  const panel = fixture(context, { ...options, isSidePanel: true });
+  await panel.model.initialize();
+  await new Promise(setImmediate);
+  assert.equal(panel.model.detail.value.id, 'second');
+  assert.equal(panel.model.statusText.value, 'inspectorTargetSelected');
+});
+
+test('an unrelated stored handoff does not block current-document pin restoration', async (context) => {
+  const storage = createStorage();
+  const options = { storage, inspectFrame: inspectPinFixture };
+  const { model } = fixture(context, options);
+  await model.initialize();
+  await pinField(model, 'first', 'data.counter');
+  await storage.session.set({
+    'vuesift.inspectorTarget.v1': {
+      requestId: 'unrelated',
+      tabId: 8,
+      windowId: 1,
+      frameId: 0,
+      documentId: 'other-tab',
+      token: 'other-token',
+      componentId: 'second',
+    },
+  });
+  const panel = fixture(context, { ...options, isSidePanel: true });
+  await panel.model.initialize();
+  assert.equal(panel.model.detail.value.id, 'first');
+  assert.deepEqual([...panel.model.pinnedPaths.value], ['data.counter']);
+});
+
+test('pin storage failures are separate from scanning and leave pin state unchanged', async (context) => {
+  const storage = createStorage();
+  const { model } = fixture(context, {
+    inspectFrame: inspectPinFixture,
+    storage: {
+      ...storage,
+      session: {
+        ...storage.session,
+        async get() {
+          throw new Error('Read failed');
+        },
+        async set() {
+          throw new Error('Write failed');
+        },
+      },
+    },
+  });
+  await model.initialize();
+  assert.equal(model.pinError.value, 'statePinsReadFailed');
+  assert.match(model.statusText.value, /^scanCompleted:/);
+  await pinField(model, 'first', 'data.counter');
+  assert.equal(model.pinError.value, 'statePinWriteFailed');
+  assert.deepEqual([...model.pinnedPaths.value], []);
 });
