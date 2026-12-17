@@ -1,5 +1,17 @@
 # Validation status
 
+## Unreleased: widget HMR and numeric quick edits
+
+`pnpm check`, all 90 tests, `pnpm build`, `pnpm zip` and production package-boundary validation passed. The production package excludes the dev renderer HTML, broker and web-accessible resource declaration. VueUse 14.4.0, already used by the locked Nuxt UI, is now an exact direct dependency for gestures; no second VueUse major was introduced.
+
+A disposable Chromium profile with the unpacked dev extension and native window dimensions exercised real Chrome transport against production Vue 2.7.16 and nested Vue 3.5.47. The initial numeric widget click worked without moving the panel. The inspector's shared numeric button changed 0 → 1, Undo restored 0, and the adjacent raw JSON editor accepted a string and undid it back to a number. The widget's numeric write and Undo also changed the actual Vue DOM.
+
+Removing and re-exporting the last field three times restored the same widget each time. The inspected document's `performance.timeOrigin` stayed unchanged and its counter stayed at 4. A 180 × 120 px pointer drag completed in full; dragging the width grip changed 288 → 384 px, and collapse/reopen kept that width. Pointer handling uses VueUse in the top document for the dev iframe, with keyboard buttons inside the renderer. The production ShadowRoot uses the same composable directly.
+
+Changing a Vue template's grip stroke and restoring it updated the already mounted iframe through Vite HMR. The unsaved draft `7`, application count 4 and original document identity survived both updates, without applying the draft to the app. The temporary template change was restored before checks. Full script remounts, worker or manifest updates can still reset ephemeral widget state and require re-exporting controls.
+
+The owner's Chrome configuration points at the expected dev output and its WXT server is listening. Direct attachment to that browser was unavailable; widget visibility in the owner's actual tab remains pending their check. No owner tab was reloaded. A first-click failure in the initial automated setup disappeared when the test used native window dimensions rather than an emulated viewport larger than the window; no speculative CSS workaround was added for it.
+
 ## v0.8.0
 
 `pnpm check`, all 85 tests, production ZIP and manifest/package-boundary checks passed. The gesture regression fails on the previous implementation and passes after releasing a removed handle’s capture.
