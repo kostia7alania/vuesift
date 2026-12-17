@@ -100,6 +100,11 @@ export type ComponentRect = {
 export type InspectionRequests = {
   scan: { op: 'scan' };
   detail: { op: 'detail'; id: string };
+  fields: {
+    op: 'fields';
+    id: string;
+    fields: { scope: StateScope; key: string }[];
+  };
   attach: { op: 'attach'; id: string };
   bounds: { op: 'bounds'; id: string };
   exposeConsole: { op: 'exposeConsole'; id: string };
@@ -112,6 +117,7 @@ export type InspectionRequests = {
     kind: ValueKind;
     text: string;
     expected: StateValue;
+    expectedUrl?: string;
   };
 };
 
@@ -124,6 +130,7 @@ export type InspectionResults = {
     truncated: boolean;
   };
   detail: { ok: true; component: ComponentDetail };
+  fields: { ok: true; component: ComponentDetail };
   attach: { ok: true; attachment: DevtoolsAttachment };
   bounds: { ok: true; rects: ComponentRect[] };
   exposeConsole: { ok: true; name: string };

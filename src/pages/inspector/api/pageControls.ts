@@ -2,6 +2,7 @@ import { browser } from 'wxt/browser';
 import { t } from '@/shared/lib';
 import {
   PAGE_CONTROL_CHANNEL,
+  type PageControlBinding,
   type PageControlDefinition,
   type PageControlRequests,
   type PageControlResult,
@@ -29,12 +30,74 @@ export const getPageControlId = (
   key: string,
 ) => JSON.stringify([target, scope, key]);
 
+export const getIsTabId = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+
+export const getIsPageControlBinding = (
+  value: unknown,
+): value is PageControlBinding => {
+  if (!value || typeof value !== 'object') return false;
+  const { frameId, documentId, token, componentId } =
+    value as Partial<PageControlBinding>;
+  return (
+    getIsTabId(frameId) &&
+    typeof documentId === 'string' &&
+    Boolean(documentId) &&
+    typeof token === 'string' &&
+    Boolean(token) &&
+    typeof componentId === 'string' &&
+    Boolean(componentId)
+  );
+};
+
+export const getIsPageControlScope = (
+  scope: unknown,
+): scope is PageControlDefinition['scope'] =>
+  scope === 'data' ||
+  scope === 'props' ||
+  scope === 'setup' ||
+  scope === 'computed';
+
+const getDefinitions = (value: unknown): PageControlDefinition[] => {
+  if (!Array.isArray(value)) return [];
+  const definitions: PageControlDefinition[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
+    const { id, target, scope, key, route, binding } =
+      item as Partial<PageControlDefinition>;
+    if (
+      typeof target !== 'string' ||
+      !getIsPageControlScope(scope) ||
+      typeof key !== 'string' ||
+      id !== getPageControlId(target, scope, key) ||
+      typeof route !== 'string' ||
+      !/^[a-f0-9]{64}$/.test(route) ||
+      !getIsPageControlBinding(binding)
+    )
+      continue;
+    definitions.push({
+      id,
+      target,
+      scope,
+      key,
+      route,
+      binding: {
+        frameId: binding.frameId,
+        documentId: binding.documentId,
+        token: binding.token,
+        componentId: binding.componentId,
+      },
+    });
+  }
+  return definitions;
+};
+
 export const getPageControls = async (
   tabId: number,
 ): Promise<PageControlDefinition[]> => {
   const key = getPageControlsKey(tabId);
   const entries = (await browser.storage.session.get(key))[key];
-  return Array.isArray(entries) ? entries : [];
+  return getDefinitions(entries);
 };
 
 export const subscribePageControls = (
@@ -48,7 +111,7 @@ export const subscribePageControls = (
   ) => {
     if (areaName !== 'session' || !Object.hasOwn(changes, key)) return;
     const entries = changes[key]?.newValue;
-    onChange(Array.isArray(entries) ? entries : []);
+    onChange(getDefinitions(entries));
   };
   browser.storage.onChanged.addListener(handleChange);
   return () => browser.storage.onChanged.removeListener(handleChange);

@@ -4,7 +4,9 @@ import type {
   ComponentSummary,
   DevtoolsAttachment,
   InspectionRequest,
+  InspectionRequests,
   InspectionResult,
+  StateField,
   StateScope,
   StateSection,
   ValueKind,
@@ -51,7 +53,9 @@ export async function inspectVue(
       (request.token ||
         request.op === 'bounds' ||
         request.op === 'exposeConsole' ||
-        request.op === 'releaseConsole') &&
+        request.op === 'releaseConsole' ||
+        request.op === 'fields' ||
+        (request.op === 'set' && request.expectedUrl !== undefined)) &&
       request.token !== registry.token
     )
       throw new Error('Document changed. Scan again.');
@@ -367,56 +371,72 @@ export async function inspectVue(
       };
     }
 
-    function detail(vm: RuntimeObject): ComponentDetail {
-      const sections: StateSection[] = Object.entries(scopes(vm)).map(
-        ([name, state]) => ({
-          name: name as StateScope,
-          fields: Object.keys(state)
-            .slice(0, 1000)
-            .map((key) => {
-              try {
-                const value = describe(state[key]);
-                return {
-                  key,
-                  ...value,
-                  editable:
-                    !forbidden.has(key) &&
-                    !state.__v_isReadonly &&
-                    value.editable,
-                };
-              } catch (error) {
-                return {
-                  key,
-                  text: (error as Error).message,
-                  preview: (error as Error).message,
-                  editable: false,
-                };
-              }
-            }),
-          truncated: Object.keys(state).length > 1000,
-        }),
-      );
-      const computed = isV2(vm) ? vm.$options.computed : vm.type?.computed;
-      if (computed)
-        sections.push({
-          name: 'computed',
-          fields: Object.keys(computed).map((key) => {
-            try {
-              return {
-                key,
-                ...describe((isV2(vm) ? vm : vm.proxy)[key]),
-                editable: false,
-              };
-            } catch (error) {
-              return {
-                key,
-                preview: (error as Error).message,
-                text: (error as Error).message,
-                editable: false,
-              };
-            }
-          }),
-        });
+    const getComputed = (vm: RuntimeObject): RuntimeObject | undefined =>
+      isV2(vm) ? vm.$options.computed : vm.type?.computed;
+
+    const getField = (
+      source: RuntimeObject,
+      key: string,
+      isComputed = false,
+    ): StateField => {
+      try {
+        const state = isComputed && !isV2(source) ? source.proxy : source;
+        const value = describe(state[key]);
+        return {
+          key,
+          ...value,
+          editable:
+            !isComputed &&
+            !forbidden.has(key) &&
+            !state.__v_isReadonly &&
+            value.editable,
+        };
+      } catch (error) {
+        const text = (error as Error).message;
+        return { key, text, preview: text, editable: false };
+      }
+    };
+
+    function detail(
+      vm: RuntimeObject,
+      requested?: InspectionRequests['fields']['fields'],
+    ): ComponentDetail {
+      const state = scopes(vm);
+      const sections: StateSection[] = [];
+      if (requested) {
+        const byScope = new Map<StateScope, StateField[]>();
+        for (const { scope, key } of requested) {
+          assertKey(key);
+          if (!['data', 'props', 'setup', 'computed'].includes(scope))
+            throw new Error('Unsupported state scope.');
+          const isComputed = scope === 'computed';
+          const source = isComputed ? getComputed(vm) : state[scope];
+          if (
+            !source ||
+            !Object.prototype.propertyIsEnumerable.call(source, key)
+          )
+            continue;
+          const fields = byScope.get(scope) ?? [];
+          fields.push(getField(isComputed ? vm : source, key, isComputed));
+          byScope.set(scope, fields);
+        }
+        for (const [name, fields] of byScope) sections.push({ name, fields });
+      } else {
+        for (const [name, source] of Object.entries(state)) {
+          const keys = Object.keys(source);
+          sections.push({
+            name: name as StateScope,
+            fields: keys.slice(0, 1000).map((key) => getField(source, key)),
+            truncated: keys.length > 1000,
+          });
+        }
+        const computed = getComputed(vm);
+        if (computed)
+          sections.push({
+            name: 'computed',
+            fields: Object.keys(computed).map((key) => getField(vm, key, true)),
+          });
+      }
       return { id: idFor(vm), name: componentName(vm), sections };
     }
 
@@ -565,6 +585,11 @@ export async function inspectVue(
       return { ok: true, name };
     }
     if (request.op === 'detail') return { ok: true, component: detail(vm) };
+    if (request.op === 'fields') {
+      if (!Array.isArray(request.fields) || request.fields.length > 12)
+        throw new Error('Invalid field request.');
+      return { ok: true, component: detail(vm, request.fields) };
+    }
     if (request.op === 'attach') return { ok: true, attachment: attach(vm) };
     if (request.op === 'bounds')
       return { ok: true, rects: getComponentBounds(vm) };
@@ -590,6 +615,11 @@ export async function inspectVue(
     const value =
       request.kind === 'undefined' ? undefined : JSON.parse(request.text);
     const intended = describe(value);
+    if (
+      request.expectedUrl !== undefined &&
+      request.expectedUrl !== location.href
+    )
+      throw new Error('Page location changed. Review the current field.');
     if (isV2(vm)) vm.$set(state, request.key, value);
     else state[request.key] = value;
     const proxy = isV2(vm) ? vm : vm.proxy;
@@ -598,7 +628,18 @@ export async function inspectVue(
     const after = describe(state[request.key]);
     const applied =
       after.kind === intended.kind && after.text === intended.text;
-    return { ok: true, applied, before, after, component: detail(vm) };
+    return {
+      ok: true,
+      applied,
+      before,
+      after,
+      component: detail(
+        vm,
+        request.expectedUrl === undefined
+          ? undefined
+          : [{ scope: request.scope, key: request.key }],
+      ),
+    };
   } catch (error) {
     return { ok: false, error: (error as Error).message || String(error) };
   }

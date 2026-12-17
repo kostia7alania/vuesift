@@ -17,6 +17,9 @@ import type { ComponentDetail, InspectionFrame, StateValue } from '../types';
 import { inspectFrame } from './frameBridge';
 import {
   ensurePageWidget,
+  getIsPageControlBinding,
+  getIsPageControlScope,
+  getIsTabId,
   getPageControlId,
   getPageControls,
   getPageControlsKey,
@@ -36,21 +39,6 @@ type TabRuntime = {
 };
 type RuntimeMessage = PageControlMessage | PageControlInspectorRequest;
 
-const getIsTabId = (value: unknown): value is number =>
-  typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-const getIsBinding = (value: unknown): value is PageControlBinding => {
-  if (!value || typeof value !== 'object') return false;
-  const binding = value as Partial<PageControlBinding>;
-  return (
-    getIsTabId(binding.frameId) &&
-    typeof binding.documentId === 'string' &&
-    Boolean(binding.documentId) &&
-    typeof binding.token === 'string' &&
-    Boolean(binding.token) &&
-    typeof binding.componentId === 'string' &&
-    Boolean(binding.componentId)
-  );
-};
 const getIsSameBinding = (
   left: PageControlBinding,
   right: PageControlBinding,
@@ -158,13 +146,13 @@ const getConfig = async (
 ): Promise<PageControlDefinition> => {
   const { target, key, scope, binding: input } = definition;
   if (
-    !getIsBinding(input) ||
+    !getIsPageControlBinding(input) ||
     typeof target !== 'string' ||
     target.length > 100000 ||
     typeof key !== 'string' ||
     key.length > 100000 ||
     BLOCKED_KEYS.has(key) ||
-    !['data', 'props', 'setup'].includes(scope)
+    !getIsPageControlScope(scope)
   )
     throw new Error(t('pageControlReadOnly'));
   const binding: PageControlBinding = {
@@ -196,12 +184,13 @@ const getConfig = async (
     binding,
     route: route.digest,
   };
-  const { component } = await inspectFrame<'detail'>(tabId, frame, {
-    op: 'detail',
+  const { component } = await inspectFrame<'fields'>(tabId, frame, {
+    op: 'fields',
     id: binding.componentId,
+    fields: [{ scope, key }],
   });
-  if (!getCanWrite(getSnapshot(control, component)))
-    throw new Error(t('pageControlReadOnly'));
+  if (!getSnapshot(control, component))
+    throw new Error(t('pageControlChanged'));
   return control;
 };
 
@@ -249,7 +238,14 @@ export const registerPageControlRuntime = () => {
       throw new Error(t('frameUnavailable'));
     }
     const scannedFrames = new Map<number, InspectionFrame | null>();
-    const components = new Map<string, ComponentDetail | null>();
+    const groups = new Map<
+      string,
+      {
+        frame: InspectionFrame;
+        componentId: string;
+        controls: PageControlDefinition[];
+      }
+    >();
     const updated: PageControlDefinition[] = [];
 
     for (const control of definitions) {
@@ -305,17 +301,25 @@ export const registerPageControlRuntime = () => {
       }
       const { documentId, token, componentId } = candidate.binding;
       const componentKey = JSON.stringify([documentId, token, componentId]);
-      if (!components.has(componentKey)) {
-        const detail = await inspectFrame<'detail'>(tabId, frame, {
-          op: 'detail',
-          id: componentId,
-        }).catch(() => null);
-        components.set(componentKey, detail?.component ?? null);
-        if (!detail) delete runtime.topology;
+      const group = groups.get(componentKey);
+      if (group) group.controls.push(candidate);
+      else
+        groups.set(componentKey, { frame, componentId, controls: [candidate] });
+    }
+    for (const { frame, componentId, controls } of groups.values()) {
+      const detail = await inspectFrame<'fields'>(tabId, frame, {
+        op: 'fields',
+        id: componentId,
+        fields: controls.map(({ scope, key }) => ({ scope, key })),
+      }).catch(() => null);
+      if (!detail) {
+        delete runtime.topology;
+        continue;
       }
-      const component = components.get(componentKey);
-      const snapshot = component && getSnapshot(candidate, component);
-      if (snapshot) result.rows.push(snapshot);
+      for (const control of controls) {
+        const snapshot = getSnapshot(control, detail.component);
+        if (snapshot) result.rows.push(snapshot);
+      }
     }
     if (runtimes.get(tabId) !== runtime) return { ...result, rows: [] };
     if (updated.some((control, index) => control !== definitions[index]))
@@ -329,7 +333,7 @@ export const registerPageControlRuntime = () => {
     message: Extract<PageControlMessage, { op: 'write' }>,
   ) => {
     if (
-      !getIsBinding(message.binding) ||
+      !getIsPageControlBinding(message.binding) ||
       !getIsValue(message.expected) ||
       !getIsValue(message.value)
     )
@@ -349,9 +353,10 @@ export const registerPageControlRuntime = () => {
     )
       throw new Error(t('pageControlChanged'));
     const { componentId } = control.binding;
-    const { component } = await inspectFrame<'detail'>(tabId, frame, {
-      op: 'detail',
+    const { component } = await inspectFrame<'fields'>(tabId, frame, {
+      op: 'fields',
       id: componentId,
+      fields: [{ scope: control.scope, key: control.key }],
     });
     const previous = getSnapshot(control, component);
     if (!previous || !getCanWrite(previous))
@@ -364,6 +369,7 @@ export const registerPageControlRuntime = () => {
       scope: control.scope,
       key: control.key,
       expected: { kind: message.expected.kind, text: message.expected.text },
+      expectedUrl: frame.url,
       kind: message.value.kind,
       text: message.value.text,
     });

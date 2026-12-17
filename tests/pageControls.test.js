@@ -27,9 +27,11 @@ const worker = new Script(
     .join('\n'),
 );
 const app = new Script(`
+  globalThis.unrelatedReads = 0;
   const editor = () => ({
-    _isVue: true, $options: {name:'Editor'}, $children: [],
+    _isVue: true, $options: {name:'Editor', computed: { costly() {} }}, $children: [],
     $props: {}, $data: { count: 1, flag: false },
+    get costly() { return ++unrelatedReads; },
     $set(object, key, value) { object[key] = value },
   });
   globalThis.vm = editor();
@@ -39,7 +41,6 @@ const app = new Script(`
 const fixture = () => {
   const storage = new Map();
   const storageEvents = new Set();
-  const messages = [];
   const onMessage = new Set();
   const event = () => {
     const listeners = new Set();
@@ -57,6 +58,7 @@ const fixture = () => {
   const documents = new Map();
   const calls = [];
   const tabId = 7;
+  let beforeNextSet;
 
   const newDocument = (frameId, documentId, url) => {
     frames.set(frameId, {
@@ -123,6 +125,11 @@ const fixture = () => {
         if (files) return [];
         assert.equal(world, 'MAIN');
         assert.ok(documentId, 'widget inspection must target a document');
+        if (args[0].op === 'set' && beforeNextSet) {
+          const change = beforeNextSet;
+          beforeNextSet = undefined;
+          change();
+        }
         const realm = documents.get(documentId);
         const injection = new Script(`(${func.toString()})`).runInContext(
           realm,
@@ -153,7 +160,6 @@ const fixture = () => {
     documentId: frames.get(0).documentId,
   });
   const send = (message, sender) => {
-    messages.push({ message, sender });
     return new Promise((resolve) => {
       for (const listener of onMessage)
         if (listener(message, sender, resolve)) return;
@@ -225,6 +231,9 @@ const fixture = () => {
     page,
     navigate,
     history,
+    changeBeforeNextSet: (change) => {
+      beforeNextSet = change;
+    },
   };
 };
 
@@ -251,7 +260,7 @@ test('page controls group live detail reads and only mutate a registered field o
   assert.equal(
     f.calls
       .slice(originalCalls)
-      .filter(({ request }) => request?.op === 'detail').length,
+      .filter(({ request }) => request?.op === 'fields').length,
     1,
   );
   assert.equal(
@@ -281,6 +290,7 @@ test('page controls group live detail reads and only mutate a registered field o
   assert.equal(saved.row.field.text, '2');
   assert.equal(f.page('child', 'vm.$data.count'), 2);
   assert.equal(f.page('child', 'vm.$data.flag'), false);
+  assert.equal(f.page('child', 'unrelatedReads'), 0);
   const undo = await f.request({
     ...edit(saved.row, saved.before.text),
     expected: saved.after,
@@ -299,6 +309,16 @@ test('page control rejects foreign senders, wrong bindings and stale or read-onl
   const f = fixture();
   assert.equal(
     (await f.inspector({ op: 'add', definition: await f.definitionFor() })).ok,
+    true,
+  );
+  const definition = await f.definitionFor('costly');
+  assert.equal(
+    (
+      await f.inspector({
+        op: 'add',
+        definition: { ...definition, scope: 'computed' },
+      })
+    ).ok,
     true,
   );
   const sender = f.widgetSender();
@@ -377,4 +397,37 @@ test('same-document replacement stays hidden across worker restart, and a new do
   assert.equal((await f.request({ op: 'read' })).rows.length, 0);
   assert.equal((await f.request(edit(saved.row, '3'))).ok, false);
   assert.equal(f.page('new-child', 'vm.$data.count'), 2);
+});
+
+test('an in-flight edit cannot write after the frame URL changes inside the same document', async () => {
+  const f = fixture();
+  assert.equal(
+    (await f.inspector({ op: 'add', definition: await f.definitionFor() })).ok,
+    true,
+  );
+  const {
+    rows: [count],
+  } = await f.request({ op: 'read' });
+  f.changeBeforeNextSet(() => f.history(2, 'https://embed.test/different'));
+  assert.match((await f.request(edit(count))).error, /Page location changed/);
+  assert.equal(f.page('child', 'vm.$data.count'), 1);
+  assert.equal((await f.request({ op: 'read' })).rows.length, 0);
+});
+
+test('malformed storage entries are ignored on read and cannot become write targets', async () => {
+  const f = fixture();
+  assert.equal(
+    (await f.inspector({ op: 'add', definition: await f.definitionFor() })).ok,
+    true,
+  );
+  const [key, valid] = [...f.storage.entries()][0];
+  f.storage.set(key, [
+    null,
+    { id: 'malformed' },
+    { ...valid[0], binding: null },
+    ...valid,
+  ]);
+  const read = await f.request({ op: 'read' });
+  assert.equal(read.total, 1);
+  assert.equal(read.rows.length, 1);
 });

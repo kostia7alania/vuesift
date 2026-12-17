@@ -531,3 +531,27 @@ test('a display:contents Vue root uses the bounds of its visible rendered childr
     { x: 10, y: 15, width: 20, height: 25 },
   ]);
 });
+
+test('focused field snapshots require the document token and skip unrelated getters', async () => {
+  const f = fixture(vue2);
+  f.evaluate(`
+    globalThis.getterCalls = 0;
+    Object.defineProperty(child, 'label', { get() { return ++getterCalls; } });
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const id = components.find(({ name }) => name === 'Editor').id;
+  const fields = [{ scope: 'data', key: 'draft' }];
+  assert.equal((await f.run({ op: 'fields', id, fields })).ok, false);
+  const first = await f.run({ op: 'fields', id, token, fields });
+  assert.equal(first.component.sections.length, 1);
+  assert.equal(first.component.sections[0].fields[0].key, 'draft');
+  assert.equal(f.evaluate('getterCalls'), 0);
+  const computed = await f.run({
+    op: 'fields',
+    id,
+    token,
+    fields: [{ scope: 'computed', key: 'label' }],
+  });
+  assert.equal(computed.component.sections[0].fields[0].editable, false);
+  assert.equal(f.evaluate('getterCalls'), 1);
+});
