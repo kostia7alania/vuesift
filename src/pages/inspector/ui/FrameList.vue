@@ -4,22 +4,26 @@
     class="tw:max-h-[40dvh] tw:min-h-30 tw:w-full tw:shrink-0 tw:overflow-auto tw:border-b tw:border-default tw:bg-muted tw:sm:max-h-none tw:sm:min-h-0 tw:sm:w-60 tw:sm:border-e tw:sm:border-b-0"
   >
     <div class="tw:sticky tw:top-0 tw:z-10 tw:bg-muted tw:p-2">
-      <UInput
-        id="search"
-        v-model="searchModel"
-        type="search"
-        size="sm"
-        :aria-label="t('componentsFrames')"
-        :placeholder="t('findComponent')"
-        class="tw:w-full"
-        :ui="{ base: 'tw:cursor-text' }"
-      />
-      <UCheckbox
-        v-model="isShowingAllFrames"
-        :label="t('showAllFrames')"
-        class="tw:mt-1"
-        :ui="{ label: 'tw:text-xs' }"
-      />
+      <UTooltip :text="t('helpSearch')">
+        <UInput
+          id="search"
+          v-model="searchModel"
+          type="search"
+          size="sm"
+          :aria-label="t('componentsFrames')"
+          :placeholder="t('findComponent')"
+          class="tw:w-full"
+          :ui="{ base: 'tw:cursor-text' }"
+        />
+      </UTooltip>
+      <UTooltip :text="t('helpShowAll')">
+        <UCheckbox
+          v-model="isShowingAllFrames"
+          :label="t('showAllFrames')"
+          class="tw:mt-1"
+          :ui="{ label: 'tw:text-xs' }"
+        />
+      </UTooltip>
     </div>
     <div id="frames">
       <p v-if="!groups.length" class="tw:p-3 tw:text-xs tw:text-muted">
@@ -39,33 +43,37 @@
         @focusin="emit('highlight', frame)"
         @focusout="clearFocusHighlight($event, frame)"
       >
-        <UButton
-          type="button"
-          class="tw:col-start-2 tw:row-start-1 tw:min-h-6 tw:min-w-0 tw:justify-start tw:px-1 tw:py-0.5 tw:text-left tw:font-mono tw:text-xs/5 tw:enabled:hover:bg-primary/15"
-          color="neutral"
-          variant="ghost"
-          :active="selectedFrameId === frame.frameId"
-          active-color="primary"
-          active-variant="soft"
-          size="xs"
-          :data-frame-id="frame.frameId"
-          :aria-pressed="selectedFrameId === frame.frameId"
-          :aria-label="
-            t('selectFrameHint', [`${getFrameLabel(frame)} · ${frame.url}`])
-          "
-          :title="
-            frame.error
-              ? `${t('selectFrameHint', [frame.url])}\n${frame.error}`
-              : t('selectFrameHint', [frame.url])
-          "
-          :disabled="isBusy"
-          @click="selectFrame(frame, key)"
+        <UTooltip
+          :text="isBusy ? t('helpBusy') : t('selectFrameHint', [frame.url])"
         >
-          <span class="tw:shrink-0">{{ getFrameLabel(frame) }}</span>
-          <span class="tw:min-w-0 tw:truncate tw:text-info">{{
-            frame.url
-          }}</span>
-        </UButton>
+          <span
+            class="tw:col-start-2 tw:row-start-1 tw:min-w-0"
+            :class="{ 'tw:cursor-not-allowed': isBusy }"
+          >
+            <UButton
+              type="button"
+              class="tw:min-h-6 tw:w-full tw:min-w-0 tw:justify-start tw:disabled:pointer-events-none tw:px-1 tw:py-0.5 tw:text-left tw:font-mono tw:text-xs/5 tw:enabled:hover:bg-primary/15"
+              color="neutral"
+              variant="ghost"
+              :active="selectedFrameId === frame.frameId"
+              active-color="primary"
+              active-variant="soft"
+              size="xs"
+              :data-frame-id="frame.frameId"
+              :aria-pressed="selectedFrameId === frame.frameId"
+              :aria-label="
+                t('selectFrameHint', [`${getFrameLabel(frame)} · ${frame.url}`])
+              "
+              :disabled="isBusy"
+              @click="selectFrame(frame, key)"
+            >
+              <span class="tw:shrink-0">{{ getFrameLabel(frame) }}</span>
+              <span class="tw:min-w-0 tw:truncate tw:text-info">{{
+                frame.url
+              }}</span>
+            </UButton>
+          </span>
+        </UTooltip>
         <UCollapsible
           class="tw:contents"
           :ui="{ content: 'tw:col-span-2' }"
@@ -73,21 +81,28 @@
           @update:open="updateView(key, { isOpen: $event })"
         >
           <template #default="{ open }">
-            <UButton
-              type="button"
-              class="tw:col-start-1 tw:row-start-1 tw:me-1 tw:size-6 tw:justify-center tw:p-0"
-              color="neutral"
-              variant="soft"
-              size="xs"
-              :icon="open ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'"
-              :ui="{ leadingIcon: 'tw:size-3.5' }"
-              :aria-label="
+            <UTooltip
+              :text="
                 t(open ? 'collapseItem' : 'expandItem', [getFrameLabel(frame)])
               "
-              :title="
-                t(open ? 'collapseItem' : 'expandItem', [getFrameLabel(frame)])
-              "
-            />
+            >
+              <UButton
+                type="button"
+                class="tw:col-start-1 tw:row-start-1 tw:me-1 tw:size-6 tw:justify-center tw:p-0"
+                color="neutral"
+                variant="soft"
+                size="xs"
+                :icon="
+                  open ? 'i-lucide-chevron-down' : 'i-lucide-chevron-right'
+                "
+                :ui="{ leadingIcon: 'tw:size-3.5' }"
+                :aria-label="
+                  t(open ? 'collapseItem' : 'expandItem', [
+                    getFrameLabel(frame),
+                  ])
+                "
+              />
+            </UTooltip>
           </template>
           <template #content>
             <UTree
@@ -112,58 +127,70 @@
               @update:expanded="updateView(key, { expanded: $event })"
             >
               <template #item="{ item, expanded }">
-                <span
-                  class="tw:flex tw:size-6 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-sm"
-                  :class="{
-                    'tw:bg-elevated tw:hover:bg-accented':
-                      item.children?.length,
-                  }"
-                  :data-tree-toggle="item.children?.length ? '' : undefined"
-                  :title="
-                    item.children?.length
-                      ? t(expanded ? 'collapseItem' : 'expandItem', [
-                          item.label,
-                        ])
-                      : undefined
+                <UTooltip
+                  v-if="item.children?.length"
+                  :text="
+                    t(expanded ? 'collapseItem' : 'expandItem', [item.label])
                   "
                 >
-                  <UIcon
-                    v-if="item.children?.length"
-                    :name="
-                      expanded
-                        ? 'i-lucide-chevron-down'
-                        : 'i-lucide-chevron-right'
-                    "
-                    class="tw:size-3.5 tw:text-primary"
-                  />
-                </span>
-                <span
-                  class="tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:justify-between tw:gap-1"
-                  :title="t('selectComponentHint', [item.label])"
-                >
-                  <span class="tw:min-w-0 tw:truncate">{{ item.label }}</span>
-                  <span class="tw:shrink-0 tw:text-muted"
-                    >v{{ item.version }} #{{ item.id }}</span
+                  <span
+                    class="tw:flex tw:size-6 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-sm tw:bg-elevated tw:hover:bg-accented"
+                    data-tree-toggle
                   >
-                </span>
+                    <UIcon
+                      :name="
+                        expanded
+                          ? 'i-lucide-chevron-down'
+                          : 'i-lucide-chevron-right'
+                      "
+                      class="tw:size-3.5 tw:text-primary"
+                    />
+                  </span>
+                </UTooltip>
+                <span v-else class="tw:size-6 tw:shrink-0" aria-hidden="true" />
+                <UTooltip :text="t('selectComponentHint', [item.label])">
+                  <span
+                    class="tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:justify-between tw:gap-1"
+                  >
+                    <span class="tw:min-w-0 tw:truncate">{{ item.label }}</span>
+                    <span class="tw:shrink-0 tw:text-muted"
+                      >v{{ item.version }} #{{ item.id }}</span
+                    >
+                  </span>
+                </UTooltip>
               </template>
             </UTree>
             <template v-if="frame.error">
-              <small class="tw:mt-0.5 tw:block tw:text-muted">{{
-                t('noFrameAccess')
-              }}</small>
-              <UButton
-                v-if="permission"
-                type="button"
-                class="tw:mt-2"
-                color="neutral"
-                variant="soft"
-                size="xs"
-                :disabled="isBusy"
-                @click="emit('allow', frame)"
+              <small
+                class="tw:mt-0.5 tw:block tw:text-muted"
+                :title="frame.error"
+                >{{
+                  t('noFrameAccess')
+                }}</small
               >
-                {{ t('allowHost', [permission.host]) }}
-              </UButton>
+              <UTooltip
+                v-if="permission"
+                :text="
+                  isBusy ? t('helpBusy') : t('allowHost', [permission.host])
+                "
+              >
+                <span
+                  class="tw:mt-2 tw:inline-flex"
+                  :class="{ 'tw:cursor-not-allowed': isBusy }"
+                >
+                  <UButton
+                    type="button"
+                    class="tw:disabled:pointer-events-none"
+                    color="neutral"
+                    variant="soft"
+                    size="xs"
+                    :disabled="isBusy"
+                    @click="emit('allow', frame)"
+                  >
+                    {{ t('allowHost', [permission.host]) }}
+                  </UButton>
+                </span>
+              </UTooltip>
             </template>
             <small
               v-else-if="!items.length"
@@ -191,6 +218,7 @@ import {
   UCollapsible,
   UIcon,
   UInput,
+  UTooltip,
   UTree,
 } from '@/shared/ui';
 import { computed, nextTick, reactive, ref, useTemplateRef, watch } from 'vue';

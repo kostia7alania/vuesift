@@ -272,7 +272,7 @@ export const useInspector = () => {
     if (isBusy.value) return;
     clearHoveredFrame();
     isBusy.value = true;
-    setStatus();
+    setStatus(t('scanning'));
     const requestedRevision = ++revision;
     try {
       const snapshot = await getFramesSnapshot();
@@ -301,7 +301,8 @@ export const useInspector = () => {
         previous &&
         frame.components.some((component) => component.id === previous.id)
       ) {
-        await select(frame, previous.id, requestedRevision);
+        if (!(await select(frame, previous.id, requestedRevision)))
+          return false;
       } else {
         selected.value = null;
         selectedFrameId.value =
@@ -313,12 +314,18 @@ export const useInspector = () => {
         detailFrame.value = null;
         isReadingState.value = false;
       }
+      if (requestedRevision !== revision) return false;
+      setStatus(
+        t('scanCompleted', [summary.value, new Date().toLocaleTimeString()]),
+      );
       return true;
     } catch (error) {
       if (requestedRevision === revision) setStatus(getErrorText(error), true);
       return false;
     } finally {
-      if (requestedRevision === revision) isBusy.value = false;
+      if (requestedRevision === revision) {
+        isBusy.value = false;
+      }
     }
   };
 

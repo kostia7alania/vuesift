@@ -7,55 +7,85 @@
     @keydown.stop
     @click.stop
   >
-    <USelect
-      id="edit-kind"
-      v-model="kind"
-      v-model:open="isTypeMenuOpen"
-      :items="valueTypes"
-      :content="{ onEscapeKeyDown: closeTypeMenu }"
-      :disabled="isBusy || !edit.field.editable"
-      :aria-label="t('valueType')"
-      class="tw:w-24 tw:shrink-0"
-      :ui="{
-        base: 'tw:h-6 tw:px-1.5 tw:py-0 tw:text-xs',
-        content: 'tw:z-[102]',
-      }"
-    />
-    <UInput
-      ref="inlineInput"
-      id="edit-value"
-      v-model="text"
-      :spellcheck="false"
-      :readonly="isBusy || !edit.field.editable || kind === 'undefined'"
-      :aria-label="`${edit.scope}.${edit.field.key}`"
-      class="tw:min-w-24 tw:flex-1"
-      :ui="{ base: 'tw:h-6 tw:px-1.5 tw:py-0 tw:font-mono tw:text-xs' }"
-    />
-    <UButton
+    <UTooltip
+      v-bind="getHelpProps('type')"
+      :text="isBusy ? t('helpBusy') : t('helpValueType')"
+    >
+      <span
+        class="tw:flex tw:w-24 tw:shrink-0"
+        :class="{ 'tw:cursor-not-allowed': isBusy || !edit.field.editable }"
+      >
+        <USelect
+          id="edit-kind"
+          v-model="kind"
+          v-model:open="isTypeMenuOpen"
+          :items="valueTypes"
+          :content="{ onEscapeKeyDown: closeTypeMenu }"
+          :disabled="isBusy || !edit.field.editable"
+          :aria-label="t('valueType')"
+          class="tw:w-full"
+          :ui="{
+            base: 'tw:h-6 tw:px-1.5 tw:py-0 tw:text-xs tw:disabled:pointer-events-none',
+            content: 'tw:z-[102]',
+          }"
+        />
+      </span>
+    </UTooltip>
+    <UTooltip v-bind="getHelpProps('json')" :text="t('helpJson')">
+      <div class="tw:min-w-24 tw:flex-1">
+        <UInput
+          ref="inlineInput"
+          id="edit-value"
+          v-model="text"
+          :spellcheck="false"
+          :readonly="isBusy || !edit.field.editable || kind === 'undefined'"
+          :aria-label="`${edit.scope}.${edit.field.key}`"
+          class="tw:w-full"
+          :ui="{ base: 'tw:h-6 tw:px-1.5 tw:py-0 tw:font-mono tw:text-xs' }"
+        />
+      </div>
+    </UTooltip>
+    <UTooltip
       v-if="edit.field.editable"
-      id="save"
-      type="submit"
-      icon="i-lucide-check"
-      color="primary"
-      variant="soft"
-      size="xs"
-      class="tw:size-6 tw:shrink-0 tw:p-1"
-      :aria-label="t('save')"
-      :title="t('save')"
-      :disabled="isBusy"
-    />
-    <UButton
-      id="cancel"
-      type="button"
-      icon="i-lucide-x"
-      color="neutral"
-      variant="ghost"
-      size="xs"
-      class="tw:size-6 tw:shrink-0 tw:p-1"
-      :aria-label="t('cancel')"
-      :title="t('cancel')"
-      @click="emit('close')"
-    />
+      v-bind="getHelpProps('save')"
+      :text="isBusy ? t('helpBusy') : t('helpSave')"
+      :kbds="isBusy ? undefined : ['Enter']"
+    >
+      <span
+        class="tw:inline-flex tw:shrink-0"
+        :class="{ 'tw:cursor-not-allowed': isBusy }"
+      >
+        <UButton
+          id="save"
+          type="submit"
+          icon="i-lucide-check"
+          color="primary"
+          variant="soft"
+          size="xs"
+          class="tw:size-6 tw:shrink-0 tw:p-1 tw:disabled:pointer-events-none"
+          :aria-label="t('save')"
+          :disabled="isBusy"
+          :loading="isBusy"
+        />
+      </span>
+    </UTooltip>
+    <UTooltip
+      v-bind="getHelpProps('cancel')"
+      :text="t('helpCancel')"
+      :kbds="['Escape']"
+    >
+      <UButton
+        id="cancel"
+        type="button"
+        icon="i-lucide-x"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        class="tw:size-6 tw:shrink-0 tw:p-1"
+        :aria-label="t('cancel')"
+        @click="emit('close')"
+      />
+    </UTooltip>
     <p
       v-if="error"
       id="edit-error"
@@ -84,32 +114,62 @@
     <template #body>
       <form id="edit-form" class="tw:space-y-2" @submit.prevent="save">
         <UFormField :label="t('valueType')">
-          <USelect
-            id="edit-kind"
-            v-model="kind"
-            v-model:open="isTypeMenuOpen"
-            :items="valueTypes"
-            :content="{ onEscapeKeyDown: closeTypeMenu }"
-            :disabled="isBusy || !edit?.field.editable"
-            class="tw:w-full"
-            :ui="{ content: 'tw:z-[102]' }"
-          />
+          <UTooltip
+            v-bind="getHelpProps('type')"
+            :text="
+              isBusy
+                ? t('helpBusy')
+                : edit?.field.editable
+                  ? t('helpValueType')
+                  : t('helpView', [edit?.field.key ?? ''])
+            "
+            :content="{ onEscapeKeyDown: closeModal }"
+          >
+            <span
+              class="tw:block"
+              :class="{
+                'tw:cursor-not-allowed': isBusy || !edit?.field.editable,
+              }"
+            >
+              <USelect
+                id="edit-kind"
+                v-model="kind"
+                v-model:open="isTypeMenuOpen"
+                :items="valueTypes"
+                :content="{ onEscapeKeyDown: closeTypeMenu }"
+                :disabled="isBusy || !edit?.field.editable"
+                class="tw:w-full"
+                :ui="{
+                  base: 'tw:disabled:pointer-events-none',
+                  content: 'tw:z-[102]',
+                }"
+              />
+            </span>
+          </UTooltip>
         </UFormField>
         <UFormField
           :label="t('value')"
           :help="kind === 'json' ? t('jsonValueHint') : undefined"
         >
-          <UTextarea
-            id="edit-value"
-            v-model="text"
-            :rows="editorRows"
-            :spellcheck="false"
-            :readonly="isBusy || !edit?.field.editable || kind === 'undefined'"
-            class="tw:w-full"
-            :ui="{
-              base: 'tw:max-h-[45dvh] tw:resize-none tw:font-mono tw:text-xs',
-            }"
-          />
+          <UTooltip
+            v-bind="getHelpProps('json')"
+            :text="t('helpJson')"
+            :content="{ onEscapeKeyDown: closeModal }"
+          >
+            <UTextarea
+              id="edit-value"
+              v-model="text"
+              :rows="editorRows"
+              :spellcheck="false"
+              :readonly="
+                isBusy || !edit?.field.editable || kind === 'undefined'
+              "
+              class="tw:w-full"
+              :ui="{
+                base: 'tw:max-h-[45dvh] tw:resize-none tw:font-mono tw:text-xs',
+              }"
+            />
+          </UTooltip>
         </UFormField>
         <p
           v-if="error"
@@ -122,29 +182,47 @@
       </form>
     </template>
     <template #footer>
-      <UButton
-        id="cancel"
-        type="button"
-        color="neutral"
-        variant="soft"
-        size="xs"
-        @click="emit('close')"
-        >{{
-          t('cancel')
-        }}</UButton
+      <UTooltip
+        v-bind="getHelpProps('cancel')"
+        :text="t('helpCancel')"
+        :kbds="['Escape']"
+        :content="{ onEscapeKeyDown: closeModal }"
       >
-      <UButton
+        <UButton
+          id="cancel"
+          type="button"
+          color="neutral"
+          variant="soft"
+          size="xs"
+          @click="emit('close')"
+        >
+          {{ t('cancel') }}
+        </UButton>
+      </UTooltip>
+      <UTooltip
         v-if="edit?.field.editable"
-        id="save"
-        type="submit"
-        form="edit-form"
-        color="primary"
-        size="xs"
-        :disabled="isBusy"
-        >{{
-          t('save')
-        }}</UButton
+        v-bind="getHelpProps('save')"
+        :text="isBusy ? t('helpBusy') : t('helpSave')"
+        :content="{ onEscapeKeyDown: closeModal }"
       >
+        <span
+          class="tw:inline-flex"
+          :class="{ 'tw:cursor-not-allowed': isBusy }"
+        >
+          <UButton
+            id="save"
+            type="submit"
+            form="edit-form"
+            color="primary"
+            size="xs"
+            class="tw:disabled:pointer-events-none"
+            :disabled="isBusy"
+            :loading="isBusy"
+          >
+            {{ t('save') }}
+          </UButton>
+        </span>
+      </UTooltip>
     </template>
   </UModal>
 </template>
@@ -157,6 +235,7 @@ import {
   UModal,
   USelect,
   UTextarea,
+  UTooltip,
 } from '@/shared/ui';
 import {
   computed,
@@ -185,6 +264,31 @@ const emit = defineEmits<{
 const kind = ref<ValueKind>('json');
 const text = ref('');
 const isTypeMenuOpen = ref(false);
+type EditorHelp = 'type' | 'json' | 'save' | 'cancel';
+const activeHelp = ref<EditorHelp | null>(null);
+
+const getHelpProps = (help: EditorHelp) => {
+  const isDisabled =
+    isTypeMenuOpen.value || (help === 'json' && kind.value !== 'json');
+  return {
+    disabled: isDisabled,
+    open: !isDisabled && activeHelp.value === help,
+    'onUpdate:open': (isOpen: boolean) => {
+      if (isDisabled || isTypeMenuOpen.value) return;
+      if (isOpen) activeHelp.value = help;
+      else if (activeHelp.value === help) activeHelp.value = null;
+    },
+  };
+};
+
+// A disabled Reka tooltip can still complete an already scheduled opening.
+watch(
+  isTypeMenuOpen,
+  (isOpen) => {
+    if (isOpen) activeHelp.value = null;
+  },
+  { flush: 'sync' },
+);
 const inlineInput = useTemplateRef<{ inputRef: HTMLInputElement | null }>(
   'inlineInput',
 );
@@ -203,6 +307,7 @@ const valueTypes: { label: string; value: ValueKind }[] = [
 watch(
   () => props.edit,
   (target) => {
+    activeHelp.value = null;
     isTypeMenuOpen.value = false;
     if (target) {
       kind.value = target.field.kind ?? 'json';
