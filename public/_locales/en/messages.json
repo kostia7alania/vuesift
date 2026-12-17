@@ -44,6 +44,9 @@
   "pinnedState": {
     "message": "Pinned fields"
   },
+  "pinStateDocumentOnly": {
+    "message": "Pin field for this document only"
+  },
   "pinStateField": {
     "message": "Pin field"
   },

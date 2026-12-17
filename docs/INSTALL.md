@@ -12,7 +12,7 @@ To build from source, run `pnpm install --frozen-lockfile` and `pnpm build`. Loa
 
 Open VueTweak on the app tab. Choose **Inspector** → **Pick frame**, click inside the iframe, then select a component. If a frame is missing, enable **Show all frames**, expand the frame and click **Allow** next to the host when Chrome needs access. **Auto scan** checks for late-loaded components. **Refresh** reads the selected state again.
 
-Hover over a component to highlight it. Filter state by key, path or value. Copy values or paths and pin fields. Pins survive closing and reopening the popup for the same live component; browser restarts and extension reloads or updates clear them. To use the selected component in Chrome DevTools, click **Expose in Console**, select its frame and enter `window.$vs0`. Click **Release Console reference** when done.
+Hover over a component to highlight it. Filter state by key, path or value. Copy values or paths and pin fields. Pins survive reopening the popup and reloading the same page when its frame and component tree path can be identified. They read fresh values without replaying edits. Browser restarts and extension reloads or updates clear them. To use the selected component in Chrome DevTools, click **Expose in Console**, select its frame and enter `window.$vs0`. Click **Release Console reference** when done.
 
 Toggle a boolean to apply it immediately or click the pencil, enter JSON and choose **Save value**. Strings need double quotes. **Undo** restores the previous value while the current value still matches the edit. History belongs to the open popup or side panel and clears on a tab switch or page navigation.
 
@@ -26,7 +26,7 @@ VueTweak finds Vue 2 and Vue 3 components in nested iframes without a rebuild wh
 
 Открой VueTweak на вкладке приложения. Нажми **Инспектор** → **Выбрать фрейм**, кликни внутри iframe и выбери компонент. Если фрейма нет в списке, включи **Показать все фреймы**, раскрой нужную строку и при необходимости нажми **Разрешить** рядом с адресом сайта. **Автопоиск** находит компоненты, которые загрузились позже. Кнопка **Обновить** заново считывает состояние.
 
-Наведи курсор на компонент, чтобы подсветить его на странице. Ищи поля по ключу, пути или значению, копируй путь или значение и закрепляй нужные поля. Пины сохраняются между открытиями попапа для того же живого компонента. Перезапуск браузера, перезагрузка или обновление расширения очищают их. Выбранный компонент можно вручную передать в Console. В контексте нужного фрейма он будет доступен через `window.$vs0`. После проверки освободи ссылку.
+Наведи курсор на компонент, чтобы подсветить его на странице. Ищи поля по ключу, пути или значению, копируй путь или значение и закрепляй нужные поля. Пины сохраняются между открытиями попапа и после перезагрузки той же страницы, если удалось определить фрейм и путь компонента в дереве. Значения читаются заново, правки не повторяются. Перезапуск браузера, перезагрузка или обновление расширения очищают пины. Выбранный компонент можно вручную передать в Console. В контексте нужного фрейма он будет доступен через `window.$vs0`. После проверки освободи ссылку.
 
 Флажок меняет значение сразу. Для других правок нажми на карандаш, введи JSON и нажми **Сохранить**. **Отменить изменение** вернёт предыдущее значение, пока приложение не успело его изменить. История правок остаётся в том окне или панели, где ты их сделал, и сбрасывается при смене вкладки или переходе на другую страницу. Отмена не отзывает уже отправленные запросы приложения.
 

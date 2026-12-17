@@ -1,5 +1,13 @@
 # Validation status
 
+## v0.5.4
+
+The reload bookmark change passes `pnpm check` and 60 tests. New contracts cover replacement document/frame/component IDs, fresh values, name/position paths, manual and automatic rediscovery, distinct parent queries/frame hashes/component paths, ambiguous sibling frames, corrupted metadata, SPA route changes during hashing and reload during an in-flight detail read. Mutation and undo guards are unchanged.
+
+Production-bundle browser fixtures verified same-URL iframe reload followed by Refresh, full host-page reload with recreated documents, and a nested Vue 3 bookmark after its parent reload. A Vue 2 counter incremented from 3 to 4 before reload; the pin returned with the new app's default 3, without replaying the increment. A different iframe query did not inherit the pin. In an open inspector, pushState and hash changes hid the previous route's pin; pinning on the new route survived popup remount and reload. An 800 ms fixture transport allowed iframe reload during a detail read; the next Refresh restored the pin.
+
+Chrome transport, navigation events and session storage were simulated, with synthetic session data preserved across fixture page reloads. These checks do not establish installed-Chrome lifecycle behavior. Bookmark matching uses full URL ancestry digests and component tree positions; changing those identities can require pinning again. Indistinguishable frames, opaque ancestry and incomplete trees retain document-only pins. Browser restart and extension reload/update still clear pins.
+
 ## v0.5.3
 
 The English and Russian production popups showed all four components across two nested Vue frames. The pinned Vue 3 counter stayed at 2 while 7 was in the editor. After saving, the page showed 7. Undo restored 2. Both headers fit at 790 × 585. These checks used the compiled popup with a simulated Chrome transport.

@@ -388,7 +388,9 @@
                         t(
                           pinnedPaths.has(item.path)
                             ? 'unpinStateField'
-                            : 'pinStateField',
+                            : isPinReloadLimited
+                              ? 'pinStateDocumentOnly'
+                              : 'pinStateField',
                         )
                       "
                     >
@@ -511,6 +513,7 @@ const props = defineProps<{
   pinnedPaths: ReadonlySet<string>;
   pendingPinPaths: ReadonlySet<string>;
   isLoadingPins: boolean;
+  isPinReloadLimited: boolean;
   pinError: 'statePinsReadFailed' | 'statePinWriteFailed' | null;
 }>();
 const emit = defineEmits<{
