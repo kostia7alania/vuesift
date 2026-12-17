@@ -2,6 +2,8 @@
 
 ## v0.8.0
 
+`pnpm check`, all 85 tests, production ZIP and manifest/package-boundary checks passed. The gesture regression fails on the previous implementation and passes after releasing a removed handle’s capture.
+
 The installed development popup reproduced the missing Auto scan track; explicit switch slots restored a visible switch that accepted an on/off click. Auto scan is now optional under Additional actions, off by default. A fresh WXT development server is running without application-tab reloads.
 
 The compiled browser fixture verified a 16 × 16 px checkbox indicator inside a transparent 24 × 24 px hit area, a 26 px inline input, and a roughly 30 px single-line editing row at the standard popup width. The switch retains the kit’s 200 ms transition. An English override saved to the fixture’s Chrome-local-storage substitute and remained selected after popup recreation; the current summary and original scan timestamp retranslated without remounting the editor. These fixture checks do not establish native Chrome storage behavior.
