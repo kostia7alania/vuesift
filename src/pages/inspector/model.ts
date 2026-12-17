@@ -111,7 +111,6 @@ export const useInspector = () => {
   const statusText = ref('');
   const isStatusError = ref(false);
   const editError = ref('');
-  const summary = ref(t('scanning'));
   let tabId: number | null = null;
   let windowId: number | null = null;
   let revision = 0;
@@ -245,14 +244,17 @@ export const useInspector = () => {
     };
   }, setStatus);
 
-  const getSummaryText = () =>
-    t('summary', [
-      String(componentCount.value),
-      String(
-        frames.value.filter((frame) => frame.components.length > 0).length,
-      ),
-      String(frames.value.length),
-    ]);
+  const summary = computed(() =>
+    frames.value.length === 0
+      ? t('scanning')
+      : t('summary', [
+          String(componentCount.value),
+          String(
+            frames.value.filter((frame) => frame.components.length > 0).length,
+          ),
+          String(frames.value.length),
+        ]),
+  );
 
   const getFramesSnapshot = async () => {
     const [tab] = await browser.tabs.query({
@@ -552,7 +554,6 @@ export const useInspector = () => {
       tabId = snapshot.tabId;
       windowId = snapshot.windowId;
       frames.value = snapshot.frames;
-      summary.value = getSummaryText();
       const previous = selected.value;
       const frame =
         previous &&
@@ -634,7 +635,6 @@ export const useInspector = () => {
       tabId = snapshot.tabId;
       windowId = snapshot.windowId;
       frames.value = snapshot.frames;
-      summary.value = getSummaryText();
       const currentHighlight = activeHighlight;
       if (
         currentHighlight &&
@@ -989,7 +989,6 @@ export const useInspector = () => {
     editError.value = '';
     undo.value = [];
     frames.value = [];
-    summary.value = t('scanning');
     setStatus(t('tabChangedRefresh'));
     if (isAutoScanEnabled.value && document.visibilityState === 'visible')
       void discoverFrames();
@@ -1038,7 +1037,6 @@ export const useInspector = () => {
     );
     if (remaining.length !== frames.value.length) {
       frames.value = remaining;
-      summary.value = getSummaryText();
     }
     undo.value = undo.value.filter(
       (change) => !invalidated.has(change.frame.frameId),
