@@ -2,7 +2,7 @@
   <form
     v-if="inline && edit"
     id="edit-form"
-    class="tw:flex tw:min-w-0 tw:basis-full tw:flex-wrap tw:items-center tw:gap-1"
+    class="tw:flex tw:min-w-0 tw:basis-68 tw:grow tw:flex-wrap tw:items-center tw:gap-1"
     @submit.prevent.stop="save"
     @keydown.stop
     @click.stop
@@ -93,7 +93,7 @@
       v-if="error"
       id="edit-error"
       role="alert"
-      class="tw:w-full tw:whitespace-pre-wrap tw:text-xs tw:text-error"
+      class="tw:w-full tw:wrap-anywhere tw:whitespace-pre-wrap tw:text-xs tw:text-error"
     >
       {{ error }}
     </p>

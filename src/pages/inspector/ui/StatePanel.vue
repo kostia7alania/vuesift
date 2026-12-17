@@ -806,10 +806,6 @@ const displayedSections = computed<PanelSection[]>(() => {
   max-width: clamp(20%, 100% - 12.25rem, 40%);
 }
 
-.state-editing .state-key {
-  max-width: calc(100% - 1.125rem);
-}
-
 @media (hover: hover) {
   .state-row:not(:hover, :focus-within) .state-actions {
     opacity: 0.75;
@@ -817,6 +813,10 @@ const displayedSections = computed<PanelSection[]>(() => {
 }
 
 @container (max-width: 25rem) {
+  .state-editing .state-key {
+    max-width: calc(100% - 1.125rem);
+  }
+
   .state-tools {
     flex-wrap: wrap;
   }
