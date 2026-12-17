@@ -26,13 +26,16 @@
       >
         <USwitch
           v-if="typeof quickValue === 'boolean' && row.field.editable"
-          size="xs"
+          size="md"
           :model-value="quickValue"
           :disabled="isDisabled"
           :loading="isPending"
           :aria-label="path"
           class="tw:min-h-[24px] tw:cursor-pointer"
-          :ui="{ base: 'tw:cursor-pointer' }"
+          :ui="{
+            base: 'tw:min-h-[24px] tw:cursor-pointer',
+            container: 'tw:h-[24px]',
+          }"
           @update:model-value="(value) => emit('quick-write', value)"
         />
         <UTooltip
@@ -153,11 +156,18 @@
             color="neutral"
             variant="ghost"
             size="xs"
+            class="tw:min-h-[24px] tw:px-[7px] tw:py-0 tw:text-[12px]/[16px]"
             @click="emit('cancel')"
           >
             {{ t('cancel') }}
           </UButton>
-          <UButton type="submit" color="primary" variant="soft" size="xs">
+          <UButton
+            type="submit"
+            color="primary"
+            variant="soft"
+            size="xs"
+            class="tw:min-h-[24px] tw:px-[7px] tw:py-0 tw:text-[12px]/[16px]"
+          >
             {{ t('save') }}
           </UButton>
         </div>

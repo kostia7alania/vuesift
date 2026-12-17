@@ -31,7 +31,7 @@ export const mountPageWidget = () => {
   shadow.adoptedStyleSheets = [stylesheet];
 
   const container = document.createElement('div');
-  container.className = 'dark';
+  container.className = 'dark vt-page-widget';
   container.addEventListener('keydown', (event) => event.stopPropagation());
   shadow.append(container);
   document.documentElement.append(host);

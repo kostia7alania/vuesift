@@ -16,3 +16,12 @@
   background: transparent;
   pointer-events: none;
 }
+
+.vt-page-widget {
+  --tw-spacing: 4px;
+  --tw-text-xs: 12px;
+  --tw-text-sm: 14px;
+  --tw-text-base: 16px;
+  --ui-radius: 6px;
+  background: transparent;
+}

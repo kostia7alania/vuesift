@@ -1,27 +1,35 @@
 <template>
   <section
     v-if="rows.length"
-    class="tw:overflow-hidden tw:rounded-[9px] tw:border tw:border-default tw:bg-default tw:text-default tw:shadow-[0_9px_32px_rgba(0,0,0,.45)]"
+    class="tw:relative tw:overflow-hidden tw:rounded-[9px] tw:border tw:border-default tw:bg-default tw:text-default tw:shadow-[0_9px_32px_rgba(0,0,0,.45)]"
     :class="
-      isCollapsed ? 'tw:w-max' : 'tw:w-[288px] tw:max-w-[calc(100vw-24px)]'
+      isCollapsed ? 'tw:w-max' : 'tw:w-[288px] tw:max-w-[calc(100vw_-_24px)]'
     "
     :aria-label="t('pageControlsTitle')"
   >
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      class="tw:pointer-events-none tw:absolute tw:start-[7px] tw:size-[22px]"
+      :class="isCollapsed ? 'tw:top-[5px]' : 'tw:top-[7px]'"
+    >
+      <rect width="100" height="100" rx="23" fill="#101820" />
+      <path d="M10 20h20l30 60H40Z" fill="#36BB8B" />
+      <path d="M70 20h20L60 80H40Z" fill="#62E4B7" />
+      <circle cx="69" cy="42" r="16" fill="#101820" />
+      <circle cx="69" cy="42" r="12" fill="#A49AFF" />
+      <circle cx="69" cy="42" r="4" fill="#F5F7F2" />
+    </svg>
     <UTooltip v-if="isCollapsed" :text="t('pageControlsExpand')">
       <UButton
         type="button"
         color="neutral"
         variant="ghost"
         size="xs"
-        class="tw:min-h-[32px] tw:gap-[7px] tw:px-[9px] tw:py-[3px]"
+        class="tw:min-h-[32px] tw:gap-[7px] tw:pe-[9px] tw:ps-[33px] tw:py-[3px]"
         :aria-label="`${t('pageControlsExpand')} (${rows.length})`"
         @click="isCollapsed = false"
       >
-        <span
-          class="tw:font-mono tw:text-[14px] tw:font-semibold tw:text-primary"
-          aria-hidden="true"
-          >V</span
-        >
         <span class="tw:text-[12px] tw:text-(--vt-iris)">{{
           rows.length
         }}</span>
@@ -33,13 +41,8 @@
     </UTooltip>
     <template v-else>
       <header
-        class="tw:flex tw:min-h-[36px] tw:items-center tw:gap-[5px] tw:border-b tw:border-default tw:bg-muted tw:px-[7px]"
+        class="tw:flex tw:min-h-[36px] tw:items-center tw:gap-[5px] tw:border-b tw:border-default tw:bg-muted tw:pe-[7px] tw:ps-[31px]"
       >
-        <span
-          class="tw:flex tw:size-[22px] tw:shrink-0 tw:items-center tw:justify-center tw:rounded-[5px] tw:bg-primary/10 tw:font-mono tw:text-[15px]/[1] tw:font-semibold tw:text-primary"
-          aria-hidden="true"
-          >V</span
-        >
         <h1
           class="tw:min-w-0 tw:flex-1 tw:truncate tw:ps-[2px] tw:text-[12px]/[16px] tw:font-semibold"
         >

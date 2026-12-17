@@ -2,7 +2,8 @@
 @import "@nuxt/ui";
 
 :root,
-:host {
+:host,
+.vt-page-widget {
   color-scheme: dark;
   font:
     16px / 1.45 -apple-system,
