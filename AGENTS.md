@@ -5,7 +5,7 @@ Read `README.md`, `docs/architecture.md`, then the owning source. Check branch/b
 | Change | Owning files |
 | --- | --- |
 | App composition and style | `src/app/` |
-| Popup mounting | `src/entrypoints/popup/` |
+| Popup mounting | `src/entrypoints/` |
 | Page contracts | `src/pages/inspector/types.ts` |
 | State, undo, async selection | `src/pages/inspector/model.ts` |
 | Chrome transport and probe | `src/pages/inspector/api/` |
@@ -28,14 +28,14 @@ Read `README.md`, `docs/architecture.md`, then the owning source. Check branch/b
 ## Verify and report
 
 ```sh
-npm ci
-npm run check
-npm test
-npm run build
-npm run zip
+pnpm install --frozen-lockfile
+pnpm check
+pnpm test
+pnpm build
+pnpm zip
 ```
 
-Use Node 26.15.0. `npm ci` runs WXT preparation; generated `.wxt/` and `.output/` are not source. Don't hand-edit their files or build output. Commit the lockfile when dependencies change.
+Use Node 26.15.0. `pnpm install --frozen-lockfile` runs WXT preparation; generated `.wxt/` and `.output/` are not source. Don't hand-edit their files or build output. Commit the lockfile when dependencies change.
 
 Record actual checks in `VALIDATION.md`; model-based engine tests do not establish installed Chrome API/HMR/cross-origin behavior. Do not commit private page captures, credentials or session data. Report changed files, checks and material limits briefly. GitHub publication is not Web Store submission or approval.
 
@@ -46,6 +46,7 @@ Record actual checks in `VALIDATION.md`; model-based engine tests do not establi
 - Keep single-page code in its page slice. Promote to `shared` only for actual reuse. Import slices through their public `index.ts`; a flat shared segment file is itself its public API. Avoid a global types dump.
 - Use typed props/emits, props down and events up. Derive values with `computed`; justify watchers and async effects. Normal UI components do not mutate props. Manual page-world edits are isolated in the probe.
 - Use the installed Nuxt UI component APIs, tokens and accessibility behavior for controls and overlays. Do not recreate modal focus, Escape handling or input primitives. Explicit imports keep dependencies visible. Check official docs/source before using props or slots.
+- Use the `tw:` prefix on every Tailwind utility, including conditional classes and Nuxt UI `:ui` slot overrides. Put the prefix before variants, as in `tw:sm:flex-row`.
 - Prefer Nuxt UI/Tailwind utilities and existing tokens. Keep necessary local CSS flat and component-owned; avoid tag chains, styling by IDs and unexplained `!important`. No preprocessor or wrapper component just for consistency.
 - During review, check loading/empty/error states, keyboard focus, selection/search, slots, disabled controls and async completions against their original document/component. Test concrete behavior or regression risk, not folder structure or every conditional.
 - Use concise Conventional Commits. Confirm the base, preserve existing work, inspect the actual diff and run this repository's checks before publishing. Do not copy WMS Jira/GitLab workflows, internal helpers, private URLs or its no-i18n rule.
@@ -68,4 +69,8 @@ Prefer `model.ts`, `types.ts` or `api.ts` when one cohesive file is enough. Avoi
 
 The foreign Vue runtime boundary in `probe.ts` uses a documented dynamic `RuntimeObject` type because the inspected app controls version-dependent internals. Keep protocol, registry and UI types explicit; do not spread that permissive type into normal UI code.
 
-Node is pinned in `.nvmrc`; synchronize `engines`, `devEngines` and CI when changing it. Use the installed NVM rather than adding bootstrap wrappers. Never claim npm engine validation switches runtimes by itself.
+Node is pinned in `.nvmrc`; synchronize `engines`, `devEngines` and CI when changing it. pnpm manages the declared Node runtime natively through `devEngines.runtime`; do not add bootstrap wrappers.
+
+UI-kit components are exported through the flat public `shared/ui.ts` facade. Import them from that module in screens; keep real global plugin/locale setup in `app`. Use Tailwind utilities for straightforward layout and spacing; reserve scoped CSS for component-specific styling or interactions.
+
+Quality commands: `pnpm check` runs Biome, Steiger, native TypeScript and metadata validation. `pnpm format` applies formatting. Keep Vue template/script/style order, `type` aliases and no `v-html`. `.vscode` recommends the matching tools and exposes dev/check/test/build/ZIP tasks.

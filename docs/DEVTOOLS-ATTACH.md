@@ -19,3 +19,11 @@ The v6 detector notification uses that version's existing bridge. It is sent in 
 - Vue Devtools v6 [detector bridge](https://github.com/vuejs/devtools-v6/blob/main/packages/shell-chrome/src/detector-exec.js).
 
 Contract tests use small runtime models to verify discovery, event payloads, idempotence, missing/incompatible hook errors and rollback. Actual installed Devtools frontend integration is a separate browser check.
+
+## Native Chrome DevTools
+
+An ordinary extension cannot open a closed native DevTools window or reliably select an app in a different extension's panel. VueSift's one-click frame/component handoff opens its own persistent side panel instead. The compatible-hook registration button remains separate.
+
+Chrome exposes a [DevTools extension page](https://developer.chrome.com/docs/extensions/how-to/devtools/extend-devtools) after DevTools opens. Experimental [CDP Target.openDevTools](https://chromedevtools.github.io/devtools-protocol/tot/Target/#method-openDevTools) requires a browser debugging session unavailable to ordinary extensions. The existence of that protocol method does not grant it through `chrome.debugger`.
+
+Vue DevTools v9 prereleases added frame-aware transport; this does not establish compatibility with every app or with legacy Vue 2. Use Vue DevTools v6 for Vue 2. [Official releases](https://github.com/vuejs/devtools/releases).

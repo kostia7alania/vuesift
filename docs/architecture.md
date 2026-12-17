@@ -2,7 +2,7 @@
 
 ```mermaid
 flowchart TD
-  E[src/entrypoints/popup] --> A[src/app: Nuxt UI shell + style]
+  E[src/entrypoints: popup + sidepanel] --> A[src/app: Nuxt UI shell + style]
   A --> P[pages/inspector/model.ts: state + undo]
   P --> B[pages/inspector/api: typed frame bridge]
   P --> S[shared/lib: localization]
@@ -38,4 +38,16 @@ No backend or telemetry exists. Popup snapshots/undo are ephemeral; the page reg
 
 ## Native SFC checking
 
-`npm run typecheck` runs `tsc --noEmit --runExternalCode`. TypeScript 7.1.1-rc loads the locally installed `@vue/content-mapper` 4.0.0-alpha.13 for `.vue` files through `tsconfig.json`. This code execution is part of local type checking, not page-world script loading. Both checker packages are prereleases selected by the owner. The native checker rejects an intentionally invalid template; the restored source and Nuxt UI build pass locally.
+`pnpm typecheck` runs `tsc --noEmit --runExternalCode`. TypeScript 7.1.1-rc loads the locally installed `@vue/content-mapper` 4.0.0-alpha.13 for `.vue` files through `tsconfig.json`. This code execution is part of local type checking, not page-world script loading. Both checker packages are prereleases selected by the owner. The native checker rejects an intentionally invalid template; the restored source and Nuxt UI build pass locally.
+
+## Frame selection and handoff
+
+The persistent side panel uses the same app bootstrap as the popup. Page picking and hover outlines run as self-contained, on-demand ISOLATED-world functions, separately from the MAIN-world Vue probe. Captures have a short lease renewed by the inspector; closing the host releases click interception even if document teardown skips Vue unmount hooks.
+
+Only tab/window/frame/document/component identifiers, token and request ID cross through Chrome session storage. The receiving panel rescans and validates current document identity before selecting. Application state and URLs are never stored there. Auto discovery is optional and pauses during edits or writes; it does not replay state mutations.
+
+UI-kit imports use the flat `shared/ui.ts` public facade. Authored and generated Nuxt UI utility classes use Tailwind 4 `tw:` prefix; variants follow the prefix. Biome and Steiger validate the code independently of native TypeScript.
+
+## Editing controls
+
+Top-level booleans save through a checkbox; the adjacent pencil accepts other JSON types. Primitive fields edit inline; structured values use the kit dialog above the sidebar stacking layer. Both use the same expected-value guarded write and undo path. Escape closes the active editor layer; the type menu handles its own Escape first. Locale selection is shared by `getIsRussianLocale` in the flat `shared/lib.ts` segment.
