@@ -1,5 +1,13 @@
 # Validation status
 
+## v0.7.0
+
+`pnpm check` and 75 tests passed, along with the production build and ZIP checks. The compiled fixture also passed.
+
+Native Chrome with the unpacked development extension was tested on a disposable page with Vue 2.7.16 and nested Vue 3.5.47. Exported numericFlag, enabled, count and a read-only computed field. After closing the popup, numeric 1 → 0 and Undo → 1 worked, boolean true → false updated the computed value to 0, and JSON count 3 → 12 produced the app’s doubled value 24. Escape cancelled a draft without changing count 3 or removing the widget. A real page reload restored all four controls with fresh default values and no replayed writes. The computed field had no edit control. The floating panel occupied 288 px at the bottom right.
+
+The test reloaded only the extension and disposable fixture page. No production tab was reloaded.
+
 ## v0.6.0
 
 Both localized production popups fit at 790 × 585. On a page with nested Vue 2 and Vue 3 production fixtures, the pinned Vue 3 count stayed at 2 during editing, changed to 7 on save, and returned to 2 on Undo. The Vue 2 example showed the saved data.count and expanded settings together.

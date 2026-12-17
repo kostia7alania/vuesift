@@ -23,6 +23,8 @@ Hover over a component to highlight it on the page. Filter state by key, path or
 
 **Auto scan** looks for new components every two seconds while idle. Use **Refresh** to read the selected component’s state again.
 
+**Put on page** adds a field to a compact floating panel that stays usable after the popup closes. Toggle booleans or numeric `0 ↔ 1`, edit JSON inline and undo the last accepted change. The panel reads fresh values and returns after a matching page reload. Its header button in the inspector lists all configured controls, including unavailable ones, for removal.
+
 Inspection and editing run locally without a backend or telemetry. Parent renders can overwrite props. Edits may trigger app requests that Undo cannot reverse. Production builds must retain references to Vue component instances. Closed shadow roots can limit discovery.
 
 In a [browser test](VALIDATION.md) with production Vue 2 and Vue 3 in nested iframes, the extension found four components. Editing a Vue 3 counter changed the page from 2 to 7. Undo restored 2. The test simulated Chrome extension APIs.
