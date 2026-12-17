@@ -1,5 +1,14 @@
 # Validation status
 
+## v0.8.0
+
+The installed development popup reproduced the missing Auto scan track; explicit switch slots restored a visible switch that accepted an on/off click. Auto scan is now optional under Additional actions, off by default. A fresh WXT development server is running without application-tab reloads.
+
+The compiled browser fixture verified a 16 × 16 px checkbox indicator inside a transparent 24 × 24 px hit area, a 26 px inline input, and a roughly 30 px single-line editing row at the standard popup width. The switch retains the kit’s 200 ms transition. An English override saved to the fixture’s Chrome-local-storage substitute and remained selected after popup recreation; the current summary and original scan timestamp retranslated without remounting the editor. These fixture checks do not establish native Chrome storage behavior.
+
+With the popup closed, dragging the widget moved its header to another part of the page. Dragging the lower-left grip widened it from 288 to 384 px; collapse/reopen restored the 384 px width. Narrowing the viewport clamped the panel inside it (12 px inset, 376 px width in a measured 400 px CSS viewport). Keyboard geometry and cancellation contracts have focused tests. Layout is in-memory for the current widget, not saved across page reloads.
+
+
 ## v0.7.0
 
 `pnpm check` and 75 tests passed, along with the production build and ZIP checks. The compiled fixture also passed.
