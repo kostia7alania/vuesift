@@ -672,11 +672,11 @@ export const useInspector = () => {
   };
 
   let initialInspectorTarget = Promise.resolve<InspectorTarget | null>(null);
+  const initialTargetRevision = inspectorTargetRevision;
   if (isSidePanel) {
     try {
       stopInspectorTargetSubscription =
         subscribeInspectorTarget(queueInspectorTarget);
-      const initialTargetRevision = inspectorTargetRevision;
       initialInspectorTarget = getInspectorTarget()
         .then((target) =>
           !isDisposed && initialTargetRevision === inspectorTargetRevision
@@ -708,6 +708,7 @@ export const useInspector = () => {
     if (!canRestore()) return;
     if (
       initialTarget &&
+      initialTargetRevision === inspectorTargetRevision &&
       windowId === initialTarget.windowId &&
       getInspectorTargetFrame(initialTarget)
     ) {

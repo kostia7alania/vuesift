@@ -509,6 +509,44 @@ test('an unrelated stored handoff does not block current-document pin restoratio
   assert.deepEqual([...panel.model.pinnedPaths.value], ['data.counter']);
 });
 
+test('clearing a stored handoff during startup prevents restoring that handoff', async (context) => {
+  const storage = createStorage();
+  const options = { storage, inspectFrame: inspectPinFixture };
+  const popup = fixture(context, options);
+  await popup.model.initialize();
+  await pinField(popup.model, 'first', 'data.counter');
+
+  const targetKey = 'vuesift.inspectorTarget.v1';
+  await storage.session.set({
+    [targetKey]: {
+      requestId: 'cleared',
+      tabId: 7,
+      windowId: 1,
+      frameId: 0,
+      documentId: 'initial',
+      token: 'token',
+      componentId: 'second',
+    },
+  });
+
+  const scan = Promise.withResolvers();
+  const panel = fixture(context, {
+    ...options,
+    isSidePanel: true,
+    discoverFrames: () => scan.promise,
+  });
+  const initialization = panel.model.initialize();
+  await new Promise(setImmediate);
+  assert.equal(panel.model.isBusy.value, true);
+  await storage.session.remove(targetKey);
+  scan.resolve([{ frameId: 0, documentId: 'initial' }]);
+  await initialization;
+  await new Promise(setImmediate);
+
+  assert.equal(panel.model.detail.value.id, 'first');
+  assert.deepEqual([...panel.model.pinnedPaths.value], ['data.counter']);
+});
+
 test('pin storage failures are separate from scanning and leave pin state unchanged', async (context) => {
   const storage = createStorage();
   const { model } = fixture(context, {
