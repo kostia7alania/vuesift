@@ -116,6 +116,7 @@ export const usePageWidgetWindow = (panel: Ref<HTMLElement | null>) => {
   };
 
   const startGesture = (mode: Gesture['mode'], event: PointerEvent) => {
+    if (gesture && !gesture.handle.isConnected) releaseGesture();
     if (
       gesture ||
       !panel.value ||
@@ -194,7 +195,10 @@ export const usePageWidgetWindow = (panel: Ref<HTMLElement | null>) => {
       if (!element) return;
       const observer = new ResizeObserver(keepInViewport);
       observer.observe(element);
-      onCleanup(() => observer.disconnect());
+      onCleanup(() => {
+        observer.disconnect();
+        releaseGesture();
+      });
     },
     { flush: 'post' },
   );

@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { effectScope, nextTick, shallowRef } from 'vue';
 import {
   getPageWidgetPosition,
   getPageWidgetWidth,
   getResizedPageWidget,
+  usePageWidgetWindow,
 } from '../src/pages/inspector/pageWidgetWindow.ts';
 
 const viewport = { width: 1024, height: 768 };
@@ -59,4 +61,87 @@ test('resize accepts native bounding boxes with inherited coordinates', () => {
     top: 570,
     width: 276,
   });
+});
+
+test('a removed panel or resize handle cannot block the next drag', async (t) => {
+  class Handle {
+    isConnected = true;
+    captured = null;
+
+    setPointerCapture(pointerId) {
+      this.captured = pointerId;
+    }
+
+    hasPointerCapture(pointerId) {
+      return this.captured === pointerId;
+    }
+
+    releasePointerCapture() {
+      this.captured = null;
+    }
+  }
+
+  const globals = {
+    HTMLElement: Handle,
+    ResizeObserver: class {
+      observe() {}
+      disconnect() {}
+    },
+    window: {
+      innerWidth: viewport.width,
+      innerHeight: viewport.height,
+      addEventListener() {},
+      removeEventListener() {},
+    },
+  };
+  for (const [name, value] of Object.entries(globals)) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { configurable: true, value });
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, name, previous);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+
+  const panel = shallowRef(null);
+  const scope = effectScope();
+  const { moveEvents, resizeEvents } = scope.run(() =>
+    usePageWidgetWindow(panel),
+  );
+  const pointerDown = (handle, pointerId) => ({
+    currentTarget: handle,
+    pointerId,
+    isPrimary: true,
+    button: 0,
+    clientX: docked.left,
+    clientY: docked.top,
+    preventDefault() {},
+  });
+
+  try {
+    panel.value = { getBoundingClientRect: () => docked };
+    await nextTick();
+
+    const initial = new Handle();
+    moveEvents.pointerdown(pointerDown(initial, 1));
+    assert.equal(initial.captured, 1);
+    initial.isConnected = false;
+    panel.value = null;
+    await nextTick();
+    assert.equal(initial.captured, null);
+
+    panel.value = { getBoundingClientRect: () => docked };
+    await nextTick();
+    const resize = new Handle();
+    resizeEvents.pointerdown(pointerDown(resize, 2));
+    assert.equal(resize.captured, 2);
+
+    resize.isConnected = false;
+    const collapsed = new Handle();
+    moveEvents.pointerdown(pointerDown(collapsed, 3));
+    assert.equal(resize.captured, null);
+    assert.equal(collapsed.captured, 3);
+  } finally {
+    scope.stop();
+  }
 });
