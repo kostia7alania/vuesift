@@ -4,7 +4,7 @@ Vue 2 & 3 in DEV and PROD. Even in nested iframes.
 
 Download **VueTweak-Chrome.zip** to inspect Vue 2 and Vue 3 components and edit live state in Chrome. Production builds must retain references to component instances.
 
-Pick a frame, highlight the component on the page, and filter state by key, path or value. Pin a field, copy its value or path, and undo an edit while the value still matches. You can also expose the component in the frame’s Console on demand.
+Pick a frame and press `/` to find the component. The tree marks your selection. Pinned fields stay together and Undo names the field you changed. Pin a field, copy its value or path, and undo an edit while the value still matches. You can also expose the component in the frame’s Console on demand.
 
 Pinned fields survive reopening the popup and reloading the same page when its frame and component tree path can be identified. Values are read again; edits are never replayed. Browser restart or extension reload/update clears pins.
 

@@ -28,7 +28,7 @@
       <USwitch
         v-model="isAutoScanEnabled"
         size="xs"
-        class="tw:ms-auto tw:me-1 tw:min-h-7 tw:cursor-pointer tw:items-center"
+        class="vt-auto tw:ms-auto tw:me-1 tw:min-h-7 tw:cursor-pointer tw:items-center"
         :label="t('autoScanLabel')"
         :aria-label="t('autoScan')"
         :ui="{
@@ -421,6 +421,25 @@ onUnmounted(() => window.removeEventListener('keydown', focusSearch));
   }
   .vt-actions :deep(button) {
     padding-inline: 0.38rem;
+  }
+}
+@media (max-width: 379px) {
+  .vt-toolbar {
+    position: relative;
+    padding-inline: 8px;
+    row-gap: 5px;
+  }
+  .vt-auto {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 6px;
+  }
+  .vt-actions {
+    gap: 4px;
+  }
+  .vt-actions :deep(button) {
+    gap: 4px;
+    padding-inline: 5px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

@@ -161,7 +161,9 @@ test('manual scan reports progress while inspection is pending and completion af
   assert.equal(await scan, true);
   assert.equal(model.isBusy.value, false);
   assert.equal(model.isStatusError.value, false);
-  assert.match(model.statusText.value, /^scanCompleted:summary:0:0:1:.+$/);
+  assert.equal(model.summary.value, 'summary:0:0:1');
+  assert.match(model.statusText.value, /^scanUpdatedAt:.+$/);
+  assert.ok(!model.statusText.value.includes(model.summary.value));
 });
 
 test('failed frame discovery clears the busy state and reports its error', async (context) => {
@@ -214,7 +216,7 @@ test('a scan from the previous document cannot finish a newer scan after navigat
   assert.equal(await currentScan, true);
   assert.equal(model.frames.value[0]?.documentId, 'current');
   assert.equal(model.isBusy.value, false);
-  assert.match(model.statusText.value, /^scanCompleted:/);
+  assert.match(model.statusText.value, /^scanUpdatedAt:/);
 });
 
 test('a stale component hover neither replaces a newer outline nor clears it', async (context) => {
@@ -583,7 +585,7 @@ test('pin storage failures are separate from scanning and leave pin state unchan
   });
   await model.initialize();
   assert.equal(model.pinError.value, 'statePinsReadFailed');
-  assert.match(model.statusText.value, /^scanCompleted:/);
+  assert.match(model.statusText.value, /^scanUpdatedAt:/);
   await pinField(model, 'first', 'data.counter');
   assert.equal(model.pinError.value, 'statePinWriteFailed');
   assert.deepEqual([...model.pinnedPaths.value], []);
@@ -774,7 +776,7 @@ test('a corrupted session bookmark is ignored during startup', async (context) =
   });
   await model.initialize();
   assert.equal(model.detail.value, null);
-  assert.match(model.statusText.value, /^scanCompleted:/);
+  assert.match(model.statusText.value, /^scanUpdatedAt:/);
 });
 
 test('history and hash navigation change open-panel bookmarks without a scan', async (context) => {

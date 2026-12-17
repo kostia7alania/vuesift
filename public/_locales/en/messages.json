@@ -12,7 +12,7 @@
     "message": "Finding components…"
   },
   "filterState": {
-    "message": "Filter state by key, path or value…"
+    "message": "Key, path or value…"
   },
   "clearStateFilter": {
     "message": "Clear state filter"
@@ -75,7 +75,7 @@
     "message": "Component state"
   },
   "selectComponent": {
-    "message": "Select a component on the left."
+    "message": "Select a component in the tree."
   },
   "footer": {
     "message": "Edits can trigger app requests. Undo restores only the field value."
@@ -433,11 +433,11 @@
       }
     }
   },
-  "scanCompleted": {
+  "scanUpdatedAt": {
     "message": "Updated at $TIME$",
     "placeholders": {
       "time": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   }

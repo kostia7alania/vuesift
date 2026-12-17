@@ -35,7 +35,7 @@
       {{ t(pinError) }}
     </p>
     <template v-if="component && frame">
-      <div class="state-tools tw:mt-2.5 tw:flex tw:items-center tw:gap-1.5">
+      <div class="state-tools tw:mt-1 tw:flex tw:items-center tw:gap-1.5">
         <UInput
           v-model="search"
           size="sm"
@@ -721,6 +721,19 @@ const displayedSections = computed<PanelSection[]>(() => {
 <style scoped>
 .state-panel {
   container-type: inline-size;
+  scroll-padding-block-start: 5rem;
+}
+
+.state-tools {
+  position: sticky;
+  top: -0.625rem;
+  z-index: 2;
+  padding-block: 0.375rem;
+  background: var(--ui-bg);
+}
+
+.state-tools + * {
+  margin-top: 0.125rem;
 }
 
 .state-code {
@@ -745,7 +758,7 @@ const displayedSections = computed<PanelSection[]>(() => {
 
 .state-key {
   flex-shrink: 0;
-  max-width: clamp(20%, 100% - 12.75rem, 40%);
+  max-width: clamp(20%, 100% - 12.25rem, 40%);
 }
 
 .state-editing .state-key {
@@ -758,7 +771,7 @@ const displayedSections = computed<PanelSection[]>(() => {
   }
 }
 
-@container (max-width: 22rem) {
+@container (max-width: 25rem) {
   .state-tools {
     flex-wrap: wrap;
   }

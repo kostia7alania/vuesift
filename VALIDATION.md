@@ -1,5 +1,13 @@
 # Validation status
 
+## v0.6.0
+
+Both localized production popups fit at 790 × 585. On a page with nested Vue 2 and Vue 3 production fixtures, the pinned Vue 3 count stayed at 2 during editing, changed to 7 on save, and returned to 2 on Undo. The Vue 2 example showed the saved data.count and expanded settings together.
+
+Checked the side panel in English and Russian at 280, 320, 390, 480, 740 and 790 px wide. The slash shortcut, keyboard navigation, pin, edit, cancel, save, undo and automatic frame discovery worked. The panel keeps the filter and undo action in view while scrolling. These tests used a disposable browser with simulated Chrome APIs. Installed extension and site permission flows remain separate checks.
+
+Local validation passed with pnpm check, all 60 tests, the production build, ZIP and package checks.
+
 ## v0.5.4
 
 The reload bookmark change passes `pnpm check` and 60 tests. New contracts cover replacement document/frame/component IDs, fresh values, name/position paths, manual and automatic rediscovery, distinct parent queries/frame hashes/component paths, ambiguous sibling frames, corrupted metadata, SPA route changes during hashing and reload during an in-flight detail read. Mutation and undo guards are unchanged.
