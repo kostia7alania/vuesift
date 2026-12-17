@@ -38,9 +38,9 @@
             ? 'tw:border-s-primary'
             : 'tw:border-s-transparent'
         "
-        @pointerenter="emit('highlight', frame)"
+        @pointerover="highlightFrameRow($event, frame)"
         @pointerleave="clearPointerHighlight($event, frame)"
-        @focusin="emit('highlight', frame)"
+        @focusin="highlightFrameRow($event, frame)"
         @focusout="clearFocusHighlight($event, frame)"
       >
         <UTooltip
@@ -125,6 +125,10 @@
               "
               @toggle="toggleTreeItem"
               @update:expanded="updateView(key, { expanded: $event })"
+              @pointerover="highlightComponentRow($event, frame)"
+              @pointerout="clearComponentRow($event, frame)"
+              @focusin="highlightComponentRow($event, frame)"
+              @focusout="clearComponentRow($event, frame)"
             >
               <template #item="{ item, expanded }">
                 <UTooltip
@@ -151,6 +155,7 @@
                 <UTooltip :text="t('selectComponentHint', [item.label])">
                   <span
                     class="tw:flex tw:min-w-0 tw:flex-1 tw:items-center tw:justify-between tw:gap-1"
+                    :data-component-id="item.id"
                   >
                     <span class="tw:min-w-0 tw:truncate">{{ item.label }}</span>
                     <span class="tw:shrink-0 tw:text-muted"
@@ -254,6 +259,8 @@ const emit = defineEmits<{
   'select-frame': [frame: InspectionFrame];
   highlight: [frame: InspectionFrame];
   'clear-highlight': [frame: InspectionFrame];
+  'highlight-component': [frame: InspectionFrame, id: string];
+  'clear-component-highlight': [frame: InspectionFrame, id: string];
   allow: [frame: InspectionFrame];
 }>();
 const frameList = useTemplateRef<HTMLElement>('frameList');
@@ -430,6 +437,43 @@ watch(
   revealSelection,
   { immediate: true },
 );
+
+const getComponentRow = (target: EventTarget | null) =>
+  target instanceof Element ? target.closest('[role="treeitem"]') : null;
+
+const getRowComponentId = (row: Element | null) =>
+  row?.querySelector<HTMLElement>('[data-component-id]')?.dataset.componentId;
+
+const highlightFrameRow = (event: Event, frame: InspectionFrame) => {
+  if (!getComponentRow(event.target)) emit('highlight', frame);
+};
+
+const highlightComponentRow = (
+  event: PointerEvent | FocusEvent,
+  frame: InspectionFrame,
+) => {
+  const row = getComponentRow(event.target);
+  if (row === getComponentRow(event.relatedTarget)) return;
+  const id = getRowComponentId(row);
+  if (id) emit('highlight-component', frame, id);
+};
+
+const clearComponentRow = (
+  event: PointerEvent | FocusEvent,
+  frame: InspectionFrame,
+) => {
+  const row = getComponentRow(event.target);
+  if (
+    !row ||
+    row === getComponentRow(event.relatedTarget) ||
+    (event.type === 'focusout'
+      ? row.matches(':hover')
+      : row === getComponentRow(document.activeElement))
+  )
+    return;
+  const id = getRowComponentId(row);
+  if (id) emit('clear-component-highlight', frame, id);
+};
 
 const clearPointerHighlight = (event: PointerEvent, frame: InspectionFrame) => {
   const group = event.currentTarget;

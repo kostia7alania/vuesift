@@ -356,3 +356,65 @@ test('Existing Vue 3 app record prevents duplicate registration', async () => {
   assert.equal(result.attachment.alreadyRegistered, true);
   assert.equal(result.attachment.requested, false);
 });
+
+test('component bounds require the document token and a connected local Vue 2 root', async () => {
+  const f = fixture(vue2);
+  f.evaluate(`
+    document.documentElement = { clientWidth: 100, clientHeight: 100 };
+    child.$el = {
+      nodeType: 1, ownerDocument: document, isConnected: true,
+      getClientRects: () => [{left: -5, top: 10, right: 30, bottom: 20}],
+    };
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const request = { op: 'bounds', id: components[1].id };
+  assert.equal((await f.run(request)).ok, false);
+  assert.equal((await f.run({ ...request, token: 'stale' })).ok, false);
+  assert.deepEqual(structuredClone(await f.run({ ...request, token })), {
+    ok: true,
+    rects: [{ x: 0, y: 10, width: 30, height: 10 }],
+  });
+  f.evaluate('child.$el.isConnected = false');
+  assert.equal((await f.run({ ...request, token })).rects.length, 0);
+  f.evaluate('child.$el.isConnected = true; child.$el.ownerDocument = {}');
+  assert.equal((await f.run({ ...request, token })).rects.length, 0);
+});
+
+test('retained Vue 3 production fragments outline live branches without crossing documents', async () => {
+  const f = fixture(`
+    const container = {};
+    globalThis.document = {
+      documentElement: {clientWidth: 100, clientHeight: 100},
+      querySelectorAll: () => [container],
+      createRange: () => ({
+        selectNodeContents() {},
+        getClientRects: () => [{left: 0, top: 0, right: 4, bottom: 5}],
+      }),
+    };
+    const el = (left, ownerDocument = document) => ({
+      nodeType: 1, ownerDocument, isConnected: true,
+      getClientRects: () => [{left, top: 10, right: left + 5, bottom: 20}],
+    });
+    const live = {el: el(40)};
+    const inactive = {el: el(55)};
+    const text = {el: {nodeType: 3, isConnected: true, ownerDocument: document, textContent: 'root text'}};
+    const app = {version: '3.5.0', _container: container};
+    const root = {uid: 0, type: {name: 'Fragment'}, appContext: {app}, subTree: {
+      el: {nodeType: 8, isConnected: true, ownerDocument: document},
+      children: [
+        text,
+        {suspense: {activeBranch: live, pendingBranch: inactive}},
+        {el: el(65, {})},
+        {el: el(150)},
+      ],
+    }};
+    container.__vue_app__ = app;
+    container._vnode = {component: root};
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const result = await f.run({ op: 'bounds', id: components[0].id, token });
+  assert.deepEqual(structuredClone(result.rects), [
+    { x: 0, y: 0, width: 4, height: 5 },
+    { x: 40, y: 10, width: 5, height: 10 },
+  ]);
+});

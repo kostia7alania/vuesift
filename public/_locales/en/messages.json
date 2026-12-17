@@ -279,6 +279,18 @@
   "autoScanHint": {
     "message": "Scan all accessible frames every 2 seconds while idle, including frames where Vue loads later."
   },
+  "highlightComponent": {
+    "message": "Highlight component"
+  },
+  "helpHighlightComponent": {
+    "message": "Briefly outline the selected component on the page."
+  },
+  "componentHighlighted": {
+    "message": "Component highlighted."
+  },
+  "componentBoundsUnavailable": {
+    "message": "This component has no visible DOM in its frame."
+  },
   "reloadExtension": {
     "message": "Restart VueSift"
   },

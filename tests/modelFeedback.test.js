@@ -22,7 +22,10 @@ const source = stripTypeScriptTypes(
   .replace('export const useInspector', 'const useInspector');
 const script = new Script(`${source}\nuseInspector();`);
 
-const fixture = (testContext, { inspectFrame, discoverFrames } = {}) => {
+const fixture = (
+  testContext,
+  { inspectFrame, discoverFrames, highlightFrame, clearFrameHighlight } = {},
+) => {
   const scope = effectScope();
   testContext.after(() => scope.stop());
   const navigationListeners = new Set();
@@ -40,6 +43,11 @@ const fixture = (testContext, { inspectFrame, discoverFrames } = {}) => {
       window: new EventTarget(),
       t: (key, substitutions = []) => [key, ...substitutions].join(':'),
       inspectFrame,
+      highlightFrame,
+      clearFrameHighlight,
+      crypto,
+      setInterval,
+      clearInterval,
       browser: {
         tabs: {
           query: async () => [{ id: 7, windowId: 1 }],
@@ -134,4 +142,45 @@ test('a scan from the previous document cannot finish a newer scan after navigat
   assert.equal(model.frames.value[0]?.documentId, 'current');
   assert.equal(model.isBusy.value, false);
   assert.match(model.statusText.value, /^scanCompleted:/);
+});
+
+test('a stale component hover neither replaces a newer outline nor clears it', async (context) => {
+  const staleBounds = Promise.withResolvers();
+  const currentOutline = Promise.withResolvers();
+  const outlines = [];
+  const clears = [];
+  const { model, navigate } = fixture(context, {
+    inspectFrame(_tabId, _frame, request) {
+      if (request.op === 'scan')
+        return {
+          token: 'token',
+          components: [{ id: 'first' }, { id: 'next' }],
+        };
+      if (request.id === 'first') return staleBounds.promise;
+      return Promise.resolve({
+        rects: [{ x: 1, y: 2, width: 10, height: 20 }],
+      });
+    },
+    async highlightFrame(_tabId, _frame, id) {
+      outlines.push(id);
+      currentOutline.resolve();
+      return true;
+    },
+    async clearFrameHighlight(_tabId, _frame, id) {
+      clears.push(id);
+    },
+  });
+  await model.scan();
+  const [frame] = model.frames.value;
+  model.highlightHoveredComponent(frame, 'first');
+  model.highlightHoveredComponent(frame, 'next');
+  await currentOutline.promise;
+  model.clearHoveredComponent(frame, 'first');
+  staleBounds.resolve({ rects: [{ x: 0, y: 0, width: 5, height: 5 }] });
+  await staleBounds.promise;
+  await Promise.resolve();
+  assert.equal(outlines.length, 1);
+  assert.equal(clears.includes(outlines[0]), false);
+  navigate('new-document');
+  assert.equal(clears.includes(outlines[0]), true);
 });

@@ -77,13 +77,15 @@ export const useInspector = () => {
   let inspectorTargetRevision = 0;
   let isApplyingInspectorTarget = false;
   let stopInspectorTargetSubscription: (() => void) | null = null;
-  let hoveredFrame: {
+  type ActiveHighlight = {
     tabId: number;
     frame: InspectionFrame;
     id: string;
-    timer: ReturnType<typeof setInterval> | null;
-    isPending: boolean;
-  } | null = null;
+    componentId?: string;
+    isTransient: boolean;
+    timer?: ReturnType<typeof setInterval>;
+  };
+  let activeHighlight: ActiveHighlight | null = null;
   const isSidePanel = location.pathname.endsWith('/sidepanel.html');
 
   const componentCount = computed(() =>
@@ -169,63 +171,155 @@ export const useInspector = () => {
     };
   };
 
-  const clearHoveredFrame = (frame?: InspectionFrame) => {
-    const previous = hoveredFrame;
+  const clearHighlight = () => {
+    const previous = activeHighlight;
+    if (!previous) return;
+    activeHighlight = null;
+    clearInterval(previous.timer);
+    void clearFrameHighlight(previous.tabId, previous.frame, previous.id);
+  };
+
+  const clearHoveredFrame = (frame: InspectionFrame) => {
     if (
-      !previous ||
-      (frame &&
-        (previous.frame.frameId !== frame.frameId ||
-          previous.frame.documentId !== frame.documentId))
+      activeHighlight &&
+      !activeHighlight.componentId &&
+      getIsSameFrame(activeHighlight.frame, frame)
+    )
+      clearHighlight();
+  };
+
+  const clearHoveredComponent = (frame?: InspectionFrame, id?: string) => {
+    if (
+      activeHighlight?.componentId &&
+      !activeHighlight.isTransient &&
+      (!frame || getIsSameFrame(activeHighlight.frame, frame)) &&
+      (!id || activeHighlight.componentId === id)
+    )
+      clearHighlight();
+  };
+
+  const showHighlight = async (
+    current: ActiveHighlight,
+  ): Promise<'shown' | 'unavailable' | 'cancelled'> => {
+    const { tabId, frame, componentId, id } = current;
+    let geometry: Parameters<typeof highlightFrame>[3];
+    if (componentId) {
+      const { rects } = await inspectFrame<'bounds'>(tabId, frame, {
+        op: 'bounds',
+        id: componentId,
+      });
+      if (activeHighlight !== current) return 'cancelled';
+      if (!rects.length) return 'unavailable';
+      geometry = {
+        name:
+          frame.components.find((item) => item.id === componentId)?.name ??
+          'Vue',
+        rects,
+      };
+    }
+    const isShown = await highlightFrame(tabId, frame, id, geometry);
+    if (activeHighlight !== current) {
+      await clearFrameHighlight(tabId, frame, id);
+      return 'cancelled';
+    }
+    return isShown ? 'shown' : 'cancelled';
+  };
+
+  const startHighlight = (
+    targetTabId: number,
+    frame: InspectionFrame,
+    componentId?: string,
+    isTransient = false,
+  ) => {
+    clearHighlight();
+    const current: ActiveHighlight = {
+      tabId: targetTabId,
+      frame,
+      id: crypto.randomUUID(),
+      componentId,
+      isTransient,
+    };
+    activeHighlight = current;
+    return current;
+  };
+
+  const highlightHovered = (frame: InspectionFrame, componentId?: string) => {
+    if (tabId === null || isPickingFrame.value || isDisposed || isBusy.value)
+      return;
+    if (
+      activeHighlight?.tabId === tabId &&
+      !activeHighlight.isTransient &&
+      activeHighlight.componentId === componentId &&
+      getIsSameFrame(activeHighlight.frame, frame)
     )
       return;
-    hoveredFrame = null;
-    if (previous.timer !== null) clearInterval(previous.timer);
-    void clearFrameHighlight(previous.tabId, previous.frame, previous.id).catch(
-      () => {},
-    );
+    const current = startHighlight(tabId, frame, componentId);
+    let isPending = false;
+    const renewHighlight = async () => {
+      if (activeHighlight !== current || isPending) return;
+      isPending = true;
+      try {
+        const result = await showHighlight(current);
+        if (activeHighlight === current && result === 'unavailable')
+          clearHighlight();
+      } catch {
+        if (activeHighlight === current && componentId) clearHighlight();
+      } finally {
+        isPending = false;
+      }
+    };
+    current.timer = setInterval(renewHighlight, 750);
+    void renewHighlight();
   };
 
   const highlightHoveredFrame = (frame: InspectionFrame) => {
-    if (tabId === null || isPickingFrame.value || isDisposed) return;
+    highlightHovered(frame);
+  };
+  const highlightHoveredComponent = (frame: InspectionFrame, id: string) => {
+    if (frame.documentId && frame.token) highlightHovered(frame, id);
+  };
+  const highlightSelectedComponent = async () => {
+    const frame = detailFrame.value;
+    const component = detail.value;
     if (
-      hoveredFrame?.tabId === tabId &&
-      hoveredFrame.frame.frameId === frame.frameId &&
-      hoveredFrame.frame.documentId === frame.documentId
+      tabId === null ||
+      isBusy.value ||
+      isPickingFrame.value ||
+      isDisposed ||
+      !frame ||
+      !component ||
+      !getIsSelected(frame, component.id)
     )
       return;
-    clearHoveredFrame();
-    const current: NonNullable<typeof hoveredFrame> = {
-      tabId,
-      frame,
-      id: crypto.randomUUID(),
-      timer: null,
-      isPending: false,
-    };
-    hoveredFrame = current;
-    const renewHighlight = () => {
-      if (current !== hoveredFrame || current.isPending) return;
-      current.isPending = true;
-      void highlightFrame(current.tabId, frame, current.id)
-        .then(() => {
-          if (current !== hoveredFrame)
-            void clearFrameHighlight(current.tabId, frame, current.id).catch(
-              () => {},
-            );
-        })
-        .catch(() => {})
-        .finally(() => {
-          current.isPending = false;
-        });
-    };
-    renewHighlight();
-    current.timer = setInterval(renewHighlight, 750);
+    const current = startHighlight(tabId, frame, component.id, true);
+    try {
+      const result = await showHighlight(current);
+      if (activeHighlight !== current || result === 'cancelled') return;
+      setStatus(
+        t(
+          result === 'shown'
+            ? 'componentHighlighted'
+            : 'componentBoundsUnavailable',
+        ),
+        result === 'unavailable',
+      );
+      if (result === 'unavailable') clearHighlight();
+    } catch (error) {
+      if (activeHighlight === current) {
+        clearHighlight();
+        setStatus(getErrorText(error), true);
+      }
+    }
   };
+
+  watch(search, () => clearHoveredComponent());
 
   const select = async (
     frame: InspectionFrame,
     id: string,
     requestedRevision = ++revision,
   ) => {
+    if (activeHighlight?.isTransient) clearHighlight();
     edit.value = null;
     editError.value = '';
     selectedFrameId.value = frame.frameId;
@@ -257,6 +351,7 @@ export const useInspector = () => {
     const first = frame.components[0];
     if (first) return await select(frame, first.id);
     else {
+      if (activeHighlight?.isTransient) clearHighlight();
       revision += 1;
       edit.value = null;
       editError.value = '';
@@ -270,7 +365,7 @@ export const useInspector = () => {
 
   const scan = async () => {
     if (isBusy.value) return;
-    clearHoveredFrame();
+    clearHighlight();
     isBusy.value = true;
     setStatus(t('scanning'));
     const requestedRevision = ++revision;
@@ -368,15 +463,20 @@ export const useInspector = () => {
       windowId = snapshot.windowId;
       frames.value = snapshot.frames;
       summary.value = getSummaryText();
-      const currentHighlight = hoveredFrame;
+      const currentHighlight = activeHighlight;
       if (
         currentHighlight &&
         (currentHighlight.tabId !== tabId ||
-          !frames.value.some((frame) =>
-            getIsSameFrame(currentHighlight.frame, frame),
+          !frames.value.some(
+            (frame) =>
+              getIsSameFrame(currentHighlight.frame, frame) &&
+              (!currentHighlight.componentId ||
+                frame.components.some(
+                  (item) => item.id === currentHighlight.componentId,
+                )),
           ))
       )
-        clearHoveredFrame();
+        clearHighlight();
       const currentFrame =
         previousSelection &&
         previousFrame &&
@@ -583,7 +683,7 @@ export const useInspector = () => {
     const candidates = frames.value;
     const controller = new AbortController();
     pickerController = controller;
-    clearHoveredFrame();
+    clearHighlight();
     isPickingFrame.value = true;
     isBusy.value = true;
     setStatus(t('pickingFrame'));
@@ -655,7 +755,7 @@ export const useInspector = () => {
 
   const stopFrameInteractions = () => {
     pickerController?.abort();
-    clearHoveredFrame();
+    clearHighlight();
   };
   const handleVisibilityChange = () => {
     if (document.visibilityState === 'hidden') stopFrameInteractions();
@@ -692,8 +792,10 @@ export const useInspector = () => {
     tabId: number;
     frameId: number;
   }) => {
-    if (navigation.tabId === tabId && navigation.frameId === 0)
-      resetActivePage();
+    if (navigation.tabId !== tabId) return;
+    if (navigation.frameId === 0) resetActivePage();
+    else if (navigation.frameId === activeHighlight?.frame.frameId)
+      clearHighlight();
   };
   document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('pagehide', stopFrameInteractions);
@@ -898,6 +1000,7 @@ export const useInspector = () => {
     detailFrame,
     edit,
     isBusy,
+    isReadingState,
     isPickingFrame,
     isAutoScanEnabled,
     isPanelReloadRequired,
@@ -922,6 +1025,9 @@ export const useInspector = () => {
     selectFrame,
     highlightHoveredFrame,
     clearHoveredFrame,
+    highlightHoveredComponent,
+    clearHoveredComponent,
+    highlightSelectedComponent,
     startFramePicker,
     cancelFramePicker,
   };

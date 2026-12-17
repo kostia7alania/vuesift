@@ -279,6 +279,18 @@
   "autoScanHint": {
     "message": "Повторять поиск во всех доступных фреймах каждые 2 секунды, когда инспектор свободен. Находит и Vue, загруженный позже."
   },
+  "highlightComponent": {
+    "message": "Подсветить компонент"
+  },
+  "helpHighlightComponent": {
+    "message": "Ненадолго показать границы выбранного компонента на странице."
+  },
+  "componentHighlighted": {
+    "message": "Компонент подсвечен."
+  },
+  "componentBoundsUnavailable": {
+    "message": "У компонента нет видимых DOM-элементов в этом фрейме."
+  },
   "reloadExtension": {
     "message": "Перезапустить VueSift"
   },

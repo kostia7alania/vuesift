@@ -1,5 +1,6 @@
 import type {
   ComponentDetail,
+  ComponentRect,
   ComponentSummary,
   DevtoolsAttachment,
   InspectionRequest,
@@ -44,7 +45,10 @@ export async function inspectVue(
     };
     if (!existingRegistry)
       Object.defineProperty(globalThis, registryKey, { value: registry });
-    if (request.token && request.token !== registry.token)
+    if (
+      (request.token || request.op === 'bounds') &&
+      request.token !== registry.token
+    )
       throw new Error('Document changed. Scan again.');
     const forbidden = new Set(['__proto__', 'prototype', 'constructor']);
     function assertKey(key: unknown): asserts key is string {
@@ -66,6 +70,52 @@ export async function inspectVue(
         name ||
         ((isV2(vm) ? vm.$parent : vm.parent) ? 'Anonymous component' : 'Root')
       );
+    };
+    const getComponentBounds = (vm: RuntimeObject): ComponentRect[] => {
+      const rects: ComponentRect[] = [];
+      const nodes = new Set<Node>();
+      const vnodes = new Set<RuntimeObject>();
+      const { clientWidth, clientHeight } = document.documentElement;
+      const addNode = (node: Node | undefined): boolean => {
+        if (!node?.isConnected || node.ownerDocument !== document) return false;
+        if (nodes.has(node)) return true;
+        nodes.add(node);
+        let boxes: DOMRectList;
+        if (node.nodeType === 1) boxes = (node as Element).getClientRects();
+        else if (node.nodeType === 3 && node.textContent) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          boxes = range.getClientRects();
+        } else return false;
+        for (const box of boxes) {
+          if (rects.length >= 80) break;
+          const x = Math.max(0, box.left);
+          const y = Math.max(0, box.top);
+          const width = Math.min(clientWidth, box.right) - x;
+          const height = Math.min(clientHeight, box.bottom) - y;
+          if (width > 0 && height > 0) rects.push({ x, y, width, height });
+        }
+        return true;
+      };
+      const visit = (vnode: RuntimeObject | undefined, depth = 0): void => {
+        if (
+          !vnode ||
+          typeof vnode !== 'object' ||
+          vnodes.has(vnode) ||
+          depth > 100 ||
+          vnodes.size >= 3000 ||
+          rects.length >= 80
+        )
+          return;
+        vnodes.add(vnode);
+        if (vnode.component) visit(vnode.component.subTree, depth + 1);
+        else if (vnode.suspense) visit(vnode.suspense.activeBranch, depth + 1);
+        else if (!addNode(vnode.el) && Array.isArray(vnode.children))
+          for (const child of vnode.children) visit(child, depth + 1);
+      };
+      if (isV2(vm)) addNode(vm.$el);
+      else visit(vm.subTree);
+      return rects;
     };
     const idFor = (vm: RuntimeObject): string => {
       const existingId = registry.ids.get(vm);
@@ -451,6 +501,8 @@ export async function inspectVue(
       throw new Error('Component was removed. Scan again.');
     if (request.op === 'detail') return { ok: true, component: detail(vm) };
     if (request.op === 'attach') return { ok: true, attachment: attach(vm) };
+    if (request.op === 'bounds')
+      return { ok: true, rects: getComponentBounds(vm) };
     if (request.op !== 'set') throw new Error('Unknown operation.');
     assertKey(request.key);
     const state = scopes(vm)[request.scope];
