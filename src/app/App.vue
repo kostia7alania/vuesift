@@ -5,10 +5,11 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { UApp } from '@/shared/ui';
 import { en, ru } from '@nuxt/ui/locale';
 import { getIsRussianLocale } from '@/shared/lib';
 import { InspectorPage } from '@/pages/inspector';
 
-const locale = getIsRussianLocale() ? ru : en;
+const locale = computed(() => (getIsRussianLocale() ? ru : en));
 </script>

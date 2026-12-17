@@ -32,7 +32,9 @@ export default defineConfig({
           checkbox: {
             slots: {
               root: 'tw:min-h-6 tw:cursor-pointer tw:items-center tw:has-disabled:cursor-not-allowed',
-              base: 'tw:min-h-6 tw:min-w-6 tw:cursor-pointer tw:disabled:cursor-not-allowed',
+              container: 'tw:min-h-6',
+              base: 'tw:relative tw:grid tw:min-h-6 tw:min-w-6 tw:cursor-pointer tw:place-items-center tw:ring-0 tw:before:pointer-events-none tw:before:absolute tw:before:inset-1 tw:before:rounded-sm tw:before:border tw:before:border-accented tw:disabled:cursor-not-allowed tw:focus-visible:outline-primary',
+              indicator: 'tw:relative tw:size-4 tw:rounded-sm',
               label: 'tw:cursor-pointer',
             },
           },

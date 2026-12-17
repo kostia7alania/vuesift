@@ -1,87 +1,103 @@
 <template>
   <section
     v-if="rows.length"
+    ref="panel"
     class="tw:relative tw:overflow-hidden tw:rounded-[9px] tw:border tw:border-default tw:bg-default tw:text-default tw:shadow-[0_9px_32px_rgba(0,0,0,.45)]"
-    :class="
-      isCollapsed ? 'tw:w-max' : 'tw:w-[288px] tw:max-w-[calc(100vw_-_24px)]'
-    "
+    :class="{ 'tw:w-max': isCollapsed }"
+    :style="isCollapsed ? undefined : { width: `${width}px` }"
     :aria-label="t('pageControlsTitle')"
   >
-    <svg
-      viewBox="0 0 100 100"
-      aria-hidden="true"
-      class="tw:pointer-events-none tw:absolute tw:start-[7px] tw:size-[22px]"
-      :class="isCollapsed ? 'tw:top-[5px]' : 'tw:top-[7px]'"
+    <header
+      class="tw:flex tw:min-h-[32px] tw:items-center tw:gap-[3px] tw:bg-muted tw:px-[5px]"
+      :class="{ 'tw:min-h-[36px] tw:border-b tw:border-default': !isCollapsed }"
     >
-      <rect width="100" height="100" rx="23" fill="#101820" />
-      <path d="M10 20h20l30 60H40Z" fill="#36BB8B" />
-      <path d="M70 20h20L60 80H40Z" fill="#62E4B7" />
-      <circle cx="69" cy="42" r="16" fill="#101820" />
-      <circle cx="69" cy="42" r="12" fill="#A49AFF" />
-      <circle cx="69" cy="42" r="4" fill="#F5F7F2" />
-    </svg>
-    <UTooltip v-if="isCollapsed" :text="t('pageControlsExpand')">
-      <UButton
-        ref="collapseButton"
-        type="button"
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        class="tw:min-h-[32px] tw:gap-[7px] tw:pe-[9px] tw:ps-[33px] tw:py-[3px]"
-        :aria-label="`${t('pageControlsExpand')} (${rows.length})`"
-        :aria-expanded="false"
-        @click="toggleCollapsed"
-      >
-        <span class="tw:text-[12px] tw:text-(--vt-iris)">{{
-          rows.length
-        }}</span>
-        <UIcon
-          name="i-lucide-chevron-up"
-          class="tw:size-[13px] tw:text-muted"
-        />
-      </UButton>
-    </UTooltip>
-    <template v-else>
-      <header
-        class="tw:flex tw:min-h-[36px] tw:items-center tw:gap-[5px] tw:border-b tw:border-default tw:bg-muted tw:pe-[7px] tw:ps-[31px]"
-      >
-        <h1
-          class="tw:min-w-0 tw:flex-1 tw:truncate tw:ps-[2px] tw:text-[12px]/[16px] tw:font-semibold"
+      <UTooltip :text="t('pageControlsMoveHint')">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          class="tw:min-h-[24px] tw:min-w-[24px] tw:shrink-0 tw:cursor-grab tw:touch-none tw:select-none tw:gap-1 tw:px-0.5 tw:py-0 tw:active:cursor-grabbing"
+          :class="{ 'tw:min-w-0 tw:flex-1 tw:justify-start': !isCollapsed }"
+          :aria-label="t('pageControlsMove')"
+          v-on="moveEvents"
         >
-          VueTweak
-        </h1>
-        <UTooltip :text="t('pageControlsRefresh')">
-          <UButton
-            type="button"
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            icon="i-lucide-refresh-cw"
-            :class="headerButtonClass"
-            :ui="headerButtonUi"
-            :loading="isReading"
-            :disabled="Boolean(draft || pendingId)"
-            :aria-label="t('pageControlsRefresh')"
-            @click="refresh"
+          <svg
+            viewBox="0 0 100 100"
+            aria-hidden="true"
+            class="tw:size-[22px] tw:shrink-0"
+          >
+            <rect width="100" height="100" rx="23" fill="#101820" />
+            <path d="M10 20h20l30 60H40Z" fill="#36BB8B" />
+            <path d="M70 20h20L60 80H40Z" fill="#62E4B7" />
+            <circle cx="69" cy="42" r="16" fill="#101820" />
+            <circle cx="69" cy="42" r="12" fill="#A49AFF" />
+            <circle cx="69" cy="42" r="4" fill="#F5F7F2" />
+          </svg>
+          <span
+            v-if="!isCollapsed"
+            class="tw:truncate tw:text-[12px]/[16px] tw:font-semibold"
+            >VueTweak</span
+          >
+          <UIcon
+            name="i-lucide-grip-horizontal"
+            aria-hidden="true"
+            class="tw:size-[13px] tw:shrink-0 tw:text-muted"
           />
-        </UTooltip>
-        <UTooltip :text="t('pageControlsCollapse')">
-          <UButton
-            ref="collapseButton"
-            type="button"
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            icon="i-lucide-chevron-down"
-            :class="headerButtonClass"
-            :ui="headerButtonUi"
-            :disabled="Boolean(draft)"
-            :aria-label="t('pageControlsCollapse')"
-            :aria-expanded="true"
-            @click="toggleCollapsed"
+        </UButton>
+      </UTooltip>
+      <UTooltip v-if="!isCollapsed" :text="t('pageControlsRefresh')">
+        <UButton
+          type="button"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          icon="i-lucide-refresh-cw"
+          :class="headerButtonClass"
+          :ui="headerButtonUi"
+          :loading="isReading"
+          :disabled="Boolean(draft || pendingId)"
+          :aria-label="t('pageControlsRefresh')"
+          @click="refresh"
+        />
+      </UTooltip>
+      <UTooltip
+        :text="t(isCollapsed ? 'pageControlsExpand' : 'pageControlsCollapse')"
+      >
+        <UButton
+          ref="collapseButton"
+          type="button"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          :class="
+            isCollapsed
+              ? 'tw:min-h-[24px] tw:min-w-[24px] tw:gap-1 tw:px-1 tw:py-0'
+              : headerButtonClass
+          "
+          :disabled="Boolean(draft)"
+          :aria-label="
+            isCollapsed
+              ? `${t('pageControlsExpand')} (${rows.length})`
+              : t('pageControlsCollapse')
+          "
+          :aria-expanded="!isCollapsed"
+          @click="toggleCollapsed"
+        >
+          <span v-if="isCollapsed" class="tw:text-[12px] tw:text-(--vt-iris)">{{
+            rows.length
+          }}</span>
+          <UIcon
+            :name="
+              isCollapsed ? 'i-lucide-chevron-up' : 'i-lucide-chevron-down'
+            "
+            aria-hidden="true"
+            class="tw:size-[13px] tw:text-muted"
           />
-        </UTooltip>
-      </header>
+        </UButton>
+      </UTooltip>
+    </header>
+    <template v-if="!isCollapsed">
       <p
         v-if="readError"
         role="status"
@@ -111,6 +127,23 @@
           @remove="remove(row)"
         />
       </ul>
+      <footer
+        class="tw:flex tw:border-t tw:border-default tw:bg-muted tw:px-[2px]"
+      >
+        <UTooltip :text="t('pageControlsResizeHint')">
+          <UButton
+            type="button"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            icon="i-lucide-arrow-left-right"
+            class="tw:size-[24px] tw:cursor-ew-resize tw:touch-none tw:select-none tw:justify-center tw:p-0 tw:text-muted"
+            :ui="headerButtonUi"
+            :aria-label="t('pageControlsResize')"
+            v-on="resizeEvents"
+          />
+        </UTooltip>
+      </footer>
     </template>
   </section>
 </template>
@@ -120,6 +153,7 @@ import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { t } from '@/shared/lib';
 import { UButton, UIcon, UTooltip } from '@/shared/ui';
 import { usePageWidget } from '../pageWidget';
+import { usePageWidgetWindow } from '../pageWidgetWindow';
 import PageControlRow from './PageControlRow.vue';
 
 const emit = defineEmits<{
@@ -127,6 +161,8 @@ const emit = defineEmits<{
   empty: [];
 }>();
 const isCollapsed = ref(false);
+const panel = useTemplateRef<HTMLElement>('panel');
+const { width, moveEvents, resizeEvents } = usePageWidgetWindow(panel);
 const collapseButton = useTemplateRef('collapseButton');
 const toggleCollapsed = async () => {
   isCollapsed.value = !isCollapsed.value;

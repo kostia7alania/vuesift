@@ -74,6 +74,18 @@
   "pageControlsCollapse": {
     "message": "Collapse page controls"
   },
+  "pageControlsMove": {
+    "message": "Move panel"
+  },
+  "pageControlsMoveHint": {
+    "message": "Drag or use the arrow keys to move the panel."
+  },
+  "pageControlsResize": {
+    "message": "Resize panel width"
+  },
+  "pageControlsResizeHint": {
+    "message": "Drag or use Left and Right to resize the panel."
+  },
   "pageControlsExpand": {
     "message": "Expand page controls"
   },
@@ -121,6 +133,15 @@
   },
   "pageControlsLimit": {
     "message": "The page controls limit has been reached."
+  },
+  "localeLabel": {
+    "message": "Interface language"
+  },
+  "localeAuto": {
+    "message": "Auto (browser)"
+  },
+  "localeSaveFailed": {
+    "message": "Language changed for this window only."
   },
   "refresh": {
     "message": "Refresh"
@@ -429,6 +450,9 @@
         "content": "$1"
       }
     }
+  },
+  "inspectorOptions": {
+    "message": "Additional actions"
   },
   "autoScanLabel": {
     "message": "Auto scan"

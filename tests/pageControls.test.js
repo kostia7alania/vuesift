@@ -38,7 +38,7 @@ const app = new Script(`
   globalThis.document = {querySelectorAll: () => [{__vue__: vm}]};
 `);
 
-const fixture = () => {
+const fixture = (localeReady = Promise.resolve()) => {
   const storage = new Map();
   const storageEvents = new Set();
   const onMessage = new Set();
@@ -144,6 +144,7 @@ const fixture = () => {
     crypto,
     TextEncoder,
     t: (key) => key,
+    connectLocale: () => ({ ready: localeReady }),
   });
   worker.runInContext(realm);
   const evaluate = (text) => new Script(text).runInContext(realm);
@@ -430,4 +431,19 @@ test('malformed storage entries are ignored on read and cannot become write targ
   const read = await f.request({ op: 'read' });
   assert.equal(read.total, 1);
   assert.equal(read.rows.length, 1);
+});
+
+test('worker registers messages immediately and hydrates locale before processing them', async () => {
+  const locale = Promise.withResolvers();
+  const f = fixture(locale.promise);
+  let completed = false;
+  const reading = f.request({ op: 'read' }).then((result) => {
+    completed = true;
+    return result;
+  });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(completed, false);
+  assert.equal(f.calls.length, 0);
+  locale.resolve();
+  assert.equal((await reading).ok, true);
 });

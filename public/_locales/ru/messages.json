@@ -74,6 +74,18 @@
   "pageControlsCollapse": {
     "message": "Свернуть панель"
   },
+  "pageControlsMove": {
+    "message": "Переместить панель"
+  },
+  "pageControlsMoveHint": {
+    "message": "Перетащите панель или перемещайте её клавишами со стрелками."
+  },
+  "pageControlsResize": {
+    "message": "Изменить ширину панели"
+  },
+  "pageControlsResizeHint": {
+    "message": "Потяните за край или нажимайте стрелки влево и вправо."
+  },
   "pageControlsExpand": {
     "message": "Развернуть панель"
   },
@@ -121,6 +133,15 @@
   },
   "pageControlsLimit": {
     "message": "Достигнут лимит полей на странице."
+  },
+  "localeLabel": {
+    "message": "Язык интерфейса"
+  },
+  "localeAuto": {
+    "message": "Авто (браузер)"
+  },
+  "localeSaveFailed": {
+    "message": "Язык изменён только в этом окне."
   },
   "refresh": {
     "message": "Обновить"
@@ -429,6 +450,9 @@
         "content": "$1"
       }
     }
+  },
+  "inspectorOptions": {
+    "message": "Дополнительные действия"
   },
   "autoScanLabel": {
     "message": "Автопоиск"

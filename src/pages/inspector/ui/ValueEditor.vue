@@ -2,7 +2,7 @@
   <form
     v-if="inline && edit"
     id="edit-form"
-    class="tw:flex tw:min-w-0 tw:basis-full tw:flex-wrap tw:items-center tw:gap-1"
+    class="tw:flex tw:min-w-0 tw:basis-68 tw:grow tw:flex-wrap tw:items-center tw:gap-1"
     @submit.prevent.stop="save"
     @keydown.stop
     @click.stop
@@ -12,7 +12,7 @@
       :text="isBusy ? t('helpBusy') : t('helpValueType')"
     >
       <span
-        class="tw:flex tw:w-24 tw:shrink-0"
+        class="tw:flex tw:w-22 tw:shrink-0"
         :class="{ 'tw:cursor-not-allowed': isBusy || !edit.field.editable }"
       >
         <USelect
@@ -25,7 +25,7 @@
           :aria-label="t('valueType')"
           class="tw:w-full"
           :ui="{
-            base: 'tw:h-7 tw:px-1.5 tw:py-0 tw:text-xs tw:disabled:pointer-events-none',
+            base: 'tw:h-6.5 tw:px-1.5 tw:py-0 tw:text-xs tw:disabled:pointer-events-none',
             content: 'tw:z-[102]',
           }"
         />
@@ -42,7 +42,7 @@
           :aria-label="`${edit.scope}.${edit.field.key}`"
           class="tw:w-full"
           :ui="{
-            base: 'tw:h-7 tw:px-1.5 tw:py-0 tw:[font-family:var(--vt-mono)] tw:text-[13px]',
+            base: 'tw:h-6.5 tw:px-1.5 tw:py-0 tw:[font-family:var(--vt-mono)] tw:text-[13px]',
           }"
         />
       </div>
@@ -64,7 +64,7 @@
           color="primary"
           variant="solid"
           size="xs"
-          class="tw:size-7 tw:shrink-0 tw:justify-center tw:p-1 tw:disabled:pointer-events-none"
+          class="tw:size-6.5 tw:shrink-0 tw:justify-center tw:p-1 tw:disabled:pointer-events-none"
           :aria-label="t('save')"
           :disabled="isBusy"
           :loading="isBusy"
@@ -84,7 +84,7 @@
         color="neutral"
         variant="ghost"
         size="xs"
-        class="tw:size-7 tw:shrink-0 tw:justify-center tw:p-1"
+        class="tw:size-6.5 tw:shrink-0 tw:justify-center tw:p-1"
         :aria-label="t('cancel')"
         @click="emit('close')"
       />
@@ -93,7 +93,7 @@
       v-if="error"
       id="edit-error"
       role="alert"
-      class="tw:w-full tw:whitespace-pre-wrap tw:text-xs tw:text-error"
+      class="tw:w-full tw:wrap-anywhere tw:whitespace-pre-wrap tw:text-xs tw:text-error"
     >
       {{ error }}
     </p>

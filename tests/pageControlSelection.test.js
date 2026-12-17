@@ -118,10 +118,10 @@ test('export stores field metadata without values, reports it, and can remove it
     'scope',
     'target',
   ]);
-  assert.equal(statuses.at(-1)[0], 'pageControlAdded');
+  assert.equal(statuses.at(-1)[0](), 'pageControlAdded');
   await controls.toggle('props', { key: 'a.b' });
   assert.deepEqual([...controls.paths.value], []);
-  assert.equal(statuses.at(-1)[0], 'pageControlRemoved');
+  assert.equal(statuses.at(-1)[0](), 'pageControlRemoved');
 });
 
 test('a replacement instance in the same document needs an explicit export', async (context) => {

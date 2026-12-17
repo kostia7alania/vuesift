@@ -1,5 +1,5 @@
 import { browser, type Browser } from 'wxt/browser';
-import { t } from '@/shared/lib';
+import { connectLocale, t } from '@/shared/lib';
 import {
   PAGE_CONTROL_CHANNEL,
   type PageControlBinding,
@@ -195,6 +195,7 @@ const getConfig = async (
 };
 
 export const registerPageControlRuntime = () => {
+  const { ready: localeReady } = connectLocale();
   const runtimes = new Map<number, TabRuntime>();
   const queues = new Map<number, Promise<unknown>>();
 
@@ -466,7 +467,10 @@ export const registerPageControlRuntime = () => {
       return;
     const tabId = isInspector ? message.tabId : sender.tab?.id;
     if (!getIsTabId(tabId)) return;
-    void enqueue(tabId, () => processMessage(tabId, message, sender))
+    void enqueue(tabId, async () => {
+      await localeReady;
+      return processMessage(tabId, message, sender);
+    })
       .then(async (result) => {
         if (message.op === 'add') await ensurePageWidget(tabId);
         respond(result);

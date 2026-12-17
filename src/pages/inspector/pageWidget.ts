@@ -1,4 +1,5 @@
 import {
+  computed,
   onMounted,
   onScopeDispose,
   ref,
@@ -29,6 +30,13 @@ type PageControlUndo = {
 };
 
 export type PageControlNotice = { text: string; isError: boolean };
+type PageControlNoticeState = {
+  text: string | (() => string);
+  isError: boolean;
+};
+type PageControlDraftState = Omit<PageControlDraft, 'error'> & {
+  hasInvalidJson?: boolean;
+};
 
 const getIsSameBinding = (
   left: PageControlBinding,
@@ -86,10 +94,10 @@ export const usePageWidget = (onEmpty: () => void) => {
   const rows = shallowRef<PageControlSnapshot[]>([]);
   const isReading = ref(false);
   const pendingId = ref<string | null>(null);
-  const draft = shallowRef<PageControlDraft | null>(null);
-  const readError = ref('');
+  const draft = shallowRef<PageControlDraftState | null>(null);
+  const hasReadError = ref(false);
   const changes = shallowReactive(new Map<string, PageControlUndo>());
-  const notices = shallowReactive(new Map<string, PageControlNotice>());
+  const notices = shallowReactive(new Map<string, PageControlNoticeState>());
   let timer: ReturnType<typeof setInterval> | undefined;
   let revision = 0;
   let isDisposed = false;
@@ -137,13 +145,13 @@ export const usePageWidget = (onEmpty: () => void) => {
     try {
       const response = await requestPageControl<'read'>({ op: 'read' });
       if (isDisposed || requestedRevision !== revision) return;
-      readError.value = '';
+      hasReadError.value = false;
       applyRows(response.rows);
       if (response.total === 0) onEmpty();
     } catch {
       if (!browser.runtime.id) onEmpty();
       if (!isDisposed && requestedRevision === revision)
-        readError.value = t('pageControlReadFailed');
+        hasReadError.value = true;
     } finally {
       isReading.value = false;
       if (isRefreshQueued) void startRead();
@@ -180,7 +188,7 @@ export const usePageWidget = (onEmpty: () => void) => {
       !expected ||
       pendingId.value ||
       draft.value ||
-      readError.value
+      hasReadError.value
     )
       return;
     revision += 1;
@@ -189,13 +197,13 @@ export const usePageWidget = (onEmpty: () => void) => {
       binding: row.control.binding,
       expected,
       text: expected.text,
-      error: '',
     };
     notices.delete(row.control.id);
   };
 
   const setDraft = (text: string) => {
-    if (draft.value) draft.value = { ...draft.value, text, error: '' };
+    if (draft.value)
+      draft.value = { ...draft.value, text, hasInvalidJson: false };
   };
   const cancelEdit = () => {
     draft.value = null;
@@ -212,7 +220,7 @@ export const usePageWidget = (onEmpty: () => void) => {
     const id = row.control.id;
     if (
       pendingId.value ||
-      readError.value ||
+      hasReadError.value ||
       !row.field.editable ||
       !getIsSameBinding(binding, row.control.binding)
     )
@@ -235,7 +243,7 @@ export const usePageWidget = (onEmpty: () => void) => {
         !getIsSameBinding(binding, response.row.control.binding)
       ) {
         changes.delete(id);
-        notices.set(id, { text: t('pageControlChanged'), isError: true });
+        notices.set(id, { text: () => t('pageControlChanged'), isError: true });
         refresh();
         return;
       }
@@ -258,13 +266,14 @@ export const usePageWidget = (onEmpty: () => void) => {
         });
       }
       notices.set(id, {
-        text: t(
-          response.applied
-            ? isUndo
-              ? 'pageControlRestored'
-              : 'pageControlUpdated'
-            : 'pageControlNotApplied',
-        ),
+        text: () =>
+          t(
+            response.applied
+              ? isUndo
+                ? 'pageControlRestored'
+                : 'pageControlUpdated'
+              : 'pageControlNotApplied',
+          ),
         isError: !response.applied,
       });
     } catch (error) {
@@ -274,7 +283,7 @@ export const usePageWidget = (onEmpty: () => void) => {
           text:
             error instanceof Error
               ? error.message
-              : t('pageControlWriteFailed'),
+              : () => t('pageControlWriteFailed'),
           isError: true,
         });
         refresh();
@@ -296,7 +305,7 @@ export const usePageWidget = (onEmpty: () => void) => {
     if (!current || current.id !== row.control.id) return;
     const value = getPageControlDraftValue(current.text);
     if (!value) {
-      draft.value = { ...current, error: t('pageControlInvalidJson') };
+      draft.value = { ...current, hasInvalidJson: true };
       return;
     }
     return write(row, value, current.expected, current.binding);
@@ -323,7 +332,7 @@ export const usePageWidget = (onEmpty: () => void) => {
           text:
             error instanceof Error
               ? error.message
-              : t('pageControlRemoveFailed'),
+              : () => t('pageControlRemoveFailed'),
           isError: true,
         });
     } finally {
@@ -336,10 +345,32 @@ export const usePageWidget = (onEmpty: () => void) => {
     rows,
     isReading,
     pendingId,
-    draft,
-    readError,
+    draft: computed<PageControlDraft | null>(
+      () =>
+        draft.value && {
+          ...draft.value,
+          error: draft.value.hasInvalidJson ? t('pageControlInvalidJson') : '',
+        },
+    ),
+    readError: computed(() =>
+      hasReadError.value ? t('pageControlReadFailed') : '',
+    ),
     changes,
-    notices,
+    notices: computed(
+      () =>
+        new Map<string, PageControlNotice>(
+          Array.from(notices, ([id, message]) => [
+            id,
+            {
+              text:
+                typeof message.text === 'function'
+                  ? message.text()
+                  : message.text,
+              isError: message.isError,
+            },
+          ]),
+        ),
+    ),
     refresh,
     beginEdit,
     setDraft,

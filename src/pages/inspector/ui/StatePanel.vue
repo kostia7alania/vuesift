@@ -147,7 +147,7 @@
               variant="ghost"
               size="xs"
               :icon="sectionIcons[section.id]"
-              class="tw:min-h-7 tw:w-full tw:gap-1.5 tw:px-1 tw:py-0 tw:text-xs tw:font-semibold"
+              class="tw:min-h-6 tw:w-full tw:gap-1.5 tw:px-1 tw:py-0 tw:text-xs tw:font-semibold"
               :class="
                 section.id === 'pinned'
                   ? 'tw:text-(--vt-iris)'
@@ -198,7 +198,7 @@
             <template #item-wrapper="{ item, expanded, handleToggle }">
               <!-- biome-ignore lint/a11y/useFocusableInteractive: Reka TreeItem supplies roving tabindex through as-child. -->
               <div
-                class="state-row state-code tw:flex tw:min-h-7 tw:items-center tw:gap-1 tw:rounded-sm tw:px-1 tw:text-xs/6 tw:hover:bg-elevated tw:focus-within:bg-elevated tw:focus-visible:outline tw:focus-visible:-outline-offset-1 tw:focus-visible:outline-primary tw:motion-safe:transition-colors tw:duration-150"
+                class="state-row state-code tw:flex tw:min-h-6 tw:items-center tw:gap-1 tw:rounded-sm tw:px-1 tw:text-xs/6 tw:hover:bg-elevated tw:focus-within:bg-elevated tw:focus-visible:outline tw:focus-visible:-outline-offset-1 tw:focus-visible:outline-primary tw:motion-safe:transition-colors tw:duration-150"
                 role="treeitem"
                 :class="{
                   'tw:cursor-pointer': item.children?.length,
@@ -274,11 +274,12 @@
                         :label="item.text"
                         :aria-label="`${item.label}: ${item.text}`"
                         :disabled="isBusy || !item.field.editable"
+                        size="sm"
                         :ui="{
                           root: 'tw:shrink-0',
-                          container: 'tw:h-6',
+                          wrapper: 'tw:ms-1',
                           label: 'tw:text-[13px]/6 tw:text-warning',
-                          base: 'tw:size-3.5 tw:disabled:pointer-events-none tw:focus-visible:ring-2 tw:focus-visible:ring-primary',
+                          base: 'tw:disabled:pointer-events-none',
                         }"
                         @click.stop
                         @keydown.stop
@@ -797,16 +798,12 @@ const displayedSections = computed<PanelSection[]>(() => {
 
 .state-editing {
   flex-wrap: wrap;
-  padding-block: 4px;
+  padding-block: 2px;
 }
 
 .state-key {
   flex-shrink: 0;
   max-width: clamp(20%, 100% - 12.25rem, 40%);
-}
-
-.state-editing .state-key {
-  max-width: calc(100% - 1.125rem);
 }
 
 @media (hover: hover) {
@@ -816,6 +813,10 @@ const displayedSections = computed<PanelSection[]>(() => {
 }
 
 @container (max-width: 25rem) {
+  .state-editing .state-key {
+    max-width: calc(100% - 1.125rem);
+  }
+
   .state-tools {
     flex-wrap: wrap;
   }

@@ -5,7 +5,7 @@
     class="tw:flex tw:max-h-[40dvh] tw:min-h-30 tw:w-full tw:min-w-0 tw:shrink-0 tw:flex-col tw:border-b tw:border-default tw:bg-muted tw:sm:max-h-none tw:sm:min-h-0 tw:sm:w-60 tw:sm:border-e tw:sm:border-b-0"
   >
     <div
-      class="tw:shrink-0 tw:border-b tw:border-default tw:px-2.5 tw:pt-2.5 tw:pb-1.5"
+      class="tw:shrink-0 tw:border-b tw:border-default tw:px-2 tw:pt-2 tw:pb-1"
     >
       <UTooltip :text="t('helpSearch')">
         <UInput
@@ -19,7 +19,7 @@
           :placeholder="t('findComponent')"
           class="tw:group tw:w-full"
           :ui="{
-            base: 'tw:h-8 tw:text-xs tw:placeholder:text-muted tw:ring-default tw:duration-150 tw:motion-reduce:transition-none',
+            base: 'tw:h-7 tw:text-xs tw:placeholder:text-muted tw:ring-default tw:duration-150 tw:motion-reduce:transition-none',
             leadingIcon:
               'tw:size-3.5 tw:text-muted tw:transition-colors tw:duration-150 tw:group-focus-within:text-primary tw:motion-reduce:transition-none',
             trailing: 'tw:pointer-events-none tw:pe-2',
@@ -38,8 +38,10 @@
         <UCheckbox
           v-model="isShowingAllFrames"
           :label="t('showAllFrames')"
+          size="sm"
           class="tw:mt-1"
           :ui="{
+            wrapper: 'tw:ms-1',
             label:
               'tw:text-xs tw:leading-6 tw:text-muted tw:transition-colors tw:duration-150 tw:hover:text-default tw:motion-reduce:transition-none',
           }"
