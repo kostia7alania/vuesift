@@ -44,6 +44,9 @@
   "pinnedState": {
     "message": "Закреплённые поля"
   },
+  "pinStateDocumentOnly": {
+    "message": "Закрепить поле только для этого документа"
+  },
   "pinStateField": {
     "message": "Закрепить поле"
   },

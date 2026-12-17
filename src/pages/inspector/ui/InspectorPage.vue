@@ -162,6 +162,7 @@
       :pinned-paths="pinnedPaths"
       :pending-pin-paths="pendingPinPaths"
       :is-loading-pins="isLoadingPins"
+      :is-pin-reload-limited="isPinReloadLimited"
       :pin-error="pinError"
       @toggle-pin="togglePin"
       @undo="undoLast"
@@ -294,6 +295,7 @@ const {
   pinnedPaths,
   pendingPinPaths,
   isLoadingPins,
+  isPinReloadLimited,
   pinError,
   togglePin,
   initialize,

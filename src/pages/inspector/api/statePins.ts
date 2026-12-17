@@ -1,23 +1,7 @@
 import { browser } from 'wxt/browser';
-import type { InspectionFrame } from '../types';
 
-const PIN_PREFIX = 'vuetweak.statePin.v1:';
-const LAST_PIN_PREFIX = 'vuetweak.lastPinnedState.v1:';
-
-export const getStatePinTarget = (
-  tabId: number | null,
-  frame: InspectionFrame | null,
-  componentId: string | undefined,
-) =>
-  tabId !== null && frame?.documentId && frame.token && componentId
-    ? JSON.stringify([
-        tabId,
-        frame.frameId,
-        frame.documentId,
-        frame.token,
-        componentId,
-      ])
-    : null;
+const PIN_PREFIX = 'vuetweak.statePin.v2:';
+const LAST_PIN_PREFIX = 'vuetweak.lastPinnedState.v2:';
 
 export const getStatePinPrefix = (target: string) => `${PIN_PREFIX}${target}:`;
 export const getLastStatePinKey = (tabId: number) =>
