@@ -48,10 +48,10 @@ export type PageControlResults = {
   remove: { ok: true };
 };
 
-export type PageControlMessage = PageControlRequests[keyof PageControlRequests] & {
-  channel: typeof PAGE_CONTROL_CHANNEL;
-};
+export type PageControlMessage =
+  PageControlRequests[keyof PageControlRequests] & {
+    channel: typeof PAGE_CONTROL_CHANNEL;
+  };
 
 export type PageControlResult =
-  | PageControlResults[keyof PageControlResults]
-  | { ok: false; error: string };
+  PageControlResults[keyof PageControlResults] | { ok: false; error: string };

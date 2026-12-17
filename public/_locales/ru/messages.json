@@ -500,5 +500,14 @@
         "content": "$1"
       }
     }
+  },
+  "pageControlAdded": {
+    "message": "Свойство добавлено на страницу."
+  },
+  "pageControlRemoved": {
+    "message": "Свойство убрано со страницы."
+  },
+  "pageControlsManage": {
+    "message": "Свойства на странице"
   }
 }

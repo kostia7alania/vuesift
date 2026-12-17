@@ -500,5 +500,14 @@
         "content": "$1"
       }
     }
+  },
+  "pageControlAdded": {
+    "message": "Control added to the page."
+  },
+  "pageControlRemoved": {
+    "message": "Control removed from the page."
+  },
+  "pageControlsManage": {
+    "message": "Manage page controls"
   }
 }

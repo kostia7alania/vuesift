@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
+import { getStateFieldPath } from '../src/pages/inspector/lib.ts';
 import {
   computed,
   effectScope,
@@ -14,10 +15,13 @@ import {
 } from 'vue';
 
 const source = [
+  'pageControlTypes.ts',
+  'api/pageControls.ts',
   'api/inspectorTarget.ts',
   'api/statePins.ts',
   'pinTargets.ts',
   'statePins.ts',
+  'pageControls.ts',
   'model.ts',
 ]
   .map((name) =>
@@ -30,7 +34,11 @@ const source = [
       .replace(/^import [\s\S]*? from ['"][^'"\n]+['"];\n/gm, '')
       .replace(/^export const /gm, 'const '),
   )
-  .join('\n');
+  .join('\n')
+  .replace(
+    'const pageControls = usePageControls(',
+    'const pageControls = (isPageControlsFixture ? usePageControls : getEmptyPageControls)(',
+  );
 const script = new Script(`${source}\nuseInspector();`);
 
 const createStorage = () => {
@@ -76,11 +84,15 @@ const fixture = (
     clearFrameHighlight,
     storage = createStorage(),
     isSidePanel = false,
+    isPageControlsFixture = false,
   } = {},
 ) => {
   const scope = effectScope();
   testContext.after(() => scope.stop());
   const navigationListeners = new Set();
+  const tabActivationListeners = new Set();
+  const managementMessages = [];
+  let activeTabId = 7;
   let documentId = 'initial';
   const historyListeners = new Set();
   const fragmentListeners = new Set();
@@ -92,6 +104,16 @@ const fixture = (
       shallowReactive,
       shallowRef,
       watch,
+      isPageControlsFixture,
+      getStateFieldPath,
+      getEmptyPageControls: () => ({
+        definitions: ref([]),
+        pendingIds: ref(new Set()),
+        paths: ref(new Set()),
+        pendingPaths: ref(new Set()),
+        toggle: async () => {},
+        remove: async () => {},
+      }),
       Error,
       location: { pathname: isSidePanel ? '/sidepanel.html' : '/popup.html' },
       document: Object.assign(new EventTarget(), {
@@ -107,10 +129,27 @@ const fixture = (
       setInterval,
       clearInterval,
       browser: {
+        runtime: {
+          async sendMessage(message) {
+            managementMessages.push(message);
+            if (message.op === 'remove') {
+              const key = `vuetweak.pageControls.v1:${message.tabId}`;
+              const stored = (await storage.session.get(key))[key] ?? [];
+              await storage.session.set({
+                [key]: stored.filter(({ id }) => id !== message.controlId),
+              });
+            }
+            return { ok: true };
+          },
+        },
         storage,
         tabs: {
-          query: async () => [{ id: 7, windowId: 1 }],
-          onActivated: { addListener() {}, removeListener() {} },
+          query: async () => [{ id: activeTabId, windowId: 1 }],
+          onActivated: {
+            addListener: (listener) => tabActivationListeners.add(listener),
+            removeListener: (listener) =>
+              tabActivationListeners.delete(listener),
+          },
         },
         webNavigation: {
           getAllFrames:
@@ -133,6 +172,12 @@ const fixture = (
   );
   return {
     model,
+    managementMessages,
+    activateTab(tabId) {
+      activeTabId = tabId;
+      for (const listener of tabActivationListeners)
+        listener({ tabId, windowId: 1 });
+    },
     close: () => scope.stop(),
     updateRoute(frameId, documentId, url, { isFragment = false } = {}) {
       const listeners = isFragment ? fragmentListeners : historyListeners;
@@ -370,6 +415,45 @@ const inspectPinFixture = (_tabId, frame, request) =>
   request.op === 'scan'
     ? { token: 'token', components: [{ id: 'first' }, { id: 'second' }] }
     : { component: { id: request.id, sections: [], name: frame.documentId } };
+
+test('page control manager follows an idle tab switch without a selected component', async (context) => {
+  const storage = createStorage();
+  const target = JSON.stringify([7, 0, 'initial', 'token', 'first']);
+  const id = JSON.stringify([target, 'data', 'counter']);
+  const key = 'vuetweak.pageControls.v1:7';
+  await storage.session.set({
+    [key]: [
+      {
+        id,
+        target,
+        scope: 'data',
+        key: 'counter',
+        route: 'a'.repeat(64),
+        binding: {
+          frameId: 0,
+          documentId: 'initial',
+          token: 'token',
+          componentId: 'first',
+        },
+      },
+    ],
+  });
+  const state = fixture(context, {
+    storage,
+    isPageControlsFixture: true,
+    inspectFrame: async () => ({ components: [] }),
+  });
+  await state.model.initialize();
+  await new Promise(setImmediate);
+  assert.equal(state.model.detail.value, null);
+  assert.equal(state.model.pageControlDefinitions.value.length, 1);
+  state.activateTab(8);
+  await new Promise(setImmediate);
+  assert.equal(state.model.pageControlDefinitions.value.length, 0);
+  await state.model.removePageControl(id);
+  assert.equal(state.managementMessages.at(-1).tabId, 8);
+  assert.equal((await storage.session.get(key))[key].length, 1);
+});
 
 const pinField = async (model, id, path) => {
   await model.selectComponent(model.frames.value[0], id);

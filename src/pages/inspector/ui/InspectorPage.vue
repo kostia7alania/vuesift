@@ -98,6 +98,11 @@
           >
         </span>
       </UTooltip>
+      <PageControlManager
+        :controls="pageControlDefinitions"
+        :pending-ids="pendingPageControlIds"
+        @remove="removePageControl"
+      />
       <UTooltip :text="isBusy ? t('helpBusy') : t('helpRefresh')">
         <span class="tw:inline-flex">
           <UButton
@@ -187,6 +192,9 @@
       :is-loading-pins="isLoadingPins"
       :is-pin-reload-limited="isPinReloadLimited"
       :pin-error="pinError"
+      :page-control-paths="pageControlPaths"
+      :pending-page-control-paths="pendingPageControlPaths"
+      @page-control="togglePageControl"
       @toggle-pin="togglePin"
       @undo="undoLast"
       @edit="openEditor"
@@ -292,6 +300,7 @@ import { computed, onMounted, onUnmounted } from 'vue';
 import { t } from '@/shared/lib';
 import { useInspector } from '../model';
 import FrameList from './FrameList.vue';
+import PageControlManager from './PageControlManager.vue';
 import StatePanel from './StatePanel.vue';
 import ValueEditor from './ValueEditor.vue';
 
@@ -322,6 +331,12 @@ const {
   isPinReloadLimited,
   pinError,
   togglePin,
+  pageControlPaths,
+  pendingPageControlPaths,
+  togglePageControl,
+  pageControlDefinitions,
+  pendingPageControlIds,
+  removePageControl,
   initialize,
   scan,
   selectComponent,
