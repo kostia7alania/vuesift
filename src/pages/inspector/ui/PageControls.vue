@@ -20,7 +20,9 @@
           class="tw:min-h-[24px] tw:min-w-[24px] tw:shrink-0 tw:cursor-grab tw:touch-none tw:select-none tw:gap-1 tw:px-0.5 tw:py-0 tw:active:cursor-grabbing"
           :class="{ 'tw:min-w-0 tw:flex-1 tw:justify-start': !isCollapsed }"
           :aria-label="t('pageControlsMove')"
-          v-on="moveEvents"
+          ref="moveButton"
+          data-vt-widget-move
+          @keydown="moveWithKeyboard"
         >
           <svg
             viewBox="0 0 100 100"
@@ -106,7 +108,7 @@
         {{ readError }}
       </p>
       <ul
-        class="tw:max-h-[min(360px,65dvh)] tw:divide-y tw:divide-default tw:overflow-y-auto tw:overscroll-contain"
+        class="tw:max-h-[var(--vt-widget-list-height,min(360px,65dvh))] tw:divide-y tw:divide-default tw:overflow-y-auto tw:overscroll-contain"
       >
         <PageControlRow
           v-for="row in rows"
@@ -136,12 +138,24 @@
             color="neutral"
             variant="ghost"
             size="xs"
-            icon="i-lucide-arrow-left-right"
-            class="tw:size-[24px] tw:cursor-ew-resize tw:touch-none tw:select-none tw:justify-center tw:p-0 tw:text-muted"
-            :ui="headerButtonUi"
+            class="tw:size-[24px] tw:cursor-ew-resize tw:touch-none tw:select-none tw:justify-center tw:p-0 tw:text-muted tw:hover:text-default"
             :aria-label="t('pageControlsResize')"
-            v-on="resizeEvents"
-          />
+            ref="resizeButton"
+            data-vt-widget-resize
+            @keydown="resizeWithKeyboard"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              aria-hidden="true"
+              class="tw:size-[12px]"
+            >
+              <path d="M3 3 13 13M3 8 8 13M3 13h.01" />
+            </svg>
+          </UButton>
         </UTooltip>
       </footer>
     </template>
@@ -149,20 +163,36 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { t } from '@/shared/lib';
 import { UButton, UIcon, UTooltip } from '@/shared/ui';
+import type {
+  PageControlTransport,
+  PageWidgetLayout,
+} from '../pageControlTypes';
 import { usePageWidget } from '../pageWidget';
 import { usePageWidgetWindow } from '../pageWidgetWindow';
 import PageControlRow from './PageControlRow.vue';
 
+const props = defineProps<{
+  transport?: PageControlTransport;
+  layout?: PageWidgetLayout;
+}>();
 const emit = defineEmits<{
   visibility: [isVisible: boolean];
   empty: [];
 }>();
 const isCollapsed = ref(false);
 const panel = useTemplateRef<HTMLElement>('panel');
-const { width, moveEvents, resizeEvents } = usePageWidgetWindow(panel);
+const moveButton = useTemplateRef('moveButton');
+const resizeButton = useTemplateRef('resizeButton');
+const { width, moveWithKeyboard, resizeWithKeyboard } = usePageWidgetWindow(
+  panel,
+  // The moving development iframe delegates pointer grips to its parent.
+  computed(() => (props.layout ? null : (moveButton.value?.$el ?? null))),
+  computed(() => (props.layout ? null : (resizeButton.value?.$el ?? null))),
+  props.layout,
+);
 const collapseButton = useTemplateRef('collapseButton');
 const toggleCollapsed = async () => {
   isCollapsed.value = !isCollapsed.value;
@@ -185,7 +215,7 @@ const {
   saveDraft,
   undo,
   remove,
-} = usePageWidget(() => emit('empty'));
+} = usePageWidget(() => emit('empty'), props.transport);
 
 const headerButtonClass =
   'tw:size-[24px] tw:min-h-[24px] tw:min-w-[24px] tw:justify-center tw:p-0 tw:text-muted tw:hover:text-default';

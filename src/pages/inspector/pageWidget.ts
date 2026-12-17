@@ -12,6 +12,7 @@ import { requestPageControl } from './api/pageControls';
 import type {
   PageControlBinding,
   PageControlSnapshot,
+  PageControlTransport,
 } from './pageControlTypes';
 import type { StateField, StateValue } from './types';
 
@@ -55,22 +56,6 @@ export const getPageControlValue = ({
   text,
 }: StateField): StateValue | null => (kind ? { kind, text } : null);
 
-export const getPageControlQuickValue = (field: StateField) => {
-  if (field.kind !== 'json') return null;
-  switch (field.text) {
-    case 'true':
-      return true;
-    case 'false':
-      return false;
-    case '0':
-      return 0;
-    case '1':
-      return 1;
-    default:
-      return null;
-  }
-};
-
 export const getPageControlDraftValue = (text: string): StateValue | null => {
   if (text.trim() === 'undefined')
     return { kind: 'undefined', text: 'undefined' };
@@ -90,7 +75,10 @@ export const getCanUndoPageControl = (
   getIsSameBinding(row.control.binding, undo.binding) &&
   getIsSameValue(getPageControlValue(row.field), undo.after);
 
-export const usePageWidget = (onEmpty: () => void) => {
+export const usePageWidget = (
+  onEmpty: () => void,
+  request: PageControlTransport = requestPageControl,
+) => {
   const rows = shallowRef<PageControlSnapshot[]>([]);
   const isReading = ref(false);
   const pendingId = ref<string | null>(null);
@@ -126,6 +114,16 @@ export const usePageWidget = (onEmpty: () => void) => {
     rows.value = next;
   };
 
+  const stopPolling = () => {
+    clearInterval(timer);
+    timer = undefined;
+  };
+
+  const startPolling = () => {
+    if (!isDisposed && document.visibilityState === 'visible')
+      timer ??= setInterval(() => void startRead(), 2000);
+  };
+
   const startRead = async () => {
     if (
       isDisposed ||
@@ -143,11 +141,13 @@ export const usePageWidget = (onEmpty: () => void) => {
     const requestedRevision = revision;
     isReading.value = true;
     try {
-      const response = await requestPageControl<'read'>({ op: 'read' });
+      const response = await request<'read'>({ op: 'read' });
       if (isDisposed || requestedRevision !== revision) return;
       hasReadError.value = false;
       applyRows(response.rows);
-      if (response.total === 0) onEmpty();
+      // A re-export can refresh this mount while the last empty read is in flight.
+      if (response.total === 0) stopPolling();
+      else startPolling();
     } catch {
       if (!browser.runtime.id) onEmpty();
       if (!isDisposed && requestedRevision === revision)
@@ -160,15 +160,14 @@ export const usePageWidget = (onEmpty: () => void) => {
 
   const refresh = () => {
     isRefreshQueued = true;
+    startPolling();
     void startRead();
   };
 
   const visibilityChanged = () => {
-    clearInterval(timer);
-    if (document.visibilityState === 'visible') {
-      refresh();
-      timer = setInterval(() => void startRead(), 2000);
-    } else revision += 1;
+    stopPolling();
+    if (document.visibilityState === 'visible') refresh();
+    else revision += 1;
   };
 
   onMounted(() => {
@@ -177,7 +176,7 @@ export const usePageWidget = (onEmpty: () => void) => {
   });
   onScopeDispose(() => {
     isDisposed = true;
-    clearInterval(timer);
+    stopPolling();
     document.removeEventListener('visibilitychange', visibilityChanged);
   });
 
@@ -230,7 +229,7 @@ export const usePageWidget = (onEmpty: () => void) => {
     draft.value = null;
     notices.delete(id);
     try {
-      const response = await requestPageControl<'write'>({
+      const response = await request<'write'>({
         op: 'write',
         controlId: id,
         binding,
@@ -323,7 +322,7 @@ export const usePageWidget = (onEmpty: () => void) => {
     revision += 1;
     pendingId.value = id;
     try {
-      await requestPageControl<'remove'>({ op: 'remove', controlId: id });
+      await request<'remove'>({ op: 'remove', controlId: id });
       if (!isDisposed)
         applyRows(rows.value.filter((current) => current.control.id !== id));
     } catch (error) {

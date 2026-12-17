@@ -4,6 +4,7 @@ import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
 import { computed, ref, shallowReactive, shallowRef } from 'vue';
+import { getQuickStateValue } from '../src/pages/inspector/lib.ts';
 
 const source = stripTypeScriptTypes(
   readFileSync(
@@ -14,7 +15,7 @@ const source = stripTypeScriptTypes(
   .replace(/^import [\s\S]*? from ['"][^'"\n]+['"];\n/gm, '')
   .replace(/^export const /gm, 'const ');
 const script = new Script(
-  `${source}\n({ getPageControlQuickValue, getPageControlDraftValue, getCanUndoPageControl, usePageWidget })`,
+  `${source}\n({ getPageControlDraftValue, getCanUndoPageControl, usePageWidget })`,
 );
 
 const binding = {
@@ -38,13 +39,12 @@ const snapshot = (text, currentBinding = binding) => ({
 const getValue = (text) => ({ kind: 'json', text });
 
 test('quick controls distinguish booleans and numeric 0 and 1 from strings', () => {
-  const { getPageControlQuickValue } = script.runInNewContext();
-  assert.equal(getPageControlQuickValue(field('true')), true);
-  assert.equal(getPageControlQuickValue(field('false')), false);
-  assert.equal(getPageControlQuickValue(field('0')), 0);
-  assert.equal(getPageControlQuickValue(field('1')), 1);
+  assert.equal(getQuickStateValue(field('true')), true);
+  assert.equal(getQuickStateValue(field('false')), false);
+  assert.equal(getQuickStateValue(field('0')), 0);
+  assert.equal(getQuickStateValue(field('1')), 1);
   for (const text of ['"true"', '"0"', '"1"', '2', '{}', 'null'])
-    assert.equal(getPageControlQuickValue(field(text)), null);
+    assert.equal(getQuickStateValue(field(text)), null);
 });
 
 test('inline drafts preserve JSON type and distinguish literal undefined', () => {
@@ -156,6 +156,77 @@ test('editing pauses reads and keeps the exact displayed value as the write guar
       'en:pageControlNotApplied',
     );
     assert.equal(model.changes.has('id'), false);
+  } finally {
+    dispose();
+  }
+});
+
+test('removing and re-exporting the last field wakes the same widget without an app write', async () => {
+  let mount;
+  let dispose;
+  let emptyCallbacks = 0;
+  const delayedEmpty = Promise.withResolvers();
+  const requests = [];
+  const timers = new Set();
+  const row = snapshot('1');
+  let nextRead = { rows: [row], total: 1 };
+  const { usePageWidget } = script.runInNewContext({
+    browser: { runtime: { id: 'fixture' } },
+    document: Object.assign(new EventTarget(), { visibilityState: 'visible' }),
+    onMounted(callback) {
+      mount = callback;
+    },
+    onScopeDispose(callback) {
+      dispose = callback;
+    },
+    clearInterval(id) {
+      timers.delete(id);
+    },
+    setInterval() {
+      const id = Symbol();
+      timers.add(id);
+      return id;
+    },
+    computed,
+    ref,
+    shallowReactive,
+    shallowRef,
+    t: (key) => key,
+    requestPageControl(request) {
+      requests.push(request.op);
+      return request.op === 'read' ? nextRead : { ok: true };
+    },
+  });
+  const model = usePageWidget(() => emptyCallbacks++);
+  const settle = () => new Promise(setImmediate);
+  try {
+    mount();
+    await settle();
+    assert.equal(model.rows.value[0], row);
+
+    nextRead = delayedEmpty.promise;
+    await model.remove(row);
+    assert.equal(model.rows.value.length, 0);
+    nextRead = { rows: [row], total: 1 };
+    model.refresh();
+    delayedEmpty.resolve({ rows: [], total: 0 });
+    await settle();
+    assert.equal(model.rows.value[0].control.binding, binding);
+    assert.equal(timers.size, 1);
+
+    nextRead = { rows: [], total: 0 };
+    await model.remove(row);
+    await settle();
+    assert.equal(model.rows.value.length, 0);
+    assert.equal(timers.size, 0);
+
+    nextRead = { rows: [row], total: 1 };
+    model.refresh();
+    await settle();
+    assert.equal(model.rows.value[0], row);
+    assert.equal(timers.size, 1);
+    assert.equal(emptyCallbacks, 0);
+    assert.equal(requests.includes('write'), false);
   } finally {
     dispose();
   }

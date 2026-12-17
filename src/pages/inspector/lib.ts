@@ -1,5 +1,21 @@
 import type { InspectionFrame, StateField, StateScope } from './types';
 
+export const getQuickStateValue = (field: StateField) => {
+  if (field.kind !== 'json' || field.isLossless === false) return null;
+  switch (field.text.trim()) {
+    case 'true':
+      return true;
+    case 'false':
+      return false;
+    case '0':
+      return 0;
+    case '1':
+      return 1;
+    default:
+      return null;
+  }
+};
+
 export type StateTreeItem = {
   label: string;
   path: string;

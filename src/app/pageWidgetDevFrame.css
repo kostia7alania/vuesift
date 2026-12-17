@@ -1,0 +1,14 @@
+html.vt-widget-frame,
+.vt-widget-frame body {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.vt-widget-frame #app {
+  display: block;
+  width: max-content;
+  height: auto;
+}

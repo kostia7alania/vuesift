@@ -284,11 +284,31 @@
                         @click.stop
                         @keydown.stop
                         @update:model-value="
-                          (value) => updateBoolean(section.id, item, value)
+                          (value) => updateQuickValue(section.id, item, value)
                         "
                       />
                     </div>
                   </UTooltip>
+                  <span
+                    v-else-if="
+                      item.field?.editable &&
+                      typeof getQuickStateValue(item.field) === 'number'
+                    "
+                    class="state-value tw:inline-flex tw:shrink-0"
+                    data-state-action
+                  >
+                    <NumberToggle
+                      :value="item.text === '0' ? 0 : 1"
+                      :path="item.path"
+                      :is-disabled="isBusy"
+                      :is-pending="
+                        isBusy &&
+                        edit?.presentation === 'quick' &&
+                        getIsEditingRow(section.id, item)
+                      "
+                      @toggle="updateQuickValue(section.id, item, $event)"
+                    />
+                  </span>
                   <span
                     v-else
                     class="state-value tw:min-w-0 tw:overflow-hidden tw:text-[13px]/6 tw:font-medium tw:text-ellipsis tw:whitespace-pre"
@@ -333,6 +353,7 @@
                         :loading="
                           isBusy &&
                           edit?.presentation === 'quick' &&
+                          typeof getQuickStateValue(item.field) !== 'number' &&
                           getIsEditingRow(section.id, item)
                         "
                         @keydown.enter.space.stop
@@ -523,6 +544,7 @@ import {
   getClipboardValueText,
   getFieldItem,
   getFilteredStateItems,
+  getQuickStateValue,
   getPinnedStateItems,
   getStateComponentIdentity,
   type StateTreeItem,
@@ -536,6 +558,7 @@ import type {
   UndoChange,
   ValueKind,
 } from '../types';
+import NumberToggle from './NumberToggle.vue';
 import ValueEditor from './ValueEditor.vue';
 
 const props = defineProps<{
@@ -562,7 +585,7 @@ const emit = defineEmits<{
   'toggle-pin': [path: string];
   'page-control': [scope: StateScope, field: StateField];
   save: [kind: ValueKind, text: string];
-  boolean: [scope: StateScope, field: StateField, value: boolean];
+  'quick-write': [scope: StateScope, field: StateField, value: boolean | 0 | 1];
 }>();
 
 type SectionId = StateScope | 'pinned';
@@ -613,15 +636,15 @@ const openEditor = (section: SectionId, item: StateTreeItem) => {
   emit('edit', scope, item.field);
 };
 
-const updateBoolean = (
+const updateQuickValue = (
   section: SectionId,
   item: StateTreeItem,
-  value: boolean | 'indeterminate',
+  value: boolean | 0 | 1 | 'indeterminate',
 ) => {
   const scope = getItemScope(section, item);
-  if (!scope || !item.field || typeof value !== 'boolean') return;
+  if (!scope || !item.field || value === 'indeterminate') return;
   editingSection.value = section;
-  emit('boolean', scope, item.field, value);
+  emit('quick-write', scope, item.field, value);
 };
 
 const getItemId = (item: StateTreeItem) => item.path;

@@ -10,11 +10,16 @@ Install pnpm 12.29.0. It downloads and uses Node 26.15.0 for this project. In th
 ```mermaid
 flowchart LR
   V[Vue / TS / CSS edit] --> W[WXT + Vite dev server]
-  W --> U[Popup HMR or extension update]
+  W --> U[Popup / widget iframe HMR]
+  W --> B[Extension update for bootstrap / manifest changes]
   P[Inspected application page] --- K[Keep session; do not reload manually]
 ```
 
 `webExt.disabled: true` prevents WXT from launching a separate browser/profile. This project registers no content-script entrypoint: the probe runs via `executeScript`, avoiding the content-script update path that can reload tabs. Installed Chrome showed updated popup controls and side-panel recovery; exact observations and remaining checks are in [VALIDATION.md](../VALIDATION.md). Do not promise state-preserving HMR for every change; extension reload can close the popup and reset its unsaved inputs/undo history. Application reactive edits can still trigger their own effects.
+
+The development page widget renders inside `page-widget-frame.html`, an extension iframe with WXT/Vite HMR. Editing its Vue components or CSS updates the mounted renderer without reloading the inspected page. After first installing this version, reload only the extension once to pick up the development manifest, then export a field again. Changes to the worker, bootstrap or manifest can still restart the extension; a full renderer remount may discard its draft and undo history. Keep the dev server running. [WXT iframe UI](https://wxt.dev/guide/essentials/content-scripts#iframe).
+
+The iframe is a development-only web-accessible resource. The renderer sends typed requests over a private `MessagePort` to the isolated host, which forwards them to the worker. Field values travel over this private channel. Production keeps the closed ShadowRoot widget and excludes the iframe, broker and development resource declaration. Both use VueUse for pointer gestures and share the same keyboard actions and viewport limits.
 
 ## Stack and commands
 

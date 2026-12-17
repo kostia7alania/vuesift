@@ -57,9 +57,11 @@ if (process.argv.includes('--build')) {
     { service_worker: 'background.js' },
     'Only the on-demand page-controls worker is declared',
   );
+  const widget = read('.output/chrome-mv3/page-widget.js');
+  assert.ok(widget.length, 'Bundled page widget');
   assert.ok(
-    read('.output/chrome-mv3/page-widget.js').length,
-    'Bundled page widget',
+    !widget.includes('vuetweak:widget-ready'),
+    'No dev broker in production',
   );
   assert.equal(
     manifest.content_scripts,
@@ -86,6 +88,10 @@ if (process.argv.includes('--build')) {
   const files = readdirSync(new URL('../.output/chrome-mv3', import.meta.url), {
     recursive: true,
   });
+  assert.ok(
+    !files.includes('page-widget-frame.html'),
+    'No dev widget frame in production',
+  );
   assert.ok(
     !files.some((file) =>
       /(^|\/)(docs|tests|branding|store|\.agents)(\/|$)/.test(file),

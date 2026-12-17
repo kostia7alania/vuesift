@@ -19,6 +19,7 @@ import {
   getStatePinMatch,
   getStatePinTarget,
 } from './pinTargets';
+import { getQuickStateValue } from './lib';
 import { useStatePins } from './statePins';
 import { usePageControls } from './pageControls';
 import type {
@@ -1305,18 +1306,21 @@ export const useInspector = () => {
     }
   };
 
-  const setBooleanValue = async (
+  const setQuickValue = async (
     scope: StateScope,
     field: StateField,
-    value: boolean,
+    value: boolean | 0 | 1,
   ) => {
-    if (isBusy.value || !field.editable || field.kind !== 'json') return;
-    try {
-      const currentValue: unknown = JSON.parse(field.text);
-      if (typeof currentValue !== 'boolean' || currentValue === value) return;
-    } catch {
+    const current = getQuickStateValue(field);
+    if (
+      isBusy.value ||
+      !field.editable ||
+      current === null ||
+      typeof current !== typeof value ||
+      (typeof value === 'number' && value !== 0 && value !== 1) ||
+      current === value
+    )
       return;
-    }
     openEditor(scope, field, 'quick');
     if (edit.value?.field === field && edit.value.presentation === 'quick')
       await saveValue('json', JSON.stringify(value));
@@ -1397,7 +1401,7 @@ export const useInspector = () => {
     openEditor,
     closeEditor,
     saveValue,
-    setBooleanValue,
+    setQuickValue,
     reloadExtension,
     undoLast,
     selectFrame,

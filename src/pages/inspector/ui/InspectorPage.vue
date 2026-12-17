@@ -220,7 +220,7 @@
       @edit="openEditor"
       @close-edit="closeEditor"
       @save="saveValue"
-      @boolean="setBooleanValue"
+      @quick-write="setQuickValue"
     >
       <template #actions>
         <div
@@ -366,7 +366,7 @@ const {
   openEditor,
   closeEditor,
   saveValue,
-  setBooleanValue,
+  setQuickValue,
   undoLast,
   selectFrame,
   highlightHoveredFrame,
