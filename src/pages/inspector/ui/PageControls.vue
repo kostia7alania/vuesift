@@ -106,7 +106,7 @@
         {{ readError }}
       </p>
       <ul
-        class="tw:max-h-[min(360px,65dvh)] tw:divide-y tw:divide-default tw:overflow-y-auto tw:overscroll-contain"
+        class="tw:max-h-[var(--vt-widget-list-height,min(360px,65dvh))] tw:divide-y tw:divide-default tw:overflow-y-auto tw:overscroll-contain"
       >
         <PageControlRow
           v-for="row in rows"
@@ -162,17 +162,28 @@
 import { nextTick, ref, useTemplateRef, watch } from 'vue';
 import { t } from '@/shared/lib';
 import { UButton, UIcon, UTooltip } from '@/shared/ui';
+import type {
+  PageControlTransport,
+  PageWidgetLayout,
+} from '../pageControlTypes';
 import { usePageWidget } from '../pageWidget';
 import { usePageWidgetWindow } from '../pageWidgetWindow';
 import PageControlRow from './PageControlRow.vue';
 
+const props = defineProps<{
+  transport?: PageControlTransport;
+  layout?: PageWidgetLayout;
+}>();
 const emit = defineEmits<{
   visibility: [isVisible: boolean];
   empty: [];
 }>();
 const isCollapsed = ref(false);
 const panel = useTemplateRef<HTMLElement>('panel');
-const { width, moveEvents, resizeEvents } = usePageWidgetWindow(panel);
+const { width, moveEvents, resizeEvents } = usePageWidgetWindow(
+  panel,
+  props.layout,
+);
 const collapseButton = useTemplateRef('collapseButton');
 const toggleCollapsed = async () => {
   isCollapsed.value = !isCollapsed.value;
@@ -195,7 +206,7 @@ const {
   saveDraft,
   undo,
   remove,
-} = usePageWidget(() => emit('empty'));
+} = usePageWidget(() => emit('empty'), props.transport);
 
 const headerButtonClass =
   'tw:size-[24px] tw:min-h-[24px] tw:min-w-[24px] tw:justify-center tw:p-0 tw:text-muted tw:hover:text-default';

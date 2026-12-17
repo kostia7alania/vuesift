@@ -58,7 +58,24 @@ export default defineConfig({
     ],
   }),
   webExt: { disabled: true },
-  manifest: {
+  hooks: {
+    'entrypoints:resolved': ({ config }, entrypoints) => {
+      if (config.command === 'serve') return;
+      const frame = entrypoints.find(
+        ({ name }) => name === 'page-widget-frame',
+      );
+      if (frame) frame.skipped = true;
+    },
+  },
+  manifest: ({ command }) => ({
+    ...(command === 'serve' && {
+      web_accessible_resources: [
+        {
+          resources: ['page-widget-frame.html'],
+          matches: ['http://*/*', 'https://*/*'],
+        },
+      ],
+    }),
     name: '__MSG_appName__',
     short_name: 'VueTweak',
     description: '__MSG_appDescription__',
@@ -82,5 +99,5 @@ export default defineConfig({
       default_title: '__MSG_actionTitle__',
       default_icon: { 16: 'icons/16.png', 32: 'icons/32.png' },
     },
-  },
+  }),
 });

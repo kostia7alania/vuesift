@@ -141,6 +141,38 @@ test('a removed panel or resize handle cannot block the next drag', async (t) =>
     moveEvents.pointerdown(pointerDown(collapsed, 3));
     assert.equal(resize.captured, null);
     assert.equal(collapsed.captured, 3);
+
+    const offsets = [];
+    const remote = scope.run(() =>
+      usePageWidgetWindow(panel, {
+        width: 288,
+        offset: (mode, point) => offsets.push({ mode, ...point }),
+      }),
+    );
+    const remoteHandle = new Handle();
+    remote.moveEvents.pointerdown({
+      ...pointerDown(remoteHandle, 4),
+      screenX: 900,
+      screenY: 680,
+    });
+    remote.moveEvents.pointermove({
+      pointerId: 4,
+      clientX: 20,
+      clientY: 30,
+      screenX: 910,
+      screenY: 685,
+    });
+    remote.moveEvents.pointermove({
+      pointerId: 4,
+      clientX: 20,
+      clientY: 30,
+      screenX: 925,
+      screenY: 677,
+    });
+    assert.deepEqual(offsets, [
+      { mode: 'move', left: 10, top: 5 },
+      { mode: 'move', left: 15, top: -8 },
+    ]);
   } finally {
     scope.stop();
   }

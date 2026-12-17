@@ -1,60 +1,30 @@
 import { computed, onScopeDispose, ref, type Ref, watch } from 'vue';
 
-type Point = { left: number; top: number };
-type Size = { width: number; height: number };
-type Layout = Point & Size;
+import type { PageWidgetGesture, PageWidgetLayout } from './pageControlTypes';
+import {
+  getPageWidgetPosition,
+  getPageWidgetWidth,
+  getResizedPageWidget,
+  type Layout,
+  type Point,
+  type Size,
+} from './pageWidgetGeometry.ts';
+
+export {
+  getPageWidgetPosition,
+  getPageWidgetWidth,
+  getResizedPageWidget,
+} from './pageWidgetGeometry.ts';
+
 type Gesture = {
-  mode: 'move' | 'resize';
+  mode: PageWidgetGesture;
   pointerId: number;
   handle: HTMLElement;
   start: Point;
   layout: Layout;
 };
 
-const viewportMargin = 12;
 const keyboardStep = 12;
-
-export const getPageWidgetWidth = (width: number, viewportWidth: number) => {
-  const maxWidth = Math.max(
-    0,
-    Math.min(640, viewportWidth - viewportMargin * 2),
-  );
-  return Math.min(Math.max(240, width), maxWidth);
-};
-
-export const getPageWidgetPosition = (
-  layout: Layout,
-  viewport: Size,
-): Point => ({
-  left: Math.max(
-    viewportMargin,
-    Math.min(layout.left, viewport.width - viewportMargin - layout.width),
-  ),
-  top: Math.max(
-    viewportMargin,
-    Math.min(layout.top, viewport.height - viewportMargin - layout.height),
-  ),
-});
-
-export const getResizedPageWidget = (
-  layout: Layout,
-  deltaX: number,
-  viewport: Size,
-) => {
-  const width = getPageWidgetWidth(layout.width - deltaX, viewport.width);
-  return {
-    width,
-    ...getPageWidgetPosition(
-      {
-        left: layout.left + layout.width - width,
-        top: layout.top,
-        width,
-        height: layout.height,
-      },
-      viewport,
-    ),
-  };
-};
 
 const getViewport = (): Size => ({
   width: window.innerWidth,
@@ -74,11 +44,16 @@ const getArrowOffset = (key: string): Point | undefined => {
   }
 };
 
-export const usePageWidgetWindow = (panel: Ref<HTMLElement | null>) => {
+export const usePageWidgetWindow = (
+  panel: Ref<HTMLElement | null>,
+  layoutDriver?: PageWidgetLayout,
+) => {
   const viewport = ref(getViewport());
   const preferredWidth = ref(288);
-  const width = computed(() =>
-    getPageWidgetWidth(preferredWidth.value, viewport.value.width),
+  const width = computed(
+    () =>
+      layoutDriver?.width ??
+      getPageWidgetWidth(preferredWidth.value, viewport.value.width),
   );
   let position: Point | undefined;
   let gesture: Gesture | undefined;
@@ -115,6 +90,11 @@ export const usePageWidgetWindow = (panel: Ref<HTMLElement | null>) => {
       handle.releasePointerCapture(pointerId);
   };
 
+  const getPointer = (event: PointerEvent): Point =>
+    layoutDriver
+      ? { left: event.screenX, top: event.screenY }
+      : { left: event.clientX, top: event.clientY };
+
   const startGesture = (mode: Gesture['mode'], event: PointerEvent) => {
     if (gesture && !gesture.handle.isConnected) releaseGesture();
     if (
@@ -132,7 +112,7 @@ export const usePageWidgetWindow = (panel: Ref<HTMLElement | null>) => {
       mode,
       pointerId: event.pointerId,
       handle,
-      start: { left: event.clientX, top: event.clientY },
+      start: getPointer(event),
       layout: panel.value.getBoundingClientRect(),
     };
   };
@@ -142,6 +122,10 @@ export const usePageWidgetWindow = (panel: Ref<HTMLElement | null>) => {
     layout: Layout,
     offset: Point,
   ) => {
+    if (layoutDriver) {
+      layoutDriver.offset(mode, offset);
+      return;
+    }
     if (mode === 'resize') {
       const resized = getResizedPageWidget(layout, offset.left, viewport.value);
       preferredWidth.value = resized.width;
@@ -164,10 +148,12 @@ export const usePageWidgetWindow = (panel: Ref<HTMLElement | null>) => {
   const moveGesture = (event: PointerEvent) => {
     if (gesture?.pointerId !== event.pointerId) return;
     const { mode, layout, start } = gesture;
+    const pointer = getPointer(event);
     applyOffset(mode, layout, {
-      left: event.clientX - start.left,
-      top: event.clientY - start.top,
+      left: pointer.left - start.left,
+      top: pointer.top - start.top,
     });
+    if (layoutDriver) gesture.start = pointer;
   };
 
   const finishGesture = (event: PointerEvent) => {

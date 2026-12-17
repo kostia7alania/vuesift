@@ -55,3 +55,19 @@ export type PageControlMessage =
 
 export type PageControlResult =
   PageControlResults[keyof PageControlResults] | { ok: false; error: string };
+
+export type PageControlTransport = <
+  Operation extends keyof PageControlRequests,
+>(
+  request: PageControlRequests[Operation],
+) => Promise<PageControlResults[Operation]>;
+
+export type PageWidgetGesture = 'move' | 'resize';
+
+export type PageWidgetLayout = {
+  width: number;
+  offset: (
+    mode: PageWidgetGesture,
+    offset: { left: number; top: number },
+  ) => void;
+};

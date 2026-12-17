@@ -8,6 +8,8 @@
   >
     <PageControls
       ref="controls"
+      :transport="transport"
+      :layout="layout"
       :lang="getLocaleLanguage()"
       @visibility="emit('visibility', $event)"
       @empty="emit('empty')"
@@ -18,7 +20,11 @@
 <script setup lang="ts">
 import { en, ru } from '@nuxt/ui/locale';
 import { computed, onScopeDispose, ref, useTemplateRef } from 'vue';
-import { PageControls } from '@/pages/inspector';
+import {
+  PageControls,
+  type PageControlTransport,
+  type PageWidgetLayout,
+} from '@/pages/inspector';
 import {
   connectLocale,
   getIsRussianLocale,
@@ -26,6 +32,7 @@ import {
 } from '@/shared/lib';
 import { UApp } from '@/shared/ui';
 
+defineProps<{ transport?: PageControlTransport; layout?: PageWidgetLayout }>();
 const emit = defineEmits<{ visibility: [isVisible: boolean]; empty: [] }>();
 const locale = computed(() => (getIsRussianLocale() ? ru : en));
 const isLocaleReady = ref(false);
