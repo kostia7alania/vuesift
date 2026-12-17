@@ -24,21 +24,28 @@
         >
       </div>
     </div>
-    <UTooltip :text="t('autoScanHint')">
-      <USwitch
-        v-model="isAutoScanEnabled"
-        size="xs"
-        class="vt-auto tw:ms-auto tw:me-1 tw:min-h-7 tw:cursor-pointer tw:items-center"
-        :label="t('autoScanLabel')"
-        :aria-label="t('autoScan')"
-        :ui="{
-          base: 'tw:cursor-pointer',
-          container: 'tw:items-center',
-          label: 'tw:text-xs tw:cursor-pointer',
-          wrapper: 'tw:flex tw:items-center',
-        }"
-      />
-    </UTooltip>
+    <div
+      class="vt-auto tw:ms-auto tw:flex tw:shrink-0 tw:items-center tw:gap-1.5"
+    >
+      <UTooltip :text="t('autoScanHint')">
+        <USwitch
+          v-model="isAutoScanEnabled"
+          size="xs"
+          class="tw:shrink-0 tw:items-center"
+          :label="t('autoScanLabel')"
+          :aria-label="t('autoScan')"
+          :ui="{
+            base: 'tw:relative tw:inline-flex tw:h-6 tw:w-7 tw:shrink-0 tw:cursor-pointer tw:items-center tw:rounded-full tw:border-2 tw:border-transparent tw:focus-visible:outline-primary tw:before:pointer-events-none tw:before:absolute tw:before:-inset-x-0.5 tw:before:inset-y-0.5 tw:before:rounded-full tw:before:border tw:before:border-accented tw:data-[state=unchecked]:bg-transparent tw:data-[state=unchecked]:before:bg-elevated tw:data-[state=checked]:bg-transparent tw:data-[state=checked]:before:border-primary tw:data-[state=checked]:before:bg-primary',
+            container: 'tw:flex tw:h-6 tw:shrink-0 tw:items-center',
+            thumb:
+              'tw:relative tw:size-3 tw:shrink-0 tw:rounded-full tw:bg-default tw:data-[state=unchecked]:bg-inverted tw:data-[state=checked]:translate-x-3',
+            label: 'tw:cursor-pointer tw:text-xs/6 tw:whitespace-nowrap',
+            wrapper: 'tw:ms-1',
+          }"
+        />
+      </UTooltip>
+      <LocalePicker />
+    </div>
     <div class="vt-actions tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
       <UTooltip
         v-if="isPickingFrame"
@@ -300,6 +307,7 @@ import { computed, onMounted, onUnmounted } from 'vue';
 import { t } from '@/shared/lib';
 import { useInspector } from '../model';
 import FrameList from './FrameList.vue';
+import LocalePicker from './LocalePicker.vue';
 import PageControlManager from './PageControlManager.vue';
 import StatePanel from './StatePanel.vue';
 import ValueEditor from './ValueEditor.vue';
