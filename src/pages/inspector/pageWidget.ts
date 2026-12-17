@@ -130,6 +130,16 @@ export const usePageWidget = (
     rows.value = next;
   };
 
+  const stopPolling = () => {
+    clearInterval(timer);
+    timer = undefined;
+  };
+
+  const startPolling = () => {
+    if (!isDisposed && document.visibilityState === 'visible')
+      timer ??= setInterval(() => void startRead(), 2000);
+  };
+
   const startRead = async () => {
     if (
       isDisposed ||
@@ -151,7 +161,9 @@ export const usePageWidget = (
       if (isDisposed || requestedRevision !== revision) return;
       hasReadError.value = false;
       applyRows(response.rows);
-      if (response.total === 0) onEmpty();
+      // A re-export can refresh this mount while the last empty read is in flight.
+      if (response.total === 0) stopPolling();
+      else startPolling();
     } catch {
       if (!browser.runtime.id) onEmpty();
       if (!isDisposed && requestedRevision === revision)
@@ -164,15 +176,14 @@ export const usePageWidget = (
 
   const refresh = () => {
     isRefreshQueued = true;
+    startPolling();
     void startRead();
   };
 
   const visibilityChanged = () => {
-    clearInterval(timer);
-    if (document.visibilityState === 'visible') {
-      refresh();
-      timer = setInterval(() => void startRead(), 2000);
-    } else revision += 1;
+    stopPolling();
+    if (document.visibilityState === 'visible') refresh();
+    else revision += 1;
   };
 
   onMounted(() => {
@@ -181,7 +192,7 @@ export const usePageWidget = (
   });
   onScopeDispose(() => {
     isDisposed = true;
-    clearInterval(timer);
+    stopPolling();
     document.removeEventListener('visibilitychange', visibilityChanged);
   });
 

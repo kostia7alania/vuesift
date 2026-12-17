@@ -160,3 +160,74 @@ test('editing pauses reads and keeps the exact displayed value as the write guar
     dispose();
   }
 });
+
+test('removing and re-exporting the last field wakes the same widget without an app write', async () => {
+  let mount;
+  let dispose;
+  let emptyCallbacks = 0;
+  const delayedEmpty = Promise.withResolvers();
+  const requests = [];
+  const timers = new Set();
+  const row = snapshot('1');
+  let nextRead = { rows: [row], total: 1 };
+  const { usePageWidget } = script.runInNewContext({
+    browser: { runtime: { id: 'fixture' } },
+    document: Object.assign(new EventTarget(), { visibilityState: 'visible' }),
+    onMounted(callback) {
+      mount = callback;
+    },
+    onScopeDispose(callback) {
+      dispose = callback;
+    },
+    clearInterval(id) {
+      timers.delete(id);
+    },
+    setInterval() {
+      const id = Symbol();
+      timers.add(id);
+      return id;
+    },
+    computed,
+    ref,
+    shallowReactive,
+    shallowRef,
+    t: (key) => key,
+    requestPageControl(request) {
+      requests.push(request.op);
+      return request.op === 'read' ? nextRead : { ok: true };
+    },
+  });
+  const model = usePageWidget(() => emptyCallbacks++);
+  const settle = () => new Promise(setImmediate);
+  try {
+    mount();
+    await settle();
+    assert.equal(model.rows.value[0], row);
+
+    nextRead = delayedEmpty.promise;
+    await model.remove(row);
+    assert.equal(model.rows.value.length, 0);
+    nextRead = { rows: [row], total: 1 };
+    model.refresh();
+    delayedEmpty.resolve({ rows: [], total: 0 });
+    await settle();
+    assert.equal(model.rows.value[0].control.binding, binding);
+    assert.equal(timers.size, 1);
+
+    nextRead = { rows: [], total: 0 };
+    await model.remove(row);
+    await settle();
+    assert.equal(model.rows.value.length, 0);
+    assert.equal(timers.size, 0);
+
+    nextRead = { rows: [row], total: 1 };
+    model.refresh();
+    await settle();
+    assert.equal(model.rows.value[0], row);
+    assert.equal(timers.size, 1);
+    assert.equal(emptyCallbacks, 0);
+    assert.equal(requests.includes('write'), false);
+  } finally {
+    dispose();
+  }
+});
