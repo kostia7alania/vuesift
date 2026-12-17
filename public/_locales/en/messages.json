@@ -1,12 +1,12 @@
 {
   "appName": {
-    "message": "VueSift: Vue Inspector & State Editor"
+    "message": "VueTweak: Vue Inspector & State Editor"
   },
   "appDescription": {
-    "message": "Find Vue 2/3 components in iframes and compatible production builds. Edit live state and undo."
+    "message": "Inspect Vue 2 and 3 components in nested iframes and compatible production builds without a rebuild. Edit live state and undo."
   },
   "actionTitle": {
-    "message": "Open VueSift"
+    "message": "Open VueTweak"
   },
   "scanning": {
     "message": "Finding components…"
@@ -27,7 +27,7 @@
     "message": "Select a component on the left."
   },
   "footer": {
-    "message": "Local edits. Parent renders may overwrite props."
+    "message": "Edits can trigger app requests. Undo restores only the field value."
   },
   "valueType": {
     "message": "Value type"
@@ -65,7 +65,7 @@
     }
   },
   "noComponents": {
-    "message": "No Vue components found. Check frame access. Some Vue 3 production builds do not expose instances."
+    "message": "No Vue components found. Check access under Show all frames. Some production builds hide component instances."
   },
   "page": {
     "message": "Page"
@@ -139,7 +139,7 @@
     "message": "The app rejected or transformed the restored value. Actual state is shown."
   },
   "connectDevtools": {
-    "message": "Connect Vue Devtools"
+    "message": "Request Vue DevTools registration"
   },
   "requestingDevtools": {
     "message": "Requesting Devtools registration…"
@@ -202,22 +202,22 @@
     "message": "Show all frames"
   },
   "autoDiscovery": {
-    "message": "Auto discovery"
+    "message": "Auto scan"
   },
   "noVueFrames": {
-    "message": "No Vue frames yet. Show all frames to check access, or enable Auto discovery."
+    "message": "No Vue frames found. Turn on Show all frames to check access or Auto scan to keep looking."
   },
   "noMatchingComponents": {
     "message": "No matching components."
   },
   "reloadExtensionForPanel": {
-    "message": "VueSift needs a restart to enable the side panel. Restart the extension, then open it again. The site will stay open."
+    "message": "VueTweak needs a restart to enable the side panel. Restart the extension, then open it again. The site will stay open."
   },
   "selectComponentForDevtools": {
-    "message": "Select a Vue component to connect Devtools"
+    "message": "Select a component to request registration with Vue DevTools."
   },
   "tabChangedRefresh": {
-    "message": "The active page changed. Refresh to inspect it, or enable Auto discovery."
+    "message": "The active page changed. Click Refresh or enable Auto scan."
   },
   "openInspector": {
     "message": "Open inspector"
@@ -232,13 +232,13 @@
     "message": "Opened the selected frame and component."
   },
   "autoScan": {
-    "message": "Keep searching for Vue"
+    "message": "Auto scan"
   },
   "autoScanHint": {
-    "message": "Scan all accessible frames every 2 seconds while idle, including frames where Vue loads later."
+    "message": "Check accessible frames for new components every 2 seconds while idle. Click Refresh to update the selected state."
   },
   "reloadExtension": {
-    "message": "Restart VueSift"
+    "message": "Restart VueTweak"
   },
   "selectFrameHint": {
     "message": "Select frame: $ITEM$",
@@ -279,7 +279,7 @@
     "message": "Inspector"
   },
   "devtoolsLabel": {
-    "message": "Vue Devtools"
+    "message": "Vue DevTools"
   },
   "helpSearch": {
     "message": "Filter by component name or frame URL."
@@ -291,7 +291,7 @@
     "message": "Restore the previous value if it has not changed."
   },
   "helpSave": {
-    "message": "Save this local change."
+    "message": "Apply this change to the running app."
   },
   "helpCancel": {
     "message": "Close the editor and discard the unsaved draft."
@@ -309,10 +309,10 @@
     "message": "Search this page and permitted frames for Vue again without reloading the site."
   },
   "helpConnectDevtools": {
-    "message": "Register the selected app with a compatible installed Vue Devtools hook."
+    "message": "Request registration with a compatible Vue DevTools extension. Check its Vue panel for the result."
   },
   "helpBoolean": {
-    "message": "Switch $ITEM$ between true and false.",
+    "message": "Toggle $ITEM$ immediately in the running app.",
     "placeholders": {
       "item": {
         "content": "$1"

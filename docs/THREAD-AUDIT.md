@@ -2,7 +2,7 @@
 
 Срез на 17.12.2026. Выполнено большинство запросов, но публикация в Chrome Web Store и часть браузерных проверок остаются открытыми.
 
-Публичный baseline: [v0.4.0](https://github.com/kostia7alania/vuesift/releases/tag/v0.4.0), `main` = `9c6068e11e3525df30281e1faf896e708000e64a`, [PR #1 merged](https://github.com/kostia7alania/vuesift/pull/1). Изменения поставки 0.4.1 в `codex/interaction-feedback` добавляют быстрые подсказки, анимацию Refresh, видимый результат сканирования и проверку настоящих production runtimes Vue. Публикацию конкретной версии подтверждает страница GitHub Releases.
+Публичный baseline: [v0.4.0](https://github.com/kostia7alania/vuetweak/releases/tag/v0.4.0), `main` = `9c6068e11e3525df30281e1faf896e708000e64a`, [PR #1 merged](https://github.com/kostia7alania/vuetweak/pull/1). Изменения поставки 0.4.1 в `codex/interaction-feedback` добавляют быстрые подсказки, анимацию Refresh, видимый результат сканирования и проверку настоящих production runtimes Vue. Публикацию конкретной версии подтверждает страница GitHub Releases.
 
 | Запрос | Статус | Подтверждение | Что осталось |
 | --- | --- | --- | --- |
@@ -22,8 +22,8 @@
 | Исследовать запросы Google для позиционирования | Частично выполнено | [Google Trends и Autocomplete](research/search-intent.md), сохранённый результат HYPD | Trends даёт относительный интерес. Абсолютные объёмы, CPC и keyword difficulty не получены |
 | Настроить HYPD AI | Выполнено для выполненного research-сценария | [Данные Google Trends через HYPD](research/google-trends-2026-12-17.json) | Подключение рекламных аккаунтов Google/Meta и запуск кампаний не установлены; расходов не было |
 | Найти конкурентов в подзадаче | Выполнено | [Исследование конкурентов](research/competitors.md) | Отказ InstaVue/Unlocker на одном приложении не доказывает общий отказ; одинаковый сравнительный тест не проведён |
-| Выложить исходники, инструкции, AI-first подход | Выполнено | [Публичный GitHub](https://github.com/kostia7alania/vuesift), [AGENTS](../AGENTS.md), документация, [успешный CI](https://github.com/kostia7alania/vuesift/actions/runs/50050859606) | Публикация 0.4.1 проходит через тот же CI по тегу |
-| Дать пакет для передачи коллеге | Выполнено | [VueSift-Chrome.zip](https://github.com/kostia7alania/vuesift/releases/download/v0.4.0/VueSift-Chrome.zip), [инструкция](INSTALL.md), CI-публикация по тегу | Получатель устанавливает распакованный пакет вручную; отправка другому человеку отдельно не подтверждена |
+| Выложить исходники, инструкции, AI-first подход | Выполнено | [Публичный GitHub](https://github.com/kostia7alania/vuetweak), [AGENTS](../AGENTS.md), документация, [успешный CI](https://github.com/kostia7alania/vuetweak/actions/runs/50050859606) | Публикация 0.4.1 проходит через тот же CI по тегу |
+| Дать пакет для передачи коллеге | Выполнено | [VueSift-Chrome.zip](https://github.com/kostia7alania/vuetweak/releases/download/v0.4.0/VueSift-Chrome.zip), [инструкция](INSTALL.md), CI-публикация по тегу | Получатель устанавливает распакованный пакет вручную; отправка другому человеку отдельно не подтверждена |
 | Добавить проект в портфолио | Выполнено | [Публичный кейс](https://kostia7alania.ru/cases/vuesift/) отвечает HTTP 200 | Будущие изменения продукта требуют обновления кейса |
 | Подсказки и понятная индикация выполняемых действий | Реализовано и проверено локально для 0.4.1 | Быстрые tooltips, spinner Refresh во время реального ожидания, результат с временем; 27 контрактов и production-runtime стенд | CI и страница релиза подтверждают выпуск; v0.4.0 этого ещё не содержит |
 | Опубликовать в Chrome Web Store и сообщить срок | Подготовлено, не опубликовано | [Листинг](chrome-web-store/LISTING.md), [privacy draft](chrome-web-store/PRIVACY.md), [порядок и сроки](chrome-web-store/PUBLISHING.md) | Реальные скриншоты, публичная privacy URL/контакты, publisher account, data declaration, отправка и проверка Google |

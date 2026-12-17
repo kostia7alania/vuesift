@@ -37,7 +37,7 @@ Production manifest validation excludes development background scripts, content 
 
 ## Release and limits
 
-Published packages are listed in [GitHub Releases](https://github.com/kostia7alania/vuesift/releases). No Chrome Web Store submission or approval is established. Promotional boards contain labelled illustrative UI, not installed-extension captures.
+Published packages are listed in [GitHub Releases](https://github.com/kostia7alania/vuetweak/releases). No Chrome Web Store submission or approval is established. Promotional boards contain labelled illustrative UI, not installed-extension captures.
 
 Some production builds omit the runtime references needed for discovery. Closed Shadow DOM and components without instances have limits. Props may be overwritten by parents; edits can trigger application effects. Manual Devtools attach cannot reconstruct build-stripped instrumentation.
 

@@ -1,4 +1,4 @@
-# VueSift agent guide
+# VueTweak agent guide
 
 Read `README.md`, `docs/architecture.md`, then the owning source. Check branch/base/status before editing. The stack is WXT + Vue + TypeScript, organized as FSD Lite; there is no custom Python dev server or packager in the current workflow.
 

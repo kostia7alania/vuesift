@@ -57,7 +57,7 @@ export default defineConfig({
   webExt: { disabled: true },
   manifest: {
     name: '__MSG_appName__',
-    short_name: 'VueSift',
+    short_name: 'VueTweak',
     description: '__MSG_appDescription__',
     default_locale: 'en',
     minimum_chrome_version: '116',

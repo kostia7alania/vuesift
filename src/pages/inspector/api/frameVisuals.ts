@@ -52,7 +52,7 @@ async function runFrameVisuals(request: VisualRequest): Promise<VisualResult> {
     element.style.cssText =
       'position:fixed;inset:0;box-sizing:border-box;border:3px solid #34d399;z-index:2147483647;pointer-events:none;background:rgba(52,211,153,.06);';
     const label = document.createElement('div');
-    label.textContent = request.label || 'VueSift · Select frame';
+    label.textContent = request.label || 'VueTweak · Pick frame';
     label.style.cssText =
       'position:absolute;top:4px;left:4px;max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 8px;border-radius:4px;background:#064e3b;color:#d1fae5;font:12px/1.4 system-ui,sans-serif;pointer-events:none;';
     element.append(label);
@@ -166,7 +166,7 @@ export const highlightFrame = async (
   await runVisual(tabId, frame, {
     op: 'highlight',
     id: highlightId,
-    label: `VueSift · Frame ${frame.frameId}`,
+    label: `VueTweak · Frame ${frame.frameId}`,
   });
 };
 
