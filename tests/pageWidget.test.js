@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { test } from 'node:test';
 import { Script } from 'node:vm';
-import { ref, shallowReactive, shallowRef } from 'vue';
+import { computed, ref, shallowReactive, shallowRef } from 'vue';
 
 const source = stripTypeScriptTypes(
   readFileSync(
@@ -88,6 +88,7 @@ test('editing pauses reads and keeps the exact displayed value as the write guar
   const delayedRead = Promise.withResolvers();
   const requests = [];
   let readCount = 0;
+  const language = ref('en');
   const { usePageWidget } = script.runInNewContext({
     browser: { runtime: { id: 'fixture' } },
     document: Object.assign(new EventTarget(), { visibilityState: 'visible' }),
@@ -99,10 +100,11 @@ test('editing pauses reads and keeps the exact displayed value as the write guar
     },
     clearInterval() {},
     setInterval() {},
+    computed,
     ref,
     shallowReactive,
     shallowRef,
-    t: (key) => key,
+    t: (key) => `${language.value}:${key}`,
     async requestPageControl(request) {
       requests.push(request);
       if (request.op === 'write') {
@@ -125,6 +127,12 @@ test('editing pauses reads and keeps the exact displayed value as the write guar
     await new Promise(setImmediate);
     model.refresh();
     model.beginEdit(model.rows.value[0]);
+    model.setDraft('invalid JSON');
+    await model.saveDraft(model.rows.value[0]);
+    assert.equal(model.draft.value.error, 'en:pageControlInvalidJson');
+    language.value = 'ru';
+    assert.equal(model.draft.value.error, 'ru:pageControlInvalidJson');
+    assert.equal(model.draft.value.text, 'invalid JSON');
     model.setDraft('2');
     model.refresh();
     delayedRead.resolve({ rows: [snapshot('4')], total: 1 });
@@ -137,7 +145,16 @@ test('editing pauses reads and keeps the exact displayed value as the write guar
     assert.equal(written.expected.text, '1');
     assert.equal(written.value.text, '2');
     assert.equal(model.rows.value[0].field.text, '4');
-    assert.equal(model.notices.get('id').isError, true);
+    assert.equal(model.notices.value.get('id').isError, true);
+    assert.equal(
+      model.notices.value.get('id').text,
+      'ru:pageControlNotApplied',
+    );
+    language.value = 'en';
+    assert.equal(
+      model.notices.value.get('id').text,
+      'en:pageControlNotApplied',
+    );
     assert.equal(model.changes.has('id'), false);
   } finally {
     dispose();

@@ -26,7 +26,7 @@ type ControlContext = {
 
 export const usePageControls = (
   getContext: () => ControlContext,
-  setStatus: (text: string, isError?: boolean) => void,
+  setStatus: (text: string | (() => string), isError?: boolean) => void,
 ) => {
   const definitions = shallowRef<PageControlDefinition[]>([]);
   const pending = ref(new Set<string>());
@@ -167,7 +167,9 @@ export const usePageControls = (
           },
         });
       if (getIsCurrent())
-        setStatus(t(isRemoving ? 'pageControlRemoved' : 'pageControlAdded'));
+        setStatus(() =>
+          t(isRemoving ? 'pageControlRemoved' : 'pageControlAdded'),
+        );
     } catch (error) {
       if (getIsCurrent())
         setStatus(error instanceof Error ? error.message : String(error), true);
@@ -185,7 +187,7 @@ export const usePageControls = (
     try {
       await removePageControl(tabId, id);
       if (!isDisposed && context.value.tabId === tabId)
-        setStatus(t('pageControlRemoved'));
+        setStatus(() => t('pageControlRemoved'));
     } catch (error) {
       if (!isDisposed && context.value.tabId === tabId)
         setStatus(error instanceof Error ? error.message : String(error), true);

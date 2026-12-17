@@ -85,6 +85,7 @@ const fixture = (
     storage = createStorage(),
     isSidePanel = false,
     isPageControlsFixture = false,
+    t = (key, substitutions = []) => [key, ...substitutions].join(':'),
   } = {},
 ) => {
   const scope = effectScope();
@@ -120,7 +121,7 @@ const fixture = (
         visibilityState: 'visible',
       }),
       window: new EventTarget(),
-      t: (key, substitutions = []) => [key, ...substitutions].join(':'),
+      t,
       inspectFrame,
       highlightFrame,
       clearFrameHighlight,
@@ -223,6 +224,47 @@ test('failed frame discovery clears the busy state and reports its error', async
   assert.equal(model.isBusy.value, false);
   assert.equal(model.isStatusError.value, true);
   assert.equal(model.statusText.value, 'Frame discovery failed');
+});
+
+test('open inspector feedback follows the locale without replacing the editor', async (context) => {
+  const language = ref('en');
+  let shouldFail = false;
+  const field = {
+    key: 'answer',
+    kind: 'json',
+    text: '42',
+    preview: '42',
+    editable: false,
+  };
+  const { model } = fixture(context, {
+    t: (key, substitutions = []) =>
+      [language.value, key, ...substitutions].join(':'),
+    discoverFrames: async () => {
+      if (shouldFail) throw new Error('Network browser error');
+      return [{ frameId: 0, documentId: 'initial' }];
+    },
+    inspectFrame(_tabId, _frame, request) {
+      return request.op === 'scan'
+        ? { token: 'token', components: [{ id: 'current' }] }
+        : { component: { id: 'current', sections: [] } };
+    },
+  });
+  await model.scan();
+  const scanTime = model.statusText.value.replace(/^en:scanUpdatedAt:/, '');
+  await model.selectComponent(model.frames.value[0], 'current');
+  model.openEditor('computed', field);
+  const edit = model.edit.value;
+
+  assert.equal(model.editError.value, 'en:readOnlyValue');
+  language.value = 'ru';
+  assert.equal(model.statusText.value, `ru:scanUpdatedAt:${scanTime}`);
+  assert.equal(model.editError.value, 'ru:readOnlyValue');
+  assert.equal(model.edit.value, edit);
+
+  shouldFail = true;
+  await model.scan();
+  language.value = 'en';
+  assert.equal(model.statusText.value, 'Network browser error');
 });
 
 test('a scan from the previous document cannot finish a newer scan after navigation', async (context) => {

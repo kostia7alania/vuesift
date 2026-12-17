@@ -35,8 +35,22 @@ import type {
   ValueKind,
 } from './types';
 
+type Feedback = string | (() => string);
+
+const getFeedbackText = (feedback: Feedback) =>
+  typeof feedback === 'function' ? feedback() : feedback;
+
 const getErrorText = (error: unknown) =>
   error instanceof Error ? error.message : String(error);
+
+const localErrors = new WeakMap<Error, () => string>();
+const getLocalError = (key: Parameters<typeof t>[0]) => {
+  const error = new Error(t(key));
+  localErrors.set(error, () => t(key));
+  return error;
+};
+const getErrorFeedback = (error: unknown): Feedback =>
+  (error instanceof Error && localErrors.get(error)) || getErrorText(error);
 
 const getFieldEditorPresentation = (field: StateField): EditPresentation => {
   if (field.kind === 'undefined') return 'inline';
@@ -108,9 +122,9 @@ export const useInspector = () => {
   const selectedFrameId = ref<number | null>(null);
   const frameFocusRevision = ref(0);
   const search = ref('');
-  const statusText = ref('');
+  const status = ref<Feedback>('');
   const isStatusError = ref(false);
-  const editError = ref('');
+  const editError = ref<Feedback>('');
   let tabId: number | null = null;
   let windowId: number | null = null;
   let revision = 0;
@@ -202,8 +216,8 @@ export const useInspector = () => {
     return change && getIsSelected(change.frame, change.id) ? change : null;
   });
 
-  const setStatus = (text = '', isError = false) => {
-    statusText.value = text;
+  const setStatus = (text: Feedback = '', isError = false) => {
+    status.value = text;
     isStatusError.value = isError;
   };
 
@@ -219,7 +233,7 @@ export const useInspector = () => {
     frame: InspectionFrame,
     request: InspectionRequests[Operation],
   ) => {
-    if (tabId === null) throw new Error(t('noActiveTab'));
+    if (tabId === null) throw getLocalError('noActiveTab');
     return inspectFrame<Operation>(tabId, frame, request);
   };
 
@@ -261,7 +275,7 @@ export const useInspector = () => {
       active: true,
       currentWindow: true,
     });
-    if (tab?.id === undefined) throw new Error(t('noActiveTab'));
+    if (tab?.id === undefined) throw getLocalError('noActiveTab');
     const snapshotTabId = tab.id;
     const pending = {
       tabId: snapshotTabId,
@@ -274,7 +288,7 @@ export const useInspector = () => {
       const discovered = await browser.webNavigation.getAllFrames({
         tabId: snapshotTabId,
       });
-      if (!discovered?.length) throw new Error(t('restrictedPage'));
+      if (!discovered?.length) throw getLocalError('restrictedPage');
       const snapshotFrames = await Promise.all(
         discovered.map(async (discoveredFrame) => {
           const frame: InspectionFrame = { ...discoveredFrame, components: [] };
@@ -436,18 +450,19 @@ export const useInspector = () => {
       const result = await showHighlight(current);
       if (activeHighlight !== current || result === 'cancelled') return;
       setStatus(
-        t(
-          result === 'shown'
-            ? 'componentHighlighted'
-            : 'componentBoundsUnavailable',
-        ),
+        () =>
+          t(
+            result === 'shown'
+              ? 'componentHighlighted'
+              : 'componentBoundsUnavailable',
+          ),
         result === 'unavailable',
       );
       if (result === 'unavailable') clearHighlight();
     } catch (error) {
       if (activeHighlight === current) {
         clearHighlight();
-        setStatus(getErrorText(error), true);
+        setStatus(getErrorFeedback(error), true);
       }
     }
   };
@@ -475,7 +490,8 @@ export const useInspector = () => {
       detailFrame.value = frame;
       return true;
     } catch (error) {
-      if (requestedRevision === revision) setStatus(getErrorText(error), true);
+      if (requestedRevision === revision)
+        setStatus(getErrorFeedback(error), true);
       return false;
     } finally {
       if (requestedRevision === revision) isReadingState.value = false;
@@ -540,7 +556,7 @@ export const useInspector = () => {
     if (isBusy.value) return;
     clearHighlight();
     isBusy.value = true;
-    setStatus(t('scanning'));
+    setStatus(() => t('scanning'));
     const requestedRevision = ++revision;
     try {
       const snapshot = await getFramesSnapshot();
@@ -585,10 +601,12 @@ export const useInspector = () => {
         if (restored && !(await restored)) return false;
       }
       if (requestedRevision !== revision) return false;
-      setStatus(t('scanUpdatedAt', [new Date().toLocaleTimeString()]));
+      const scanTime = new Date().toLocaleTimeString();
+      setStatus(() => t('scanUpdatedAt', [scanTime]));
       return true;
     } catch (error) {
-      if (requestedRevision === revision) setStatus(getErrorText(error), true);
+      if (requestedRevision === revision)
+        setStatus(getErrorFeedback(error), true);
       return false;
     } finally {
       if (requestedRevision === revision) {
@@ -756,7 +774,7 @@ export const useInspector = () => {
       if (windowId !== target.windowId) return;
       const frame = getInspectorTargetFrame(target);
       if (!frame) {
-        setStatus(t('inspectorTargetChanged'), true);
+        setStatus(() => t('inspectorTargetChanged'), true);
         return;
       }
       search.value = '';
@@ -773,10 +791,10 @@ export const useInspector = () => {
       )
         return;
       frameFocusRevision.value += 1;
-      setStatus(t('inspectorTargetSelected'));
+      setStatus(() => t('inspectorTargetSelected'));
     } catch (error) {
       if (!isDisposed && requestedTargetRevision === inspectorTargetRevision)
-        setStatus(getErrorText(error), true);
+        setStatus(getErrorFeedback(error), true);
     } finally {
       isApplyingInspectorTarget = false;
       if (pendingInspectorTarget && !isDisposed)
@@ -808,12 +826,12 @@ export const useInspector = () => {
         )
         .catch((error) => {
           if (!isDisposed && initialTargetRevision === inspectorTargetRevision)
-            setStatus(getErrorText(error), true);
+            setStatus(getErrorFeedback(error), true);
           return null;
         });
     } catch (error) {
       if (!getIsInspectorTargetAvailable()) isPanelReloadRequired.value = true;
-      setStatus(getErrorText(error), true);
+      setStatus(getErrorFeedback(error), true);
     }
   }
 
@@ -853,7 +871,7 @@ export const useInspector = () => {
 
   const cancelFramePicker = () => {
     pickerController?.abort();
-    setStatus(t('framePickEnded'));
+    setStatus(() => t('framePickEnded'));
   };
 
   const startFramePicker = async () => {
@@ -861,33 +879,33 @@ export const useInspector = () => {
     if (!isSidePanel) {
       if (!browser.sidePanel?.open || !getIsInspectorTargetAvailable()) {
         isPanelReloadRequired.value = true;
-        setStatus(t('reloadExtensionForPanel'), true);
+        setStatus(() => t('reloadExtensionForPanel'), true);
         return;
       }
       if (windowId === null) {
-        setStatus(t('noActiveTab'), true);
+        setStatus(() => t('noActiveTab'), true);
         return;
       }
       try {
         const target = getSelectedInspectorTarget();
         if (selectedFrameId.value !== null && !target) {
-          setStatus(t('frameUnavailable'), true);
+          setStatus(() => t('frameUnavailable'), true);
           return;
         }
         const targetWrite = setInspectorTarget(target);
         // Chrome requires this call directly in the toolbar click's gesture chain.
         const panelOpen = browser.sidePanel.open({ windowId });
         await Promise.all([targetWrite, panelOpen]);
-        setStatus(t('framePickerPanelOpened'));
+        setStatus(() => t('framePickerPanelOpened'));
       } catch (error) {
-        setStatus(getErrorText(error), true);
+        setStatus(getErrorFeedback(error), true);
       }
       return;
     }
     const isScannedBeforePick = await scan();
     if (!isScannedBeforePick || isDisposed) return;
     if (tabId === null) {
-      setStatus(t('noActiveTab'), true);
+      setStatus(() => t('noActiveTab'), true);
       return;
     }
     const pickingTabId = tabId;
@@ -897,7 +915,7 @@ export const useInspector = () => {
     clearHighlight();
     isPickingFrame.value = true;
     isBusy.value = true;
-    setStatus(t('pickingFrame'));
+    setStatus(() => t('pickingFrame'));
     try {
       const picked = await pickFrame(
         pickingTabId,
@@ -913,7 +931,7 @@ export const useInspector = () => {
       isPickingFrame.value = false;
       isBusy.value = false;
       if (!picked) {
-        setStatus(t('framePickEnded'));
+        setStatus(() => t('framePickEnded'));
         return;
       }
       const expectedDocumentId =
@@ -937,7 +955,7 @@ export const useInspector = () => {
             )
           : undefined;
       if (!frame) {
-        setStatus(t('framePickChanged'), true);
+        setStatus(() => t('framePickChanged'), true);
         return;
       }
       search.value = '';
@@ -951,10 +969,10 @@ export const useInspector = () => {
       )
         return;
       frameFocusRevision.value += 1;
-      setStatus(t('framePicked'));
+      setStatus(() => t('framePicked'));
     } catch (error) {
       if (!isDisposed && !controller.signal.aborted)
-        setStatus(getErrorText(error), true);
+        setStatus(getErrorFeedback(error), true);
     } finally {
       if (pickerController === controller) {
         pickerController = null;
@@ -989,7 +1007,7 @@ export const useInspector = () => {
     editError.value = '';
     undo.value = [];
     frames.value = [];
-    setStatus(t('tabChangedRefresh'));
+    setStatus(() => t('tabChangedRefresh'));
     if (isAutoScanEnabled.value && document.visibilityState === 'visible')
       void discoverFrames();
   };
@@ -1055,7 +1073,7 @@ export const useInspector = () => {
     detailFrame.value = null;
     edit.value = null;
     editError.value = '';
-    if (!isPickingFrame.value) setStatus(t('frameNavigatedRefresh'));
+    if (!isPickingFrame.value) setStatus(() => t('frameNavigatedRefresh'));
   };
   const handleSameDocumentNavigation = (route: FrameRoute) => {
     for (const pending of pendingFrameSnapshots) {
@@ -1127,9 +1145,9 @@ export const useInspector = () => {
         origins: [permission.origin],
       });
       if (isPermissionGranted) await scan();
-      else setStatus(t('permissionDenied'), true);
+      else setStatus(() => t('permissionDenied'), true);
     } catch (error) {
-      setStatus(getErrorText(error), true);
+      setStatus(getErrorFeedback(error), true);
     }
   };
 
@@ -1145,7 +1163,7 @@ export const useInspector = () => {
       return;
     const requestedRevision = revision;
     isBusy.value = true;
-    setStatus(t('requestingDevtools'));
+    setStatus(() => t('requestingDevtools'));
     try {
       const { attachment } = await call<'attach'>(frame, {
         op: 'attach',
@@ -1157,9 +1175,10 @@ export const useInspector = () => {
         : attachment.limited
           ? 'devtoolsRequestedLimited'
           : 'devtoolsRequested';
-      setStatus(t(key, [attachment.version]));
+      setStatus(() => t(key, [attachment.version]));
     } catch (error) {
-      if (requestedRevision === revision) setStatus(getErrorText(error), true);
+      if (requestedRevision === revision)
+        setStatus(getErrorFeedback(error), true);
     } finally {
       if (requestedRevision === revision) isBusy.value = false;
     }
@@ -1179,7 +1198,7 @@ export const useInspector = () => {
           op: 'releaseConsole',
         });
         if (!isDisposed && requestedRevision === revision)
-          setStatus(
+          setStatus(() =>
             t(released ? 'consoleComponentReleased' : 'consoleComponentAbsent'),
           );
       } else if (component) {
@@ -1188,11 +1207,13 @@ export const useInspector = () => {
           id: component.id,
         });
         if (!isDisposed && requestedRevision === revision)
-          setStatus(t('componentExposed', [name, frame.url, 'window.$vs0']));
+          setStatus(() =>
+            t('componentExposed', [name, frame.url, 'window.$vs0']),
+          );
       }
     } catch (error) {
       if (!isDisposed && requestedRevision === revision)
-        setStatus(getErrorText(error), true);
+        setStatus(getErrorFeedback(error), true);
     } finally {
       if (requestedRevision === revision) isBusy.value = false;
     }
@@ -1216,7 +1237,7 @@ export const useInspector = () => {
     )
       return;
     edit.value = { frame, id: component.id, scope, field, presentation };
-    editError.value = field.editable ? '' : t('readOnlyValue');
+    editError.value = field.editable ? '' : () => t('readOnlyValue');
   };
 
   const closeEditor = () => {
@@ -1267,14 +1288,15 @@ export const useInspector = () => {
       closeEditor();
       if (getIsSelected(frame, id)) detail.value = result.component;
       setStatus(
-        t(result.applied ? 'valueSaved' : 'valueRejected', [
-          `${scope}.${field.key}`,
-        ]),
+        () =>
+          t(result.applied ? 'valueSaved' : 'valueRejected', [
+            `${scope}.${field.key}`,
+          ]),
         !result.applied,
       );
     } catch (error) {
       if (requestedRevision === revision) {
-        editError.value = getErrorText(error);
+        editError.value = getErrorFeedback(error);
         if (target.presentation === 'quick' && edit.value === target)
           edit.value = { ...target, presentation: 'inline' };
       }
@@ -1320,11 +1342,12 @@ export const useInspector = () => {
       if (getIsSelected(change.frame, change.id))
         detail.value = result.component;
       setStatus(
-        t(result.applied ? 'valueRestored' : 'restoreRejected'),
+        () => t(result.applied ? 'valueRestored' : 'restoreRejected'),
         !result.applied,
       );
     } catch (error) {
-      if (requestedRevision === revision) setStatus(getErrorText(error), true);
+      if (requestedRevision === revision)
+        setStatus(getErrorFeedback(error), true);
     } finally {
       if (requestedRevision === revision) isBusy.value = false;
     }
@@ -1346,9 +1369,9 @@ export const useInspector = () => {
     isSidePanel,
     search,
     summary,
-    statusText,
+    statusText: computed(() => getFeedbackText(status.value)),
     isStatusError,
-    editError,
+    editError: computed(() => getFeedbackText(editError.value)),
     emptyMessage,
     lastUndo,
     pinnedPaths,
