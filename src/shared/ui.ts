@@ -7,6 +7,7 @@ export { default as UIcon } from '@nuxt/ui/components/Icon.vue';
 export { default as UInput } from '@nuxt/ui/components/Input.vue';
 export { default as UModal } from '@nuxt/ui/components/Modal.vue';
 export { default as USelect } from '@nuxt/ui/components/Select.vue';
+export { default as USwitch } from '@nuxt/ui/components/Switch.vue';
 export { default as UTextarea } from '@nuxt/ui/components/Textarea.vue';
 export { default as UTree } from '@nuxt/ui/components/Tree.vue';
 export { default as UTooltip } from '@nuxt/ui/components/Tooltip.vue';

@@ -2,7 +2,7 @@
   <form
     v-if="inline && edit"
     id="edit-form"
-    class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-wrap tw:items-center tw:gap-1"
+    class="tw:flex tw:min-w-0 tw:basis-full tw:flex-wrap tw:items-center tw:gap-1"
     @submit.prevent.stop="save"
     @keydown.stop
     @click.stop
@@ -25,14 +25,14 @@
           :aria-label="t('valueType')"
           class="tw:w-full"
           :ui="{
-            base: 'tw:h-6 tw:px-1.5 tw:py-0 tw:text-xs tw:disabled:pointer-events-none',
+            base: 'tw:h-7 tw:px-1.5 tw:py-0 tw:text-xs tw:disabled:pointer-events-none',
             content: 'tw:z-[102]',
           }"
         />
       </span>
     </UTooltip>
     <UTooltip v-bind="getHelpProps('json')" :text="t('helpJson')">
-      <div class="tw:min-w-24 tw:flex-1">
+      <div class="tw:min-w-[4.5rem] tw:flex-1">
         <UInput
           ref="inlineInput"
           id="edit-value"
@@ -41,7 +41,9 @@
           :readonly="isBusy || !edit.field.editable || kind === 'undefined'"
           :aria-label="`${edit.scope}.${edit.field.key}`"
           class="tw:w-full"
-          :ui="{ base: 'tw:h-6 tw:px-1.5 tw:py-0 tw:font-mono tw:text-xs' }"
+          :ui="{
+            base: 'tw:h-7 tw:px-1.5 tw:py-0 tw:[font-family:var(--vt-mono)] tw:text-[13px]',
+          }"
         />
       </div>
     </UTooltip>
@@ -60,12 +62,13 @@
           type="submit"
           icon="i-lucide-check"
           color="primary"
-          variant="soft"
+          variant="solid"
           size="xs"
-          class="tw:size-6 tw:shrink-0 tw:p-1 tw:disabled:pointer-events-none"
+          class="tw:size-7 tw:shrink-0 tw:justify-center tw:p-1 tw:disabled:pointer-events-none"
           :aria-label="t('save')"
           :disabled="isBusy"
           :loading="isBusy"
+          :ui="{ leadingIcon: 'tw:motion-reduce:animate-none' }"
         />
       </span>
     </UTooltip>
@@ -81,7 +84,7 @@
         color="neutral"
         variant="ghost"
         size="xs"
-        class="tw:size-6 tw:shrink-0 tw:p-1"
+        class="tw:size-7 tw:shrink-0 tw:justify-center tw:p-1"
         :aria-label="t('cancel')"
         @click="emit('close')"
       />
@@ -105,7 +108,10 @@
       overlay: 'tw:z-[100]',
       content:
         'tw:z-[101] tw:flex tw:max-h-[calc(100dvh-16px)] tw:w-[560px] tw:max-w-[calc(100vw-24px)] tw:flex-col',
-      header: 'tw:px-3 tw:py-2',
+      header: 'tw:min-h-11 tw:bg-muted tw:px-3 tw:py-2',
+      wrapper: 'tw:min-w-0',
+      title:
+        'tw:wrap-anywhere tw:[font-family:var(--vt-mono)] tw:text-[13px] tw:text-primary',
       body: 'tw:min-h-0 tw:overflow-auto tw:p-3',
       footer: 'tw:justify-end tw:px-3 tw:py-2',
     }"
@@ -166,7 +172,7 @@
               "
               class="tw:w-full"
               :ui="{
-                base: 'tw:max-h-[45dvh] tw:resize-none tw:font-mono tw:text-xs',
+                base: 'tw:max-h-[45dvh] tw:resize-none tw:[font-family:var(--vt-mono)] tw:text-[13px]',
               }"
             />
           </UTooltip>
@@ -192,8 +198,8 @@
           id="cancel"
           type="button"
           color="neutral"
-          variant="soft"
-          size="xs"
+          variant="ghost"
+          size="sm"
           @click="emit('close')"
         >
           {{ t('cancel') }}
@@ -213,11 +219,13 @@
             id="save"
             type="submit"
             form="edit-form"
+            icon="i-lucide-check"
             color="primary"
-            size="xs"
+            size="sm"
             class="tw:disabled:pointer-events-none"
             :disabled="isBusy"
             :loading="isBusy"
+            :ui="{ leadingIcon: 'tw:motion-reduce:animate-none' }"
           >
             {{ t('save') }}
           </UButton>

@@ -567,9 +567,7 @@ export const useInspector = () => {
         if (restored && !(await restored)) return false;
       }
       if (requestedRevision !== revision) return false;
-      setStatus(
-        t('scanCompleted', [summary.value, new Date().toLocaleTimeString()]),
-      );
+      setStatus(t('scanUpdatedAt', [new Date().toLocaleTimeString()]));
       return true;
     } catch (error) {
       if (requestedRevision === revision) setStatus(getErrorText(error), true);

@@ -12,7 +12,7 @@
     "message": "Поиск компонентов…"
   },
   "filterState": {
-    "message": "Фильтр по ключу, пути или значению…"
+    "message": "Ключ, путь или значение…"
   },
   "clearStateFilter": {
     "message": "Очистить фильтр состояния"
@@ -75,7 +75,7 @@
     "message": "Состояние компонента"
   },
   "selectComponent": {
-    "message": "Выбери компонент слева."
+    "message": "Выбери компонент в дереве."
   },
   "footer": {
     "message": "Правка может вызвать запросы приложения. Отмена вернёт только значение поля."
@@ -145,7 +145,7 @@
     "message": "Читаю состояние компонента…"
   },
   "undoField": {
-    "message": "Отменить изменение $FIELD$",
+    "message": "Отменить $FIELD$",
     "placeholders": {
       "field": {
         "content": "$1"
@@ -433,14 +433,11 @@
       }
     }
   },
-  "scanCompleted": {
-    "message": "Обновлено в $TIME$ · $RESULT$",
+  "scanUpdatedAt": {
+    "message": "Обновлено в $TIME$",
     "placeholders": {
-      "result": {
-        "content": "$1"
-      },
       "time": {
-        "content": "$2"
+        "content": "$1"
       }
     }
   }

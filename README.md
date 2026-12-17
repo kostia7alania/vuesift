@@ -15,9 +15,9 @@ I built VueTweak when my usual tools couldn’t see a production Vue app inside 
 
 Unzip the download. In Chrome 116+, open `chrome://extensions`, enable **Developer mode**, click **Load unpacked** and select the folder containing `manifest.json`.
 
-1. **Find the frame.** Open VueTweak on your app tab. Search by component name or frame URL. For a missing iframe, enable **Show all frames**, expand its row and click **Allow** next to the host if needed.
+1. **Find the frame.** Open VueTweak on your app tab. Press `/` to search by component name or frame URL. For a missing iframe, enable **Show all frames**, expand its row and click **Allow** next to the host if needed.
 2. **Pick it on the page.** Click **Inspector** to open the side panel, then **Pick frame** and click inside the iframe. Select a component to inspect props, data, Vue 3 setup state and read-only computed values.
-3. **Try a change.** Toggle a boolean or use the pencil to edit a supported value as JSON. Check what the app accepted. **Undo** restores the previous value if it still matches your edit. Stay in the same popup or panel to keep the undo history.
+3. **Try a change.** Toggle a boolean or use the pencil to edit a supported value as JSON. Check what the app accepted. The changed row is highlighted. **Undo** shows its path and restores the previous value if it still matches your edit. Stay in the same popup or panel to keep the undo history.
 
 Hover over a component to highlight it on the page. Filter state by key, path or value. Copy a value or its path, or pin a field to keep it in view. Pins survive reopening the popup and reloading the same page when its frame and component tree path can be identified. They keep field paths, not values or edits. Browser restart and extension reload or update clear them. For a closer look, use **Expose in Console** and inspect `window.$vs0` in the matching frame. Choose **Release Console reference** when finished.
 

@@ -1,20 +1,22 @@
 <template>
   <header
-    class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:sm:flex-nowrap tw:border-b tw:border-default tw:bg-muted tw:px-3 tw:py-2 tw:sm:px-3"
+    class="vt-toolbar tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:border-b tw:border-default tw:px-3 tw:py-2"
   >
-    <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-2 tw:sm:max-w-64">
+    <div class="tw:flex tw:min-w-0 tw:items-center tw:gap-1.5">
       <img
-        class="tw:size-7 tw:shrink-0"
+        class="tw:size-9 tw:shrink-0"
         src="/icons/48.png"
-        width="38"
-        height="38"
+        width="36"
+        height="36"
         alt=""
       >
       <div class="tw:min-w-0">
-        <strong class="tw:text-base tw:tracking-tight">VueTweak</strong>
+        <strong class="tw:text-[17px] tw:leading-5 tw:tracking-[-.045em]"
+          >VueTweak</strong
+        >
         <small
           id="summary"
-          class="tw:block tw:truncate tw:font-mono tw:text-[11px] tw:text-muted"
+          class="tw:block tw:truncate tw:text-[11px] tw:text-muted"
           :title="summary"
           >{{
             summary
@@ -22,15 +24,22 @@
         >
       </div>
     </div>
-    <div class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:gap-1.5">
-      <UTooltip :text="t('autoScanHint')">
-        <UCheckbox
-          v-model="isAutoScanEnabled"
-          :label="t('autoScanLabel')"
-          :aria-label="t('autoScan')"
-          :ui="{ label: 'tw:text-xs' }"
-        />
-      </UTooltip>
+    <UTooltip :text="t('autoScanHint')">
+      <USwitch
+        v-model="isAutoScanEnabled"
+        size="xs"
+        class="vt-auto tw:ms-auto tw:me-1 tw:min-h-7 tw:cursor-pointer tw:items-center"
+        :label="t('autoScanLabel')"
+        :aria-label="t('autoScan')"
+        :ui="{
+          base: 'tw:cursor-pointer',
+          container: 'tw:items-center',
+          label: 'tw:text-xs tw:cursor-pointer',
+          wrapper: 'tw:flex tw:items-center',
+        }"
+      />
+    </UTooltip>
+    <div class="vt-actions tw:flex tw:flex-wrap tw:items-center tw:gap-1.5">
       <UTooltip
         v-if="isPickingFrame"
         :text="t('cancelFramePick')"
@@ -74,6 +83,7 @@
         <span class="tw:inline-flex">
           <UButton
             id="connect-devtools"
+            :aria-label="t('devtoolsLabel')"
             type="button"
             icon="i-lucide-plug"
             color="neutral"
@@ -82,9 +92,9 @@
             loading-auto
             :disabled="!detail || isBusy"
             @click="attachDevtools"
-            >{{
+            ><span class="vt-devtools-label">{{
               t('devtoolsLabel')
-            }}</UButton
+            }}</span></UButton
           >
         </span>
       </UTooltip>
@@ -111,16 +121,29 @@
   </header>
   <div
     id="status"
-    class="tw:max-h-14 tw:overflow-auto tw:text-xs tw:not-empty:px-3 tw:not-empty:py-1.5"
+    class="tw:max-h-14 tw:shrink-0 tw:overflow-auto tw:text-xs"
     role="status"
     aria-live="polite"
-    :class="
-      isStatusError
-        ? 'tw:not-empty:bg-error/15 tw:text-error'
-        : 'tw:not-empty:bg-primary/15 tw:text-primary'
-    "
+    :class="isStatusError ? 'tw:text-error' : 'tw:text-primary'"
   >
-    {{ statusText }}
+    <div
+      v-if="statusText"
+      class="vt-feedback tw:flex tw:items-center tw:gap-2 tw:border-b tw:border-default tw:px-3 tw:py-1.5"
+    >
+      <UIcon
+        :key="statusText"
+        :name="
+          isStatusError
+            ? 'i-lucide-circle-alert'
+            : isBusy
+              ? 'i-lucide-activity'
+              : 'i-lucide-circle-check'
+        "
+        aria-hidden="true"
+        class="vt-indicator tw:size-3.5 tw:shrink-0"
+      />
+      <span class="tw:min-w-0 tw:wrap-anywhere">{{ statusText }}</span>
+    </div>
   </div>
   <div v-if="isPanelReloadRequired" class="tw:shrink-0 tw:px-3 tw:pb-2">
     <UButton
@@ -248,9 +271,10 @@
   <footer
     class="tw:flex tw:shrink-0 tw:items-center tw:gap-1.5 tw:border-t tw:border-default tw:px-3 tw:py-2 tw:text-xs tw:text-muted tw:sm:px-4"
   >
-    <span
-      class="tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-primary"
+    <UIcon
+      name="i-lucide-info"
       aria-hidden="true"
+      class="tw:size-3.5 tw:shrink-0"
     /><span>{{ t('footer') }}</span>
   </footer>
   <ValueEditor
@@ -263,8 +287,8 @@
 </template>
 
 <script setup lang="ts">
-import { UButton, UCheckbox, UTooltip } from '@/shared/ui';
-import { computed, onMounted } from 'vue';
+import { UButton, UIcon, USwitch, UTooltip } from '@/shared/ui';
+import { computed, onMounted, onUnmounted } from 'vue';
 import { t } from '@/shared/lib';
 import { useInspector } from '../model';
 import FrameList from './FrameList.vue';
@@ -332,5 +356,109 @@ const frameActionHint = computed(() =>
   ),
 );
 
+const focusSearch = (event: KeyboardEvent) => {
+  if (
+    event.key !== '/' ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.repeat ||
+    edit.value ||
+    isPickingFrame.value ||
+    !(event.target instanceof Element) ||
+    event.target.closest(
+      'input, textarea, select, [contenteditable], [role="dialog"], [role="combobox"], [role="listbox"]',
+    )
+  )
+    return;
+  const searchInput = document.getElementById('search');
+  if (!(searchInput instanceof HTMLInputElement) || searchInput.disabled)
+    return;
+  event.preventDefault();
+  searchInput.focus();
+  searchInput.select();
+};
+
 onMounted(initialize);
+onMounted(() => window.addEventListener('keydown', focusSearch));
+onUnmounted(() => window.removeEventListener('keydown', focusSearch));
 </script>
+
+<style scoped>
+.vt-toolbar {
+  background: var(--ui-bg-muted);
+}
+.vt-actions :deep(button) {
+  min-height: 30px;
+  border-radius: 7px;
+  padding-inline: 0.58rem;
+  white-space: nowrap;
+}
+.vt-feedback {
+  background: color-mix(in srgb, currentColor 6%, var(--ui-bg));
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 740px) {
+  .vt-actions {
+    width: 100%;
+  }
+  .vt-actions :deep(#scan) {
+    margin-inline-start: auto;
+  }
+  .vt-actions > :last-child {
+    margin-inline-start: auto;
+  }
+}
+@media (max-width: 416px) {
+  .vt-devtools-label {
+    display: none;
+  }
+  .vt-actions :deep(#connect-devtools) {
+    gap: 0;
+    padding-inline: 0.45rem;
+  }
+  .vt-actions :deep(button) {
+    padding-inline: 0.38rem;
+  }
+}
+@media (max-width: 379px) {
+  .vt-toolbar {
+    position: relative;
+    padding-inline: 8px;
+    row-gap: 5px;
+  }
+  .vt-auto {
+    position: absolute;
+    inset-block-start: 3px;
+    inset-inline-end: 6px;
+  }
+  .vt-actions {
+    gap: 4px;
+  }
+  .vt-actions :deep(button) {
+    gap: 4px;
+    padding-inline: 5px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vt-actions :deep(button) {
+    transition:
+      background-color 150ms,
+      transform 150ms ease-out;
+  }
+  .vt-actions :deep(button:enabled:active) {
+    transform: scale(0.97);
+  }
+  .vt-indicator {
+    animation: acknowledge 180ms ease-out;
+  }
+  @keyframes acknowledge {
+    from {
+      transform: scale(0.8);
+      opacity: 0.45;
+    }
+  }
+}
+</style>
