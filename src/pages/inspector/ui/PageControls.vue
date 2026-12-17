@@ -21,6 +21,7 @@
           :class="{ 'tw:min-w-0 tw:flex-1 tw:justify-start': !isCollapsed }"
           :aria-label="t('pageControlsMove')"
           ref="moveButton"
+          data-vt-widget-move
           @keydown="moveWithKeyboard"
         >
           <svg
@@ -140,6 +141,7 @@
             class="tw:size-[24px] tw:cursor-ew-resize tw:touch-none tw:select-none tw:justify-center tw:p-0 tw:text-muted tw:hover:text-default"
             :aria-label="t('pageControlsResize')"
             ref="resizeButton"
+            data-vt-widget-resize
             @keydown="resizeWithKeyboard"
           >
             <svg
@@ -186,8 +188,9 @@ const moveButton = useTemplateRef('moveButton');
 const resizeButton = useTemplateRef('resizeButton');
 const { width, moveWithKeyboard, resizeWithKeyboard } = usePageWidgetWindow(
   panel,
-  computed(() => moveButton.value?.$el ?? null),
-  computed(() => resizeButton.value?.$el ?? null),
+  // The moving development iframe delegates pointer grips to its parent.
+  computed(() => (props.layout ? null : (moveButton.value?.$el ?? null))),
+  computed(() => (props.layout ? null : (resizeButton.value?.$el ?? null))),
   props.layout,
 );
 const collapseButton = useTemplateRef('collapseButton');

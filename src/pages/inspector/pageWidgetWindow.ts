@@ -108,7 +108,7 @@ export const usePageWidgetWindow = (
   ) => {
     let captured: { element: HTMLElement; pointerId: number } | undefined;
     let startLayout: Layout;
-    let previousScreen: Point;
+    let previousPosition: Point;
 
     const release = () => {
       if (!captured) return;
@@ -120,7 +120,7 @@ export const usePageWidgetWindow = (
 
     useDraggable(panel, {
       handle,
-      draggingElement: handle,
+      draggingElement: window,
       axis: mode === 'resize' ? 'x' : 'both',
       preventDefault: true,
       disabled: () => !panel.value || !handle.value,
@@ -131,18 +131,16 @@ export const usePageWidgetWindow = (
         element.setPointerCapture(event.pointerId);
         captured = { element, pointerId: event.pointerId };
         startLayout = panel.value.getBoundingClientRect();
-        previousScreen = { left: event.screenX, top: event.screenY };
+        previousPosition = { left: startLayout.left, top: startLayout.top };
       },
       onMove({ x, y }, event) {
         if (captured?.pointerId !== event.pointerId) return;
         if (layoutDriver) {
-          // The iframe follows the cursor, so its client coordinates shift during a drag.
-          const current = { left: event.screenX, top: event.screenY };
           layoutDriver.offset(mode, {
-            left: current.left - previousScreen.left,
-            top: mode === 'move' ? current.top - previousScreen.top : 0,
+            left: x - previousPosition.left,
+            top: mode === 'move' ? y - previousPosition.top : 0,
           });
-          previousScreen = current;
+          previousPosition = { left: x, top: y };
           return;
         }
         applyOffset(mode, startLayout, {
@@ -167,8 +165,10 @@ export const usePageWidgetWindow = (
     };
   };
 
-  useResizeObserver(panel, keepInViewport);
-  useEventListener(window, 'resize', updateViewport);
+  if (!layoutDriver) {
+    useResizeObserver(panel, keepInViewport);
+    useEventListener(window, 'resize', updateViewport);
+  }
 
   return {
     width,

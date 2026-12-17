@@ -62,7 +62,7 @@ test('resize accepts native bounding boxes with inherited coordinates', () => {
   });
 });
 
-test('removing a drag handle releases capture and a moving iframe uses screen deltas', async (t) => {
+test('removing a drag handle releases capture and the layout driver uses incremental viewport deltas', async (t) => {
   class Handle extends EventTarget {
     captured = null;
 
@@ -101,33 +101,42 @@ test('removing a drag handle releases capture and a moving iframe uses screen de
   const resizeHandle = shallowRef(null);
   const scope = effectScope();
   const offsets = [];
-  scope.run(() =>
+  const controls = scope.run(() =>
     usePageWidgetWindow(panel, moveHandle, resizeHandle, {
       width: 288,
       offset: (mode, point) => offsets.push({ mode, ...point }),
     }),
   );
-  const pointer = (handle, type, pointerId, screenX, screenY) =>
+  const pointer = (handle, type, pointerId, clientX, clientY) =>
     handle.dispatchEvent(
       Object.assign(new Event(type, { cancelable: true }), {
         pointerId,
         isPrimary: true,
         button: 0,
-        clientX: 20,
-        clientY: 30,
-        screenX,
-        screenY,
+        clientX,
+        clientY,
+        screenX: 20,
+        screenY: 30,
       }),
     );
 
   try {
     panel.value = { getBoundingClientRect: () => docked };
+    const left = Object.assign(new Event('keydown', { cancelable: true }), {
+      key: 'ArrowLeft',
+    });
+    controls.resizeWithKeyboard(left);
+    assert.equal(left.defaultPrevented, true);
+    assert.deepEqual(offsets.splice(0), [
+      { mode: 'resize', left: -12, top: 0 },
+    ]);
+
     const resize = new Handle();
     resizeHandle.value = resize;
     await nextTick();
     pointer(resize, 'pointerdown', 1, 900, 680);
     assert.equal(resize.captured, 1);
-    pointer(resize, 'pointermove', 1, 886, 685);
+    pointer(window, 'pointermove', 1, 886, 685);
     assert.deepEqual(offsets.splice(0), [
       { mode: 'resize', left: -14, top: 0 },
     ]);
@@ -135,7 +144,7 @@ test('removing a drag handle releases capture and a moving iframe uses screen de
     resizeHandle.value = null;
     await nextTick();
     assert.equal(resize.captured, null);
-    pointer(resize, 'pointermove', 1, 930, 690);
+    pointer(window, 'pointermove', 1, 930, 690);
     assert.deepEqual(offsets, []);
 
     const move = new Handle();
@@ -143,15 +152,15 @@ test('removing a drag handle releases capture and a moving iframe uses screen de
     await nextTick();
     pointer(move, 'pointerdown', 2, 900, 680);
     assert.equal(move.captured, 2);
-    pointer(move, 'pointermove', 2, 910, 685);
-    pointer(move, 'pointermove', 2, 925, 677);
+    pointer(window, 'pointermove', 2, 910, 685);
+    pointer(window, 'pointermove', 2, 925, 677);
     assert.deepEqual(offsets, [
       { mode: 'move', left: 10, top: 5 },
       { mode: 'move', left: 15, top: -8 },
     ]);
-    pointer(move, 'pointercancel', 2, 925, 677);
+    pointer(window, 'pointercancel', 2, 925, 677);
     assert.equal(move.captured, null);
-    pointer(move, 'pointermove', 2, 940, 690);
+    pointer(window, 'pointermove', 2, 940, 690);
     assert.equal(offsets.length, 2);
 
     pointer(move, 'pointerdown', 3, 940, 690);
