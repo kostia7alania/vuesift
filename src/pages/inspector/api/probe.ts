@@ -18,6 +18,7 @@ type Registry = {
   next: number;
   instances: Map<string, RuntimeObject>;
   token: string;
+  consoleReference?: WeakRef<object>;
   attachments?: WeakMap<object, { hook: RuntimeObject; limited: boolean }>;
 };
 type DescribedValue = {
@@ -46,7 +47,10 @@ export async function inspectVue(
     if (!existingRegistry)
       Object.defineProperty(globalThis, registryKey, { value: registry });
     if (
-      (request.token || request.op === 'bounds') &&
+      (request.token ||
+        request.op === 'bounds' ||
+        request.op === 'exposeConsole' ||
+        request.op === 'releaseConsole') &&
       request.token !== registry.token
     )
       throw new Error('Document changed. Scan again.');
@@ -496,9 +500,53 @@ export async function inspectVue(
       };
     }
 
+    const getOwnedConsoleDescriptor = (): PropertyDescriptor | undefined => {
+      const descriptor = Object.getOwnPropertyDescriptor(page, '$vs0');
+      const reference = registry.consoleReference?.deref();
+      if (
+        descriptor &&
+        reference &&
+        Object.hasOwn(descriptor, 'value') &&
+        descriptor.value === reference &&
+        descriptor.writable === false &&
+        descriptor.enumerable === false &&
+        descriptor.configurable === true
+      )
+        return descriptor;
+      delete registry.consoleReference;
+      if (descriptor || '$vs0' in page)
+        throw new Error(
+          'This frame already has a window.$vs0 value owned by the page.',
+        );
+      return undefined;
+    };
+
+    if (request.op === 'releaseConsole') {
+      const descriptor = getOwnedConsoleDescriptor();
+      if (!descriptor) return { ok: true, released: false };
+      if (!Reflect.deleteProperty(page, '$vs0'))
+        throw new Error('The frame refused to release window.$vs0.');
+      delete registry.consoleReference;
+      return { ok: true, released: true };
+    }
+
     const vm = registry.instances.get(request.id);
     if (!vm || !alive(vm))
       throw new Error('Component was removed. Scan again.');
+    if (request.op === 'exposeConsole') {
+      getOwnedConsoleDescriptor();
+      const instance = isV2(vm) ? vm : vm.proxy;
+      if (!instance || typeof instance !== 'object')
+        throw new Error('This component has no public Vue instance.');
+      const name = String(componentName(vm));
+      const reference = new WeakRef(instance);
+      Object.defineProperty(page, '$vs0', {
+        value: instance,
+        configurable: true,
+      });
+      registry.consoleReference = reference;
+      return { ok: true, name };
+    }
     if (request.op === 'detail') return { ok: true, component: detail(vm) };
     if (request.op === 'attach') return { ok: true, attachment: attach(vm) };
     if (request.op === 'bounds')

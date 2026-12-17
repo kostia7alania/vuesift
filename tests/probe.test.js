@@ -418,3 +418,68 @@ test('retained Vue 3 production fragments outline live branches without crossing
     { x: 40, y: 10, width: 5, height: 10 },
   ]);
 });
+
+test('only explicit token-guarded expose places a Vue 2 public instance in Console and release works after removal', async () => {
+  const f = fixture(vue2);
+  const { token, components } = await f.run({ op: 'scan' });
+  const request = { op: 'exposeConsole', id: components[1].id };
+  assert.equal(f.evaluate("Object.hasOwn(globalThis, '$vs0')"), false);
+  assert.equal((await f.run(request)).ok, false);
+  assert.equal((await f.run({ ...request, token: 'stale' })).ok, false);
+  assert.deepEqual(structuredClone(await f.run({ ...request, token })), {
+    ok: true,
+    name: 'Editor',
+  });
+  assert.equal(f.evaluate('$vs0 === child'), true);
+  assert.equal(f.evaluate("Object.hasOwn(globalThis, '$vm0')"), false);
+  assert.equal(
+    (await f.run({ ...request, id: components[0].id, token })).ok,
+    true,
+  );
+  assert.equal(f.evaluate('$vs0 === root'), true);
+  f.evaluate('root._isDestroyed = true; child._isDestroyed = true');
+  await f.run({ op: 'scan' });
+  assert.equal(
+    (await f.run({ op: 'releaseConsole', token: 'stale' })).ok,
+    false,
+  );
+  assert.equal(f.evaluate('$vs0 === root'), true);
+  assert.equal((await f.run({ op: 'releaseConsole', token })).released, true);
+  assert.equal(f.evaluate("Object.hasOwn(globalThis, '$vs0')"), false);
+  assert.equal((await f.run({ op: 'releaseConsole', token })).released, false);
+});
+
+test('Vue 3 Console exposure uses the public proxy and preserves a foreign or replaced descriptor', async () => {
+  const f = fixture(`
+    const proxy = {public: true};
+    const root = {uid: 0, type: {name: 'App3'}, proxy, appContext: {app: {version: '3'}}};
+    globalThis.document = {querySelectorAll: () => [{__vue_app__: {_instance: root}}]};
+    Object.defineProperty(globalThis, '$vs0', {value: 42, configurable: true});
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const expose = { op: 'exposeConsole', id: components[0].id, token };
+  assert.match((await f.run(expose)).error, /already has/);
+  assert.equal(f.evaluate('$vs0'), 42);
+  f.evaluate('delete globalThis.$vs0; root.proxy = null');
+  assert.match((await f.run(expose)).error, /no public/);
+  f.evaluate('root.proxy = proxy');
+  assert.equal((await f.run(expose)).name, 'App3');
+  assert.equal(f.evaluate('$vs0 === proxy'), true);
+  f.evaluate(`
+    Object.defineProperty(globalThis, '$vs0', {
+      get() { throw new Error('do not invoke a page getter'); },
+      configurable: true,
+    });
+  `);
+  assert.match(
+    (await f.run({ op: 'releaseConsole', token })).error,
+    /already has/,
+  );
+  assert.match((await f.run(expose)).error, /already has/);
+  assert.equal(
+    f.evaluate(
+      "typeof Object.getOwnPropertyDescriptor(globalThis, '$vs0').get",
+    ),
+    'function',
+  );
+});

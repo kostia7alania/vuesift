@@ -291,6 +291,38 @@
   "componentBoundsUnavailable": {
     "message": "У компонента нет видимых DOM-элементов в этом фрейме."
   },
+  "exposeComponent": {
+    "message": "Открыть доступ из Console"
+  },
+  "helpExposeComponent": {
+    "message": "Предоставить доступ к экземпляру Vue в Console выбранного фрейма."
+  },
+  "releaseConsoleComponent": {
+    "message": "Освободить ссылку Console"
+  },
+  "helpReleaseConsoleComponent": {
+    "message": "Удалить ссылку VueSift для Console в выбранном фрейме."
+  },
+  "consoleComponentReleased": {
+    "message": "Ссылка для Console удалена в этом фрейме."
+  },
+  "consoleComponentAbsent": {
+    "message": "В этом фрейме нет ссылки VueSift для Console."
+  },
+  "componentExposed": {
+    "message": "$ITEM$ доступен как $REFERENCE$ в Console DevTools для $FRAME$.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      },
+      "frame": {
+        "content": "$2"
+      },
+      "reference": {
+        "content": "$3"
+      }
+    }
+  },
   "reloadExtension": {
     "message": "Перезапустить VueSift"
   },

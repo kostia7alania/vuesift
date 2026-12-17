@@ -91,6 +91,15 @@ export const useInspector = () => {
   const componentCount = computed(() =>
     frames.value.reduce((sum, frame) => sum + frame.components.length, 0),
   );
+  const consoleFrame = computed(() => {
+    const frame = frames.value.find(
+      (frame) => frame.frameId === selectedFrameId.value,
+    );
+    return frame?.documentId && frame.token ? frame : null;
+  });
+  const canReleaseConsoleComponent = computed(() =>
+    Boolean(consoleFrame.value),
+  );
   const emptyMessage = computed(() => {
     if (isReadingState.value) return t('readingState');
     const selectedFrame = frames.value.find(
@@ -862,6 +871,42 @@ export const useInspector = () => {
     }
   };
 
+  const updateConsoleComponent = async (shouldRelease: boolean) => {
+    const frame = consoleFrame.value;
+    if (isBusy.value || isDisposed || !frame) return;
+    const component = detail.value;
+    if (!shouldRelease && (!component || !getIsSelected(frame, component.id)))
+      return;
+    const requestedRevision = revision;
+    isBusy.value = true;
+    try {
+      if (shouldRelease) {
+        const { released } = await call<'releaseConsole'>(frame, {
+          op: 'releaseConsole',
+        });
+        if (!isDisposed && requestedRevision === revision)
+          setStatus(
+            t(released ? 'consoleComponentReleased' : 'consoleComponentAbsent'),
+          );
+      } else if (component) {
+        const { name } = await call<'exposeConsole'>(frame, {
+          op: 'exposeConsole',
+          id: component.id,
+        });
+        if (!isDisposed && requestedRevision === revision)
+          setStatus(t('componentExposed', [name, frame.url, 'window.$vs0']));
+      }
+    } catch (error) {
+      if (!isDisposed && requestedRevision === revision)
+        setStatus(getErrorText(error), true);
+    } finally {
+      if (requestedRevision === revision) isBusy.value = false;
+    }
+  };
+
+  const exposeSelectedComponent = () => updateConsoleComponent(false);
+  const releaseConsoleComponent = () => updateConsoleComponent(true);
+
   const openEditor = (
     scope: StateScope,
     field: StateField,
@@ -1016,6 +1061,9 @@ export const useInspector = () => {
     selectComponent,
     allowFrame,
     attachDevtools,
+    canReleaseConsoleComponent,
+    exposeSelectedComponent,
+    releaseConsoleComponent,
     openEditor,
     closeEditor,
     saveValue,

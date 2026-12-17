@@ -291,6 +291,38 @@
   "componentBoundsUnavailable": {
     "message": "This component has no visible DOM in its frame."
   },
+  "exposeComponent": {
+    "message": "Expose in Console"
+  },
+  "helpExposeComponent": {
+    "message": "Make the selected Vue instance available in the Console context for its frame."
+  },
+  "releaseConsoleComponent": {
+    "message": "Release Console reference"
+  },
+  "helpReleaseConsoleComponent": {
+    "message": "Remove the VueSift Console reference from the selected frame."
+  },
+  "consoleComponentReleased": {
+    "message": "Released the Console reference in this frame."
+  },
+  "consoleComponentAbsent": {
+    "message": "This frame has no VueSift Console reference."
+  },
+  "componentExposed": {
+    "message": "$ITEM$ is available as $REFERENCE$ in the DevTools Console context for $FRAME$.",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      },
+      "frame": {
+        "content": "$2"
+      },
+      "reference": {
+        "content": "$3"
+      }
+    }
+  },
   "reloadExtension": {
     "message": "Restart VueSift"
   },
