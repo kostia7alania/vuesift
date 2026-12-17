@@ -12,6 +12,7 @@ export type StateField = {
   text: string;
   preview: string;
   editable: boolean;
+  isLossless?: boolean;
 };
 
 export type StateSection = {

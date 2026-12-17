@@ -483,3 +483,30 @@ test('Vue 3 Console exposure uses the public proxy and preserves a foreign or re
     'function',
   );
 });
+
+test('only complete JSON and undefined snapshots are lossless, including read-only computed values', async () => {
+  const f = fixture(vue2);
+  f.evaluate(`
+    child.$data.long = 'x'.repeat(100100);
+    child.$data.sparse = [1, , 3];
+    child.$data.negativeZero = { count: -0 };
+    child.$data.failure = { get value() { throw new Error('unavailable'); } };
+  `);
+  const { token, components } = await f.run({ op: 'scan' });
+  const { component } = await f.run({
+    op: 'detail',
+    id: components[1].id,
+    token,
+  });
+  const data = component.sections.find(({ name }) => name === 'data').fields;
+  const computed = component.sections.find(
+    ({ name }) => name === 'computed',
+  ).fields;
+  const exact = (key) => data.find((field) => field.key === key).isLossless;
+  assert.equal(exact('draft'), true);
+  assert.equal(exact('absent'), true);
+  for (const key of ['long', 'cycle', 'sparse', 'negativeZero', 'failure'])
+    assert.equal(exact(key), false);
+  assert.equal(computed[0].editable, false);
+  assert.equal(computed[0].isLossless, true);
+});

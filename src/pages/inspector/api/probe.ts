@@ -25,6 +25,7 @@ type DescribedValue = {
   kind: ValueKind;
   text: string;
   editable: boolean;
+  isLossless: boolean;
   preview: string;
 };
 
@@ -276,6 +277,7 @@ export async function inspectVue(
 
     function describe(value: unknown): DescribedValue {
       let editable = true;
+      let hasNegativeZero = false;
       let count = 0;
       const ancestors = new Set();
       function normalize(item: unknown, depth: number): unknown {
@@ -289,7 +291,10 @@ export async function inspectVue(
           typeof item === 'boolean'
         )
           return item;
-        if (typeof item === 'number' && Number.isFinite(item)) return item;
+        if (typeof item === 'number' && Number.isFinite(item)) {
+          if (Object.is(item, -0)) hasNegativeZero = true;
+          return item;
+        }
         if (typeof item !== 'object') {
           editable = false;
           return `[${String(item)}]`;
@@ -346,6 +351,7 @@ export async function inspectVue(
         kind,
         text: text?.slice(0, 100000) || '',
         editable,
+        isLossless: editable && !hasNegativeZero,
         preview: text?.replace(/\s+/g, ' ').slice(0, 180) || 'undefined',
       };
     }
