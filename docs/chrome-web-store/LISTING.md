@@ -45,4 +45,4 @@ VueSift показывает компоненты Vue 2 и Vue 3 на стран
 
 Primary audience: developers debugging Vue applications. Global English discovery is the working audience; Russian is the secondary localization. This is not paid-ad targeting.
 
-Search categories supported by Google evidence: Vue devtools, Vue inspector, Vue component inspector. Title and copy describe actual capabilities, without repeated keyword lists, installs/ratings, or universal production/iframe claims. See [research](../docs/research/search-intent.md).
+Search categories supported by Google evidence: Vue devtools, Vue inspector, Vue component inspector. Title and copy describe actual capabilities, without repeated keyword lists, installs/ratings, or universal production/iframe claims. See [research](../research/search-intent.md).

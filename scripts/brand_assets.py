@@ -5,9 +5,9 @@ from PIL import Image, ImageDraw, ImageFont
 import json
 
 ROOT = Path(__file__).resolve().parents[1]
-ICONS = ROOT / 'icons'
+ICONS = ROOT / 'public' / 'icons'
 BRAND = ROOT / 'branding'
-STORE = ROOT / 'store' / 'assets'
+STORE = ROOT / 'docs' / 'chrome-web-store' / 'assets'
 for folder in [ICONS, BRAND, STORE]:
     folder.mkdir(parents=True, exist_ok=True)
 C = {'night':'#101820', 'panel':'#19242F', 'line':'#2C3A47', 'mint':'#62E4B7', 'iris':'#8D9BFF', 'white':'#F5F7F2', 'muted':'#A7B7C5'}
@@ -154,7 +154,7 @@ for i,(name,color) in enumerate([('Midnight',C['night']),('Mint',C['mint']),('Ir
 im.convert('RGB').save(BRAND/'brand-board.png')
 
 (BRAND/'tokens.json').write_text(json.dumps({'brand':'VueSift','descriptor':'Vue State Inspector','tagline':'Find the component. Inspect the state.','colors':C},indent=2)+'\n')
-(BRAND/'ASSETS.md').write_text('''# VueSift identity assets\n\nOriginal nested-frame focus mark. It is not the official Vue logo.\n\n- Editable source: `symbol.svg`, `wordmark-dark.svg`, `wordmark-light.svg`.\n- Runtime PNG icons: `../icons/{16,32,48,128,256,512}.png`. The 128 icon has a 96px square artwork area with 16px transparent padding.\n- Store promotions: `../store/assets/promo-440x280.png`, `promo-1400x560.png`.\n- Preview: `brand-board.png`.\n- `tokens.json` contains the shared colour palette and naming.\n\nThe product UI on the board and marquee is an **illustration with synthetic data**, not an installed-extension screenshot. Obtain real screenshots before submitting a store listing. No search-volume chart, install count or competitor superiority claim is pictured.\n\nRegeneration: `python3 scripts/brand_assets.py`. This development-only script uses an existing Pillow installation and macOS Arial fonts; no extension runtime dependency is added.\n''')
+(BRAND/'ASSETS.md').write_text('''# VueSift identity assets\n\nOriginal nested-frame focus mark. It is not the official Vue logo.\n\n- Editable source: `symbol.svg`, `wordmark-dark.svg`, `wordmark-light.svg`.\n- Runtime PNG icons: `../public/icons/{16,32,48,128,256,512}.png`. The 128 icon has a 96px square artwork area with 16px transparent padding.\n- Store promotions: `../docs/chrome-web-store/assets/promo-440x280.png`, `promo-1400x560.png`.\n- Preview: `brand-board.png`.\n- `tokens.json` contains the shared colour palette and naming.\n\nThe product UI on the board and marquee is an **illustration with synthetic data**, not an installed-extension screenshot. Obtain real screenshots before submitting a store listing. No search-volume chart, install count or competitor superiority claim is pictured.\n\nRegeneration: `python3 scripts/brand_assets.py`. This development-only script uses an existing Pillow installation and macOS Arial fonts; no extension runtime dependency is added.\n''')
 for size in [16,32,48,128,256,512]:
     image=Image.open(ICONS/f'{size}.png'); assert image.size==(size,size) and image.mode=='RGBA'
     assert image.getpixel((0,0))[3]==0

@@ -1,0 +1,38 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["dev"],
+      "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "check",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["check"],
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "test",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["test"],
+      "group": "test"
+    },
+    {
+      "label": "build extension",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["build"]
+    },
+    {
+      "label": "zip extension",
+      "type": "process",
+      "command": "pnpm",
+      "args": ["zip"]
+    }
+  ]
+}

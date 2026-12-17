@@ -1,0 +1,284 @@
+{
+  "appName": {
+    "message": "VueSift: Vue Inspector & State Editor"
+  },
+  "appDescription": {
+    "message": "Inspect Vue 2 and Vue 3 components across frames. Edit props and reactive state with JSON, then undo local changes."
+  },
+  "actionTitle": {
+    "message": "Open VueSift"
+  },
+  "scanning": {
+    "message": "Finding components…"
+  },
+  "refresh": {
+    "message": "Refresh"
+  },
+  "componentsFrames": {
+    "message": "Components & frames"
+  },
+  "findComponent": {
+    "message": "Find a component…"
+  },
+  "componentState": {
+    "message": "Component state"
+  },
+  "selectComponent": {
+    "message": "Select a component on the left."
+  },
+  "footer": {
+    "message": "Local edits. Parent renders may overwrite props."
+  },
+  "valueType": {
+    "message": "Value type"
+  },
+  "value": {
+    "message": "Value"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "save": {
+    "message": "Save value"
+  },
+  "frameUnavailable": {
+    "message": "Frame is no longer available."
+  },
+  "noActiveTab": {
+    "message": "No active tab."
+  },
+  "restrictedPage": {
+    "message": "Extensions cannot access this page."
+  },
+  "summary": {
+    "message": "$COUNT$ components · Vue in $VUEFRAMES$/$FRAMES$ frames",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "vueframes": {
+        "content": "$2"
+      },
+      "frames": {
+        "content": "$3"
+      }
+    }
+  },
+  "noComponents": {
+    "message": "No Vue components found. Check frame access. Some Vue 3 production builds do not expose instances."
+  },
+  "page": {
+    "message": "Page"
+  },
+  "noFrameAccess": {
+    "message": "Frame access is not granted."
+  },
+  "allowHost": {
+    "message": "Allow $HOST$",
+    "placeholders": {
+      "host": {
+        "content": "$1"
+      }
+    }
+  },
+  "permissionDenied": {
+    "message": "Chrome did not grant access to this site."
+  },
+  "vueNotFound": {
+    "message": "No Vue found."
+  },
+  "scanTruncated": {
+    "message": "Scan limit reached. Some components are not shown."
+  },
+  "readingState": {
+    "message": "Reading component state…"
+  },
+  "undoField": {
+    "message": "Undo $FIELD$",
+    "placeholders": {
+      "field": {
+        "content": "$1"
+      }
+    }
+  },
+  "noValues": {
+    "message": "No values."
+  },
+  "edit": {
+    "message": "Edit"
+  },
+  "view": {
+    "message": "View"
+  },
+  "fieldsTruncated": {
+    "message": "Showing the first 1,000 properties."
+  },
+  "readOnlyValue": {
+    "message": "This value is available for inspection only."
+  },
+  "valueSaved": {
+    "message": "$FIELD$: saved in the current instance.",
+    "placeholders": {
+      "field": {
+        "content": "$1"
+      }
+    }
+  },
+  "valueRejected": {
+    "message": "$FIELD$: the app rejected or transformed the edit. Actual state is shown.",
+    "placeholders": {
+      "field": {
+        "content": "$1"
+      }
+    }
+  },
+  "valueRestored": {
+    "message": "Previous value restored."
+  },
+  "restoreRejected": {
+    "message": "The app rejected or transformed the restored value. Actual state is shown."
+  },
+  "connectDevtools": {
+    "message": "Connect Vue Devtools"
+  },
+  "requestingDevtools": {
+    "message": "Requesting Devtools registration…"
+  },
+  "devtoolsAlreadyRequested": {
+    "message": "Vue $VERSION$: registration was already requested for this hook. Check the Vue panel.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "devtoolsRequested": {
+    "message": "Vue $VERSION$: registration requested. Open Devtools and check the Vue panel.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "devtoolsRequestedLimited": {
+    "message": "Vue $VERSION$: registration requested. This build may not emit live Devtools events.",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "jsonValueHint": {
+    "message": "JSON strings need double quotes, for example \"hello\"."
+  },
+  "pickFrame": {
+    "message": "Pick frame"
+  },
+  "openFramePicker": {
+    "message": "Open the frame picker in the side panel"
+  },
+  "cancelFramePick": {
+    "message": "Cancel picker"
+  },
+  "pickingFrame": {
+    "message": "Click a frame on the page. Escape cancels. Only permitted frames can be picked."
+  },
+  "framePickerPanelOpened": {
+    "message": "Use Pick frame in the side panel, then click a frame on the page."
+  },
+  "framePickEnded": {
+    "message": "Frame picker closed."
+  },
+  "framePickChanged": {
+    "message": "The selected document changed. Pick the frame again."
+  },
+  "framePicked": {
+    "message": "Frame selected."
+  },
+  "frameHasNoComponents": {
+    "message": "This frame has no detected Vue components. Check its access below the frame heading."
+  },
+  "showAllFrames": {
+    "message": "Show all frames"
+  },
+  "autoDiscovery": {
+    "message": "Auto discovery"
+  },
+  "noVueFrames": {
+    "message": "No Vue frames yet. Show all frames to check access, or enable Auto discovery."
+  },
+  "noMatchingComponents": {
+    "message": "No matching components."
+  },
+  "reloadExtensionForPanel": {
+    "message": "VueSift needs a restart to enable the side panel. Restart the extension, then open it again. The site will stay open."
+  },
+  "selectComponentForDevtools": {
+    "message": "Select a Vue component to connect Devtools"
+  },
+  "tabChangedRefresh": {
+    "message": "The active page changed. Refresh to inspect it, or enable Auto discovery."
+  },
+  "openInspector": {
+    "message": "Open inspector"
+  },
+  "openSelectedInspector": {
+    "message": "Open this frame and component in the side panel"
+  },
+  "inspectorTargetChanged": {
+    "message": "The selected frame or component changed. Select it again in the popup."
+  },
+  "inspectorTargetSelected": {
+    "message": "Opened the selected frame and component."
+  },
+  "autoScan": {
+    "message": "Keep searching for Vue"
+  },
+  "autoScanHint": {
+    "message": "Scan all accessible frames every 2 seconds while idle, including frames where Vue loads later."
+  },
+  "reloadExtension": {
+    "message": "Restart VueSift"
+  },
+  "selectFrameHint": {
+    "message": "Select frame: $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "selectComponentHint": {
+    "message": "Select component: $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "expandItem": {
+    "message": "Expand $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "collapseItem": {
+    "message": "Collapse $ITEM$",
+    "placeholders": {
+      "item": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoScanLabel": {
+    "message": "Auto scan"
+  },
+  "inspectorLabel": {
+    "message": "Inspector"
+  },
+  "devtoolsLabel": {
+    "message": "Vue Devtools"
+  }
+}

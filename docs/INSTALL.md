@@ -1,16 +1,46 @@
-# VueSift: Vue Inspector & State Editor
+# Install VueSift
 
-1. Unzip this archive.
-2. Open chrome://extensions and turn on Developer mode.
-3. Click Load unpacked and choose the folder containing manifest.json.
-4. Open your application and click the VueSift icon.
+[Download the latest universal Chrome ZIP](https://github.com/kostia7alania/vuesift/releases/latest/download/VueSift-Chrome.zip)
 
-Select a frame/component, open a props/data/setup field, enter JSON and save manually. Strings need double quotes. Undo restores the previous value while it is still current. History lasts until the popup closes. Other-origin frames may need their own Allow host click.
+No Node or source code is needed for the packaged build. Choose the extracted folder, not the ZIP itself. Keep that folder in place after installing; Chrome loads its files from there.
 
-Vue 2/3 discovery depends on runtime references exposed by the app. Some production builds and closed Shadow DOM cannot be inspected. Parent renders may overwrite props. Reactive edits can trigger the application's own effects. The extension does not change source code or server permissions.
+| Published release | Source checkout |
+| --- | --- |
+| Unzip the release ZIP | Run `pnpm install --frozen-lockfile`, then `pnpm build` |
+| Select its folder containing `manifest.json` | Select `.output/chrome-mv3` |
+
+Use Chrome 116 or newer. Open `chrome://extensions` → **Developer mode** → **Load unpacked**. Then open your application and click VueSift. Do not select the source repository root. For watched development, use `pnpm dev` and load `.output/chrome-mv3-dev` instead.
+
+The WXT/Nuxt UI build passes local checks; installed-Chrome permissions and HMR are checked separately.
+
+Select a frame/component → open a props/data/setup field → enter JSON → save manually. Strings need double quotes. Undo works while the current value still matches; its history ends when the popup closes. Other-origin frames can require an **Allow host** click. Scanning itself does not require refreshing the application page.
+
+Vue discovery depends on runtime references. Some production builds and closed Shadow DOM are unavailable. Parent renders may overwrite props; edits can trigger application effects. VueSift does not change source code or server permissions.
 
 ## По-русски
 
-Распакуй ZIP → chrome://extensions → Режим разработчика → Загрузить распакованное расширение → выбери папку с manifest.json. Затем открой приложение и нажми иконку VueSift. Перезагрузка страницы для сканирования не нужна.
+Требуется Chrome 116+. Релиз: распакуй ZIP. Из исходников: `pnpm install --frozen-lockfile` → `pnpm build`.
 
-Выбери компонент и поле, введи JSON и сохрани. Строки вводятся в двойных кавычках. Отмена доступна до закрытия popup, если приложение не успело изменить значение. Дополнительный доступ к другому домену iframe предоставляется отдельно.
+`chrome://extensions` → Режим разработчика → Загрузить распакованное расширение → выбери папку релиза или **`.output/chrome-mv3`**. Для разработки: `pnpm dev`, папка **`.output/chrome-mv3-dev`**. Корень репозитория загружать не нужно.
+
+Открой приложение, нажми VueSift, выбери компонент и поле. Введи JSON и сохрани. Перезагрузка страницы для поиска не нужна. Доступ к другому домену iframe предоставляется отдельно.
+
+## Download from a terminal
+
+These commands only download and extract the universal package. Finish with **Load unpacked** in Chrome; the terminal cannot silently approve an unpacked extension for every browser profile.
+
+macOS / Linux, from a folder you will keep:
+
+```sh
+curl -fL https://github.com/kostia7alania/vuesift/releases/latest/download/VueSift-Chrome.zip -o VueSift-Chrome.zip
+unzip VueSift-Chrome.zip -d VueSift
+```
+
+Windows PowerShell, from a folder you will keep:
+
+```powershell
+Invoke-WebRequest 'https://github.com/kostia7alania/vuesift/releases/latest/download/VueSift-Chrome.zip' -OutFile 'VueSift-Chrome.zip'
+Expand-Archive 'VueSift-Chrome.zip' -DestinationPath 'VueSift'
+```
+
+The package is validated for Chrome. Other Chromium browsers may have different extension and Side Panel support; Yandex Browser is not yet verified. Chrome Web Store installation and automatic updates require a separate store publication. [Chrome installation policy](https://developer.chrome.com/docs/extensions/how-to/distribute/install-extensions).

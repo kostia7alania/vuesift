@@ -1,35 +1,53 @@
 # Architecture
 
 ```mermaid
-flowchart LR
-  U[Popup: user selects a component] --> F[webNavigation: current tab frames]
-  F --> S[scripting: packaged probe in MAIN world]
-  S --> V[Vue runtime in each permitted document]
-  V --> J[Serializable component/state snapshot]
-  J --> U
-  U -->|manual save or undo + expected value| S
+flowchart TD
+  E[src/entrypoints: popup + sidepanel] --> A[src/app: Nuxt UI shell + style]
+  A --> P[pages/inspector/model.ts: state + undo]
+  P --> B[pages/inspector/api: typed frame bridge]
+  P --> S[shared/lib: localization]
+  B --> S
+  B -->|executeScript MAIN| J[Self-contained probe.ts]
+  J --> V[Vue runtime in each permitted document]
 ```
 
-## Runtime boundary
+## FSD Lite
 
-`popup.js` enumerates frames, requests optional origin access, renders results and keeps undo history in popup memory. It targets `documentId` after the first successful injection; the probe also checks a per-document token. Asynchronous selection responses are guarded by a UI revision.
+`app/App.vue` provides the Nuxt UI `UApp` shell and UI-kit locale. `ui/InspectorPage.vue` owns the header, main layout and footer, composing `FrameList`, `StatePanel` and `ValueEditor`. `model.ts` owns reactive UI state, async selection revisions and undo; `types.ts` defines page types as type aliases. `api/frameBridge.ts` targets Chrome frames/documents and returns typed JSON results. `shared/lib` provides localization without importing the page layer. Public icons/locales live in `public/`.
 
-`probe.js` exports one self-contained `inspectVue(request)` function. Its document-local registry holds stable weak IDs and a live instance map, cleared on rescan. Discovery uses Vue 2 DOM references/children, Vue 3 app/internal-instance references and vnode subtrees, plus open Shadow DOM. Aggregated devtools hooks are filtered to the current document to avoid duplicate child-frame apps.
+The probe is TypeScript compiled by WXT. Chrome serializes the compiled `inspectVue` function for execution in the inspected page. All runtime helpers must stay inside it; only type imports may live outside. The Node tests strip types through the native `node:module` API and exercise that same function.
 
-## Operations
+## Page-world protocol
 
-| Request | Successful result |
+| Operation | Result on completion |
 | --- | --- |
-| `{op:"scan"}` | `{ok:true,token,url,components,truncated}` |
-| `{op:"detail",token,id}` | `{ok:true,component:{id,name,sections}}` |
-| `{op:"set",token,id,scope,key,kind,text,expected:{kind,text}}` | `{ok:true,applied,before,after,component}` |
+| `scan` | Document token, URL, component summaries, truncation flag |
+| `detail` | Component sections and field snapshots |
+| `set` | Before/after snapshots, actual `applied` result, refreshed detail |
+| `attach` | Compatible-hook registration request and explicit limitations |
 
-Errors return `{ok:false,error}`. `kind` is `json` or `undefined`; `scope` is an editable existing section (`props`, `data`, `setup`). IDs and tokens are opaque; never infer them from framework UIDs or iframe names.
+Errors return `{ok:false,error}`. `set` includes `{id,token,scope,key,kind,text,expected:{kind,text}}`; kind is `json` or `undefined`. Computed is read-only. Use current `src/pages/inspector/types.ts` and the typed `inspectVue` entrypoint as the exact type contract.
 
-Snapshots carry previews and editable flags. Save compares the current serialized value to `expected`, parses the replacement, writes through Vue 2 `$set` or Vue 3 state, requests an update and reads the actual result after the next tick. `ok:true` only means the operation completed; `applied:false` means the app rejected or transformed the requested value. Undo uses the same guarded write contract.
+The registry has stable weak IDs and a live instance map cleared on rescan. Discovery traverses exposed Vue 2/3 references, vnode/component trees and open Shadow DOM. Aggregated hooks are filtered to the current document. The transport retains `documentId`; the probe checks its token and current value before writing. Undo uses the same guarded write path.
 
-## Limits and privacy
+## Build boundary
 
-The extension cannot promise discovery in Vue builds that omit internal references, functional components without instances, closed Shadow DOM or frames without host access. Traversal/snapshot limits are explicit in `probe.js`; truncated values must never be silently rewritten. Props may be replaced by their parent, and reactive writes can trigger the application's own effects.
+`wxt.config.ts` owns manifest configuration and disables the browser launcher. Vue/TypeScript popup code is bundled by WXT/Vite. The Nuxt UI Vite plugin and Tailwind CSS build the UI; Lucide icons are bundled locally. Header, main layout, footer and dialogs belong to the same migrated UI surface. There is no content-script entrypoint; the packaged probe is invoked explicitly through scripting. Development output is `.output/chrome-mv3-dev`, production output `.output/chrome-mv3`, archives `.output/*.zip`.
 
-No backend or data upload exists. State snapshots/history live in popup memory; the page registry lasts until navigation/reload. Package contents are allowlisted by `scripts/package.py`; research, branding, test fixtures and agent instructions are not shipped as runtime code.
+No backend or telemetry exists. Popup snapshots/undo are ephemeral; the page registry lasts until document navigation/reload. Reactive writes may trigger application effects. Some production Vue builds, closed Shadow DOM and components without instances remain undiscoverable. Attach does not reconstruct missing framework instrumentation.
+
+## Native SFC checking
+
+`pnpm typecheck` runs `tsc --noEmit --runExternalCode`. TypeScript 7.1.1-rc loads the locally installed `@vue/content-mapper` 4.0.0-alpha.13 for `.vue` files through `tsconfig.json`. This code execution is part of local type checking, not page-world script loading. Both checker packages are prereleases selected by the owner. The native checker rejects an intentionally invalid template; the restored source and Nuxt UI build pass locally.
+
+## Frame selection and handoff
+
+The persistent side panel uses the same app bootstrap as the popup. Page picking and hover outlines run as self-contained, on-demand ISOLATED-world functions, separately from the MAIN-world Vue probe. Captures have a short lease renewed by the inspector; closing the host releases click interception even if document teardown skips Vue unmount hooks.
+
+Only tab/window/frame/document/component identifiers, token and request ID cross through Chrome session storage. The receiving panel rescans and validates current document identity before selecting. Application state and URLs are never stored there. Auto discovery is optional and pauses during edits or writes; it does not replay state mutations.
+
+UI-kit imports use the flat `shared/ui.ts` public facade. Authored and generated Nuxt UI utility classes use Tailwind 4 `tw:` prefix; variants follow the prefix. Biome and Steiger validate the code independently of native TypeScript.
+
+## Editing controls
+
+Top-level booleans save through a checkbox; the adjacent pencil accepts other JSON types. Primitive fields edit inline; structured values use the kit dialog above the sidebar stacking layer. Both use the same expected-value guarded write and undo path. Escape closes the active editor layer; the type menu handles its own Escape first. Locale selection is shared by `getIsRussianLocale` in the flat `shared/lib.ts` segment.

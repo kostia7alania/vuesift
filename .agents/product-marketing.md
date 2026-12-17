@@ -13,7 +13,7 @@
 | Category | Independent Vue component inspector/developer tool |
 | Voice | Brief, visual, concrete; no fake metrics or universal compatibility promises |
 | Identity | Nested frames plus focus point; mint/iris on midnight; original mark |
-| Proof | 9 engine contracts and real Vue2/3 fixture UI; installed Chrome API/cross-origin checks still pending |
+| Proof | 15 engine contracts and real Vue2/3 fixture UI; installed Chrome API/cross-origin checks still pending |
 | Search evidence | Google autocomplete and worldwide Google Trends; no absolute monthly volume |
 | Competitors | Official Vue DevTools, Vue Inspector, InstaVue; core idea is not unique |
 | Differentiation hypothesis | Compact popup, explicit frame list, mixed Vue versions, guarded edits and actual-result feedback |
