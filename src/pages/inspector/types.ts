@@ -42,6 +42,7 @@ export type InspectionFrame = {
   documentId?: string;
   token?: string;
   components: ComponentSummary[];
+  pinScope?: string;
   truncated?: boolean;
   error?: string;
 };

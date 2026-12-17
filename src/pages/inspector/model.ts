@@ -13,7 +13,12 @@ import {
   setInspectorTarget,
   subscribeInspectorTarget,
 } from './api/inspectorTarget';
-import { getStatePinTarget } from './api/statePins';
+import {
+  getExactStatePinTarget,
+  getFramesWithPinScopes,
+  getStatePinMatch,
+  getStatePinTarget,
+} from './pinTargets';
 import { useStatePins } from './statePins';
 import type {
   ComponentDetail,
@@ -65,6 +70,27 @@ const getFrameBranchIds = (
   return branch;
 };
 
+type FrameRoute = {
+  tabId: number;
+  frameId: number;
+  documentId?: string;
+  url: string;
+};
+
+const getFramesWithRoutes = (
+  frames: InspectionFrame[],
+  routes: ReadonlyMap<number, FrameRoute>,
+) =>
+  frames.map((frame) => {
+    const route = routes.get(frame.frameId);
+    return {
+      ...frame,
+      url:
+        route && route.documentId === frame.documentId ? route.url : frame.url,
+      pinScope: undefined,
+    };
+  });
+
 export const useInspector = () => {
   const frames = shallowRef<InspectionFrame[]>([]);
   const selected = shallowRef<ComponentSelection | null>(null);
@@ -77,6 +103,7 @@ export const useInspector = () => {
   const isPickingFrame = ref(false);
   const isAutoScanEnabled = ref(false);
   const isPanelReloadRequired = ref(false);
+  const isUpdatingPinScopes = ref(false);
   const selectedFrameId = ref<number | null>(null);
   const frameFocusRevision = ref(0);
   const search = ref('');
@@ -89,12 +116,16 @@ export const useInspector = () => {
   let revision = 0;
   let isDisposed = false;
   let isDiscoveringFrames = false;
+  let pinScopeRevision = 0;
   const pendingFrameSnapshots = new Set<{
     tabId: number;
     navigatedFrames: Set<number>;
+    routes: Map<number, FrameRoute>;
+    routeRevision: number;
   }>();
   let autoScanTimer: ReturnType<typeof setInterval> | null = null;
   let pickerController: AbortController | null = null;
+  let reloadPinTarget: string | null = null;
   let pendingInspectorTarget: InspectorTarget | null = null;
   let inspectorTargetRevision = 0;
   let isApplyingInspectorTarget = false;
@@ -111,15 +142,37 @@ export const useInspector = () => {
   const statePins = useStatePins();
   const isSidePanel = location.pathname.endsWith('/sidepanel.html');
 
-  const pinTarget = computed(() =>
-    getStatePinTarget(tabId, detailFrame.value, detail.value?.id),
+  const exactPinTarget = computed(() =>
+    getExactStatePinTarget(tabId, detailFrame.value, detail.value?.id),
+  );
+  const pinTarget = computed(() => {
+    const exact = exactPinTarget.value;
+    const currentFrame =
+      detailFrame.value &&
+      frames.value.find(
+        (frame) =>
+          detailFrame.value && getIsSameFrame(detailFrame.value, frame),
+      );
+    return exact && statePins.getPaths(exact).size
+      ? exact
+      : getStatePinTarget(
+          tabId,
+          currentFrame ?? detailFrame.value,
+          detail.value?.id,
+        );
+  });
+  const isPinReloadLimited = computed(
+    () => pinTarget.value !== null && pinTarget.value === exactPinTarget.value,
   );
   const pinnedPaths = computed(() => statePins.getPaths(pinTarget.value));
   const pendingPinPaths = computed(() =>
     statePins.getPendingPaths(pinTarget.value),
   );
+  const isLoadingPins = computed(
+    () => statePins.isLoading.value || isUpdatingPinScopes.value,
+  );
   const togglePin = async (path: string) => {
-    if (tabId !== null && pinTarget.value)
+    if (!isLoadingPins.value && tabId !== null && pinTarget.value)
       await statePins.toggle(tabId, pinTarget.value, path);
   };
 
@@ -194,6 +247,8 @@ export const useInspector = () => {
     const pending = {
       tabId: snapshotTabId,
       navigatedFrames: new Set<number>(),
+      routes: new Map<number, FrameRoute>(),
+      routeRevision: 0,
     };
     pendingFrameSnapshots.add(pending);
     try {
@@ -214,13 +269,21 @@ export const useInspector = () => {
           }
         }),
       );
+      let framesWithPinScopes: InspectionFrame[];
+      let routeRevision: number;
+      do {
+        routeRevision = pending.routeRevision;
+        framesWithPinScopes = await getFramesWithPinScopes(
+          getFramesWithRoutes(snapshotFrames, pending.routes),
+        );
+      } while (routeRevision !== pending.routeRevision);
       const invalidated = pending.navigatedFrames.size
-        ? getFrameBranchIds(snapshotFrames, pending.navigatedFrames)
+        ? getFrameBranchIds(framesWithPinScopes, pending.navigatedFrames)
         : pending.navigatedFrames;
       return {
         tabId: snapshotTabId,
         windowId: tab.windowId,
-        frames: snapshotFrames.filter(
+        frames: framesWithPinScopes.filter(
           (frame) => !invalidated.has(frame.frameId),
         ),
       };
@@ -377,6 +440,7 @@ export const useInspector = () => {
     id: string,
     requestedRevision = ++revision,
   ) => {
+    reloadPinTarget = null;
     if (activeHighlight?.isTransient) clearHighlight();
     edit.value = null;
     editError.value = '';
@@ -405,6 +469,7 @@ export const useInspector = () => {
 
   const selectFrame = async (frame: InspectionFrame) => {
     if (isBusy.value) return false;
+    reloadPinTarget = null;
     selectedFrameId.value = frame.frameId;
     const first = frame.components[0];
     if (first) return await select(frame, first.id);
@@ -419,6 +484,37 @@ export const useInspector = () => {
       isReadingState.value = false;
       return true;
     }
+  };
+
+  const rememberReloadPin = (
+    frame = frames.value.find(
+      ({ frameId }) => frameId === selectedFrameId.value,
+    ),
+  ) => {
+    const selection = selected.value;
+    if (!frame || !selection || frame.token !== selection.token) return;
+    const exact = getExactStatePinTarget(tabId, frame, selection.id);
+    const target = getStatePinTarget(tabId, frame, selection.id);
+    if (
+      target &&
+      target !== exact &&
+      !statePins.getPaths(exact).size &&
+      statePins.getPaths(target).size
+    )
+      reloadPinTarget = target;
+  };
+
+  const restoreReloadPin = (requestedRevision?: number) => {
+    if (
+      tabId === null ||
+      !reloadPinTarget ||
+      pendingInspectorTarget ||
+      isApplyingInspectorTarget ||
+      !statePins.getPaths(reloadPinTarget).size
+    )
+      return null;
+    const match = getStatePinMatch(tabId, frames.value, reloadPinTarget);
+    return match ? select(match.frame, match.id, requestedRevision) : null;
   };
 
   const scan = async () => {
@@ -457,6 +553,7 @@ export const useInspector = () => {
         if (!(await select(frame, previous.id, requestedRevision)))
           return false;
       } else {
+        if (previousFrame && !frame) rememberReloadPin(previousFrame);
         selected.value = null;
         selectedFrameId.value =
           previousFrame &&
@@ -466,6 +563,8 @@ export const useInspector = () => {
         detail.value = null;
         detailFrame.value = null;
         isReadingState.value = false;
+        const restored = restoreReloadPin(requestedRevision);
+        if (restored && !(await restored)) return false;
       }
       if (requestedRevision !== revision) return false;
       setStatus(
@@ -547,6 +646,11 @@ export const useInspector = () => {
         );
       if (currentFrame) detailFrame.value = currentFrame;
       else {
+        if (
+          previousFrame &&
+          !frames.value.some((frame) => getIsSameFrame(previousFrame, frame))
+        )
+          rememberReloadPin();
         revision += 1;
         selected.value = null;
         detail.value = null;
@@ -556,6 +660,7 @@ export const useInspector = () => {
           frames.value.some((frame) => getIsSameFrame(previousFrame, frame))
             ? previousFrame.frameId
             : null;
+        await restoreReloadPin();
       }
     } catch {
       /* Optional discovery is quiet; Refresh reports access and transport failures. */
@@ -668,7 +773,10 @@ export const useInspector = () => {
     if (target && windowId !== null && target.windowId !== windowId) return;
     inspectorTargetRevision += 1;
     pendingInspectorTarget = target;
-    if (target) void applyPendingInspectorTarget();
+    if (target) {
+      reloadPinTarget = null;
+      void applyPendingInspectorTarget();
+    }
   };
 
   let initialInspectorTarget = Promise.resolve<InspectorTarget | null>(null);
@@ -720,15 +828,8 @@ export const useInspector = () => {
     if (!canRestore() || tabId === null) return;
     const lastTarget = statePins.getLastTarget(tabId);
     if (!lastTarget) return;
-    for (const frame of frames.value) {
-      const component = frame.components.find(
-        ({ id }) => getStatePinTarget(tabId, frame, id) === lastTarget,
-      );
-      if (component) {
-        await select(frame, component.id);
-        return;
-      }
-    }
+    reloadPinTarget = lastTarget;
+    await restoreReloadPin();
   };
 
   watch([isBusy, isReadingState, edit, isPickingFrame], () => {
@@ -880,6 +981,7 @@ export const useInspector = () => {
   };
   const handleTabActivation = (active: { tabId: number; windowId: number }) => {
     if (windowId !== active.windowId || tabId === active.tabId) return;
+    reloadPinTarget = null;
     resetActivePage();
     tabId = active.tabId;
   };
@@ -904,10 +1006,16 @@ export const useInspector = () => {
         snapshot.navigatedFrames.add(navigation.frameId);
     if (navigation.tabId !== tabId) return;
     if (navigation.frameId === 0) {
+      rememberReloadPin();
       resetActivePage();
       return;
     }
     const invalidated = getFrameBranchIds(frames.value, [navigation.frameId]);
+    if (
+      selectedFrameId.value !== null &&
+      invalidated.has(selectedFrameId.value)
+    )
+      rememberReloadPin();
     if (activeHighlight && invalidated.has(activeHighlight.frame.frameId))
       clearHighlight();
     const remaining = frames.value.filter(
@@ -936,10 +1044,47 @@ export const useInspector = () => {
     editError.value = '';
     if (!isPickingFrame.value) setStatus(t('frameNavigatedRefresh'));
   };
+  const handleSameDocumentNavigation = (route: FrameRoute) => {
+    for (const pending of pendingFrameSnapshots) {
+      if (pending.tabId !== route.tabId) continue;
+      pending.routes.set(route.frameId, route);
+      pending.routeRevision += 1;
+    }
+    if (
+      route.tabId !== tabId ||
+      !frames.value.some(
+        (frame) =>
+          frame.frameId === route.frameId &&
+          frame.documentId === route.documentId &&
+          frame.url !== route.url,
+      )
+    )
+      return;
+
+    const updatedFrames = getFramesWithRoutes(
+      frames.value,
+      new Map([[route.frameId, route]]),
+    );
+    const scopeRevision = ++pinScopeRevision;
+    frames.value = updatedFrames;
+    isUpdatingPinScopes.value = true;
+    void getFramesWithPinScopes(updatedFrames).then((scoped) => {
+      if (isDisposed || scopeRevision !== pinScopeRevision) return;
+      if (frames.value === updatedFrames) frames.value = scoped;
+      isUpdatingPinScopes.value = false;
+    });
+  };
+
   document.addEventListener('visibilitychange', handleVisibilityChange);
   window.addEventListener('pagehide', stopFrameInteractions);
   browser.tabs.onActivated.addListener(handleTabActivation);
   browser.webNavigation.onCommitted.addListener(handleNavigationCommitted);
+  browser.webNavigation.onHistoryStateUpdated.addListener(
+    handleSameDocumentNavigation,
+  );
+  browser.webNavigation.onReferenceFragmentUpdated.addListener(
+    handleSameDocumentNavigation,
+  );
 
   onScopeDispose(() => {
     isDisposed = true;
@@ -952,6 +1097,12 @@ export const useInspector = () => {
     window.removeEventListener('pagehide', stopFrameInteractions);
     browser.tabs.onActivated.removeListener(handleTabActivation);
     browser.webNavigation.onCommitted.removeListener(handleNavigationCommitted);
+    browser.webNavigation.onHistoryStateUpdated.removeListener(
+      handleSameDocumentNavigation,
+    );
+    browser.webNavigation.onReferenceFragmentUpdated.removeListener(
+      handleSameDocumentNavigation,
+    );
   });
 
   const allowFrame = async (frame: InspectionFrame) => {
@@ -1189,7 +1340,8 @@ export const useInspector = () => {
     lastUndo,
     pinnedPaths,
     pendingPinPaths,
-    isLoadingPins: statePins.isLoading,
+    isLoadingPins,
+    isPinReloadLimited,
     pinError: statePins.error,
     togglePin,
     initialize,

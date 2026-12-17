@@ -16,6 +16,7 @@ import {
 const source = [
   'api/inspectorTarget.ts',
   'api/statePins.ts',
+  'pinTargets.ts',
   'statePins.ts',
   'model.ts',
 ]
@@ -81,6 +82,8 @@ const fixture = (
   testContext.after(() => scope.stop());
   const navigationListeners = new Set();
   let documentId = 'initial';
+  const historyListeners = new Set();
+  const fragmentListeners = new Set();
   const model = scope.run(() =>
     script.runInNewContext({
       computed,
@@ -100,6 +103,7 @@ const fixture = (
       highlightFrame,
       clearFrameHighlight,
       crypto,
+      TextEncoder,
       setInterval,
       clearInterval,
       browser: {
@@ -115,6 +119,14 @@ const fixture = (
             addListener: (listener) => navigationListeners.add(listener),
             removeListener: (listener) => navigationListeners.delete(listener),
           },
+          onHistoryStateUpdated: {
+            addListener: (listener) => historyListeners.add(listener),
+            removeListener: (listener) => historyListeners.delete(listener),
+          },
+          onReferenceFragmentUpdated: {
+            addListener: (listener) => fragmentListeners.add(listener),
+            removeListener: (listener) => fragmentListeners.delete(listener),
+          },
         },
       },
     }),
@@ -122,6 +134,11 @@ const fixture = (
   return {
     model,
     close: () => scope.stop(),
+    updateRoute(frameId, documentId, url, { isFragment = false } = {}) {
+      const listeners = isFragment ? fragmentListeners : historyListeners;
+      for (const listener of listeners)
+        listener({ tabId: 7, frameId, documentId, url });
+    },
     navigate(nextDocumentId, frameId = 0) {
       if (frameId === 0) documentId = nextDocumentId;
       for (const listener of navigationListeners)
@@ -570,4 +587,288 @@ test('pin storage failures are separate from scanning and leave pin state unchan
   await pinField(model, 'first', 'data.counter');
   assert.equal(model.pinError.value, 'statePinWriteFailed');
   assert.deepEqual([...model.pinnedPaths.value], []);
+});
+
+const getBookmarkPage = (
+  epoch,
+  {
+    rootUrl = 'https://example.test/app?account=1#home',
+    frameUrl = 'https://widgets.example.test/list?view=active',
+    secondName = 'Row',
+    isDuplicate = false,
+  } = {},
+) => {
+  const frameId = epoch + 4;
+  const frames = [
+    {
+      frameId: 0,
+      parentFrameId: -1,
+      documentId: `page-${epoch}`,
+      url: rootUrl,
+    },
+    { frameId, parentFrameId: 0, documentId: `child-${epoch}`, url: frameUrl },
+  ];
+  if (isDuplicate)
+    frames.push({
+      frameId: frameId + 100,
+      parentFrameId: 0,
+      documentId: `duplicate-${epoch}`,
+      url: frameUrl,
+    });
+
+  const root = `root-${epoch}`;
+  return {
+    frames,
+    id: `second-${epoch}`,
+    token: `token-${epoch}`,
+    components: [
+      { id: root, parentId: null, name: 'App' },
+      { id: `first-${epoch}`, parentId: root, name: 'Row' },
+      { id: `second-${epoch}`, parentId: root, name: secondName },
+    ],
+    text: String(epoch * 12),
+  };
+};
+
+const getBookmarkFixture = (context, storage, getPage, getDetailBarrier) => {
+  const details = [];
+  const instance = fixture(context, {
+    storage,
+    discoverFrames: async () => getPage().frames,
+    async inspectFrame(_tabId, frame, request) {
+      const page = getPage();
+      if (request.op === 'scan') {
+        return {
+          token: page.token,
+          components: frame.frameId === 0 ? [] : page.components,
+        };
+      }
+      details.push({
+        frameId: frame.frameId,
+        documentId: frame.documentId,
+        token: frame.token,
+        id: request.id,
+      });
+      await getDetailBarrier?.();
+      return {
+        component: {
+          id: request.id,
+          name: 'Row',
+          sections: [
+            { name: 'data', fields: [{ key: 'counter', text: page.text }] },
+          ],
+        },
+      };
+    },
+  });
+  return { ...instance, details };
+};
+
+const pinBookmark = async (model, page) => {
+  const frame = model.frames.value.find(
+    ({ frameId }) => frameId === page.frames[1].frameId,
+  );
+  await model.selectComponent(frame, page.id);
+  await model.togglePin('data.counter');
+};
+
+test('reopening after page reload restores the same named sibling and reads fresh state', async (context) => {
+  const storage = createStorage();
+  const previous = getBookmarkPage(1);
+  const popup = getBookmarkFixture(context, storage, () => previous);
+  await popup.model.initialize();
+  await pinBookmark(popup.model, previous);
+  assert.equal(popup.model.isPinReloadLimited.value, false);
+  popup.close();
+
+  const current = getBookmarkPage(2);
+  const reopened = getBookmarkFixture(context, storage, () => current);
+  await reopened.model.initialize();
+  assert.deepEqual(reopened.details, [
+    {
+      frameId: current.frames[1].frameId,
+      documentId: 'child-2',
+      token: 'token-2',
+      id: 'second-2',
+    },
+  ]);
+  assert.deepEqual([...reopened.model.pinnedPaths.value], ['data.counter']);
+  assert.equal(reopened.model.detail.value.sections[0].fields[0].text, '24');
+  const stored = JSON.stringify(await storage.session.get(null));
+  assert.doesNotMatch(stored, /https?:|child-1|token-1|second-1/);
+  assert.match(stored, /data\.counter/);
+});
+
+test('manual refresh restores pins after navigation with fresh frame and component IDs', async (context) => {
+  const storage = createStorage();
+  let page = getBookmarkPage(1);
+  const popup = getBookmarkFixture(context, storage, () => page);
+  await popup.model.initialize();
+  await pinBookmark(popup.model, page);
+
+  page = getBookmarkPage(2);
+  popup.navigate('page-2');
+  assert.equal(popup.model.detail.value, null);
+  await popup.model.scan();
+  assert.equal(popup.model.detail.value.id, 'second-2');
+  assert.deepEqual([...popup.model.pinnedPaths.value], ['data.counter']);
+});
+
+test('different parent queries, frame URLs, or component paths do not match a bookmark', async (context) => {
+  const storage = createStorage();
+  const page = getBookmarkPage(1);
+  const popup = getBookmarkFixture(context, storage, () => page);
+  await popup.model.initialize();
+  await pinBookmark(popup.model, page);
+
+  for (const changes of [
+    { rootUrl: 'https://example.test/app?account=2#home' },
+    { frameUrl: 'https://widgets.example.test/list?view=active#other' },
+    { secondName: 'OtherRow' },
+    { isDuplicate: true },
+  ]) {
+    const current = getBookmarkPage(2, changes);
+    const reopened = getBookmarkFixture(context, storage, () => current);
+    await reopened.model.initialize();
+    assert.equal(reopened.model.detail.value, null);
+    await reopened.model.selectComponent(
+      reopened.model.frames.value[1],
+      current.id,
+    );
+    assert.deepEqual([...reopened.model.pinnedPaths.value], []);
+  }
+});
+
+test('duplicate sibling frame URLs only restore pins in the original live document', async (context) => {
+  const storage = createStorage();
+  const page = getBookmarkPage(1, { isDuplicate: true });
+  const popup = getBookmarkFixture(context, storage, () => page);
+  await popup.model.initialize();
+  await pinBookmark(popup.model, page);
+  assert.equal(popup.model.isPinReloadLimited.value, true);
+
+  const sameDocument = getBookmarkFixture(context, storage, () => page);
+  await sameDocument.model.initialize();
+  assert.equal(sameDocument.model.detailFrame.value.documentId, 'child-1');
+  assert.deepEqual([...sameDocument.model.pinnedPaths.value], ['data.counter']);
+
+  const current = getBookmarkPage(2, { isDuplicate: true });
+  const reloaded = getBookmarkFixture(context, storage, () => current);
+  await reloaded.model.initialize();
+  assert.equal(reloaded.model.detail.value, null);
+  for (const frame of reloaded.model.frames.value.slice(1)) {
+    await reloaded.model.selectComponent(frame, current.id);
+    assert.deepEqual([...reloaded.model.pinnedPaths.value], []);
+  }
+});
+
+test('a corrupted session bookmark is ignored during startup', async (context) => {
+  const storage = createStorage();
+  await storage.session.set({
+    'vuetweak.lastPinnedState.v2:7': 'broken',
+    'vuetweak.statePin.v2:broken:data.counter': true,
+  });
+  const { model } = fixture(context, {
+    storage,
+    inspectFrame: inspectPinFixture,
+  });
+  await model.initialize();
+  assert.equal(model.detail.value, null);
+  assert.match(model.statusText.value, /^scanCompleted:/);
+});
+
+test('history and hash navigation change open-panel bookmarks without a scan', async (context) => {
+  const storage = createStorage();
+  const routeA = getBookmarkPage(1);
+  const popup = getBookmarkFixture(context, storage, () => routeA);
+  await popup.model.initialize();
+  await pinBookmark(popup.model, routeA);
+  const child = routeA.frames[1];
+  const routeB = `${child.url}&filter=second`;
+  const routeC = `${routeB}#details`;
+
+  for (const [index, url] of [routeB, routeC].entries()) {
+    const scoped = Promise.withResolvers();
+    const stop = watch(popup.model.isLoadingPins, (isLoading) => {
+      if (!isLoading) scoped.resolve();
+    });
+    popup.updateRoute(child.frameId, child.documentId, url, {
+      isFragment: index === 1,
+    });
+    assert.equal(popup.model.isLoadingPins.value, true);
+    assert.deepEqual([...popup.model.pinnedPaths.value], []);
+    await popup.model.togglePin('data.blocked');
+    await scoped.promise;
+    stop();
+    assert.equal(popup.model.isPinReloadLimited.value, false);
+    assert.deepEqual([...popup.model.pinnedPaths.value], []);
+    await popup.model.togglePin(`data.route${index}`);
+  }
+
+  const relocated = getBookmarkPage(2, { frameUrl: routeC });
+  const reopened = getBookmarkFixture(context, storage, () => relocated);
+  await reopened.model.initialize();
+  assert.deepEqual([...reopened.model.pinnedPaths.value], ['data.route1']);
+  const original = getBookmarkFixture(context, storage, () => routeA);
+  await original.model.initialize();
+  assert.equal(original.model.detail.value, null);
+  await original.model.selectComponent(
+    original.model.frames.value[1],
+    routeA.id,
+  );
+  assert.deepEqual([...original.model.pinnedPaths.value], ['data.counter']);
+});
+
+test('reloading while the selected detail is being reread keeps its bookmark', async (context) => {
+  const storage = createStorage();
+  let page = getBookmarkPage(1);
+  let shouldDelay = false;
+  const started = Promise.withResolvers();
+  const reread = Promise.withResolvers();
+  const popup = getBookmarkFixture(
+    context,
+    storage,
+    () => page,
+    () => {
+      if (!shouldDelay) return;
+      started.resolve();
+      return reread.promise;
+    },
+  );
+  await popup.model.initialize();
+  await pinBookmark(popup.model, page);
+
+  shouldDelay = true;
+  const oldScan = popup.model.scan();
+  await started.promise;
+  assert.equal(popup.model.detail.value, null);
+  page = getBookmarkPage(2);
+  popup.navigate('page-2');
+  shouldDelay = false;
+  await popup.model.scan();
+  reread.resolve();
+  assert.equal(await oldScan, false);
+  assert.equal(popup.model.detail.value.id, 'second-2');
+  assert.deepEqual([...popup.model.pinnedPaths.value], ['data.counter']);
+});
+
+test('auto scan restores the selected bookmark after the inspected page reloads', {
+  timeout: 4000,
+}, async (context) => {
+  const storage = createStorage();
+  let page = getBookmarkPage(1);
+  const popup = getBookmarkFixture(context, storage, () => page);
+  await popup.model.initialize();
+  await pinBookmark(popup.model, page);
+
+  page = getBookmarkPage(2);
+  const restored = Promise.withResolvers();
+  const stop = watch(popup.model.detail, (detail) => {
+    if (detail?.id === page.id) restored.resolve();
+  });
+  context.after(stop);
+  popup.model.isAutoScanEnabled.value = true;
+  popup.navigate('page-2');
+  await restored.promise;
+  assert.deepEqual([...popup.model.pinnedPaths.value], ['data.counter']);
 });
