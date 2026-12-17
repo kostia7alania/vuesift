@@ -4,10 +4,16 @@
     class="tw:min-h-0 tw:min-w-0 tw:flex-1 tw:overflow-auto tw:px-2.5 tw:py-2"
     :aria-label="t('componentState')"
   >
-    <template v-if="component && frame">
-      <h1 class="tw:wrap-anywhere tw:text-sm tw:font-semibold">
+    <header class="tw:flex tw:items-start tw:justify-between tw:gap-1">
+      <h1
+        v-if="component && frame"
+        class="tw:min-w-0 tw:wrap-anywhere tw:text-sm tw:font-semibold"
+      >
         {{ component.name }}
       </h1>
+      <slot name="actions" />
+    </header>
+    <template v-if="component && frame">
       <small class="tw:text-muted"
         >Vue · #{{ component.id }} · iframe {{ frame.frameId }}</small
       >
@@ -73,6 +79,44 @@
       >
         {{ t('noMatchingState') }}
       </p>
+      <section
+        v-if="pinnedItems.length"
+        class="tw:mt-2 tw:border-b tw:border-default tw:pb-1"
+        :aria-label="t('pinnedState')"
+      >
+        <h2 class="tw:px-1 tw:text-xs tw:font-semibold">
+          {{ t('pinnedState') }}
+        </h2>
+        <ul>
+          <li
+            v-for="{ path, item } in pinnedItems"
+            :key="path"
+            class="tw:grid tw:min-h-6 tw:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] tw:items-center tw:gap-1 tw:rounded-sm tw:px-1 tw:font-mono tw:text-xs/6 tw:hover:bg-elevated tw:focus-within:bg-elevated"
+          >
+            <span class="tw:truncate" :title="path">{{ path }}</span>
+            <span
+              class="tw:truncate tw:whitespace-pre"
+              :class="item?.valueClass ?? 'tw:text-muted'"
+              :title="item?.text"
+            >
+              {{ item?.text ?? t('pinnedStateUnavailable') }}
+            </span>
+            <UTooltip :text="t('unpinStateField')">
+              <UButton
+                type="button"
+                color="neutral"
+                variant="ghost"
+                size="xs"
+                icon="i-lucide-pin-off"
+                class="tw:size-6 tw:justify-center tw:p-0"
+                :ui="{ leadingIcon: 'tw:size-3.5' }"
+                :aria-label="`${t('unpinStateField')} ${path}`"
+                @click="pinnedPaths.delete(path)"
+              />
+            </UTooltip>
+          </li>
+        </ul>
+      </section>
       <UCollapsible
         v-for="section in visibleSections"
         :key="section.id"
@@ -247,6 +291,32 @@
                         @click.stop="copyItem(item, true)"
                       />
                     </UTooltip>
+                    <UTooltip
+                      v-if="isPinSupported"
+                      :text="
+                        t(
+                          pinnedPaths.has(item.path)
+                            ? 'unpinStateField'
+                            : 'pinStateField',
+                        )
+                      "
+                    >
+                      <UButton
+                        type="button"
+                        :color="
+                          pinnedPaths.has(item.path) ? 'primary' : 'neutral'
+                        "
+                        variant="ghost"
+                        size="xs"
+                        icon="i-lucide-pin"
+                        class="tw:size-6 tw:justify-center tw:p-0"
+                        :ui="{ leadingIcon: 'tw:size-3.5' }"
+                        :aria-label="`${t('pinStateField')} ${item.path}`"
+                        :aria-pressed="pinnedPaths.has(item.path)"
+                        @keydown.enter.space.stop
+                        @click.stop="togglePin(item.path)"
+                      />
+                    </UTooltip>
                   </span>
                   <UTooltip
                     v-if="item.field"
@@ -323,6 +393,8 @@ import {
   getClipboardValueText,
   getFieldItem,
   getFilteredStateItems,
+  getPinnedStateItems,
+  getStateComponentIdentity,
   type StateTreeItem,
 } from '../lib';
 import type {
@@ -341,6 +413,7 @@ const props = defineProps<{
   frame: InspectionFrame | null;
   undo: UndoChange | null;
   isBusy: boolean;
+  isReadingState?: boolean;
   emptyMessage: string;
   edit: EditTarget | null;
   editError: string;
@@ -376,15 +449,23 @@ const preventActionToggle = (event: CustomEvent<{ originalEvent: Event }>) => {
     event.preventDefault();
 };
 const componentIdentity = computed(() =>
-  props.component && props.frame
-    ? JSON.stringify([
-        props.frame.documentId,
-        props.frame.frameId,
-        props.frame.token,
-        props.component.id,
-      ])
-    : null,
+  getStateComponentIdentity(props.frame, props.component?.id),
 );
+const viewIdentity = computed<string | null>(
+  (previous) =>
+    // A manual rescan temporarily removes detail while the same selection is read.
+    componentIdentity.value ??
+    (props.isReadingState ? (previous ?? null) : null),
+);
+
+const pinnedPaths = reactive(new Set<string>());
+const isPinSupported = computed(() =>
+  Boolean(props.frame?.documentId && props.frame.token),
+);
+const togglePin = (path: string) => {
+  if (!isPinSupported.value) return;
+  if (!pinnedPaths.delete(path)) pinnedPaths.add(path);
+};
 
 type ClipboardStatus =
   | 'stateValueCopied'
@@ -439,8 +520,8 @@ const updateSectionView = (scope: StateScope, view: SectionView) => {
 };
 
 watch(query, () => filteredSectionView.clear());
-watch(componentIdentity, (identity, previous) => {
-  if (identity === previous) return;
+watch(viewIdentity, () => {
+  pinnedPaths.clear();
   search.value = '';
   normalSectionView.clear();
   filteredSectionView.clear();
@@ -455,6 +536,14 @@ const sections = computed(
       items: fields.map((field) => getFieldItem(name, field)),
       expanded: [] as string[],
     })) ?? [],
+);
+const pinnedItems = computed(() =>
+  isPinSupported.value && pinnedPaths.size
+    ? getPinnedStateItems(
+        sections.value.flatMap(({ items }) => items),
+        pinnedPaths,
+      )
+    : [],
 );
 const visibleSections = computed(() =>
   query.value

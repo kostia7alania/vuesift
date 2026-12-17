@@ -1,4 +1,4 @@
-import type { StateField, StateScope } from './types';
+import type { InspectionFrame, StateField, StateScope } from './types';
 
 export type StateTreeItem = {
   label: string;
@@ -128,4 +128,32 @@ export const getFilteredStateItems = (
       return [{ ...item, children }];
     });
   return { items: getMatches(items), expanded };
+};
+
+export const getStateComponentIdentity = (
+  frame: InspectionFrame | null,
+  componentId: string | undefined,
+) =>
+  frame && componentId
+    ? JSON.stringify([
+        frame.documentId,
+        frame.frameId,
+        frame.token,
+        componentId,
+      ])
+    : null;
+
+export const getPinnedStateItems = (
+  items: StateTreeItem[],
+  paths: ReadonlySet<string>,
+) => {
+  const byPath = new Map<string, StateTreeItem>();
+  const collect = (items: StateTreeItem[]) => {
+    for (const item of items) {
+      if (paths.has(item.path)) byPath.set(item.path, item);
+      if (item.children) collect(item.children);
+    }
+  };
+  collect(items);
+  return Array.from(paths, (path) => ({ path, item: byPath.get(path) }));
 };

@@ -41,6 +41,18 @@
   "stateCopyFailed": {
     "message": "Не удалось записать в буфер обмена."
   },
+  "pinnedState": {
+    "message": "Закреплённые поля"
+  },
+  "pinStateField": {
+    "message": "Закрепить поле"
+  },
+  "unpinStateField": {
+    "message": "Открепить поле"
+  },
+  "pinnedStateUnavailable": {
+    "message": "Поля нет в текущем снимке"
+  },
   "refresh": {
     "message": "Обновить"
   },

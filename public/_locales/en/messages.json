@@ -41,6 +41,18 @@
   "stateCopyFailed": {
     "message": "Could not write to the clipboard."
   },
+  "pinnedState": {
+    "message": "Pinned fields"
+  },
+  "pinStateField": {
+    "message": "Pin field"
+  },
+  "unpinStateField": {
+    "message": "Unpin field"
+  },
+  "pinnedStateUnavailable": {
+    "message": "Unavailable in this snapshot"
+  },
   "refresh": {
     "message": "Refresh"
   },

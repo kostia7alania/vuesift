@@ -4,6 +4,8 @@ import {
   getClipboardValueText,
   getFieldItem,
   getFilteredStateItems,
+  getPinnedStateItems,
+  getStateComponentIdentity,
 } from '../src/pages/inspector/lib.ts';
 
 const getItems = () =>
@@ -85,4 +87,52 @@ test('clipboard distinguishes exact readonly JSON from normalized or clipped pre
   assert.equal(normalized.children[0].clipboardValue.isPreview, true);
   assert.equal(clipped.clipboardValue.isPreview, true);
   assert.equal(getClipboardValueText(clipped), field.preview);
+});
+
+test('pinned paths resolve current snapshots in pin order, including missing fields', () => {
+  const pins = new Set([
+    'data.profile.addresses[0].city',
+    'data.status',
+    'data.removed',
+  ]);
+  const items = getItems();
+  const refreshed = getFieldItem('data', {
+    key: 'status',
+    kind: 'json',
+    text: '"Active"',
+    preview: '"Active"',
+    editable: true,
+  });
+  const rows = getPinnedStateItems([refreshed, items[0]], pins);
+  assert.deepEqual(
+    rows.map(({ path }) => path),
+    [...pins],
+  );
+  assert.deepEqual(
+    rows.map(({ item }) => item?.text),
+    ['"Paris"', '"Active"', undefined],
+  );
+});
+
+test('state view identity distinguishes documents, frames, tokens and components', () => {
+  const frame = { documentId: 'doc', frameId: 4, token: 'token' };
+  const identity = getStateComponentIdentity(frame, 'component');
+  assert.equal(getStateComponentIdentity({ ...frame }, 'component'), identity);
+  assert.notEqual(
+    getStateComponentIdentity({ ...frame, documentId: 'new-doc' }, 'component'),
+    identity,
+  );
+  assert.notEqual(
+    getStateComponentIdentity({ ...frame, frameId: 5 }, 'component'),
+    identity,
+  );
+  assert.notEqual(
+    getStateComponentIdentity({ ...frame, token: 'new-token' }, 'component'),
+    identity,
+  );
+  assert.notEqual(
+    getStateComponentIdentity(frame, 'other-component'),
+    identity,
+  );
+  assert.equal(getStateComponentIdentity(null, 'component'), null);
 });
